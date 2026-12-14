@@ -2,7 +2,7 @@
 
 **Play a synthesizer with your bass guitar on MOD Dwarf.** You hear the pluck through Helm’s filter while JT finds the pitch. Once JT locks onto the note, the synth fades in as the string fades out. You can set the two fade times independently.
 
-[Download the USB installer](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/download/v1.0.0/Helm-Bass-Synth-Suite.zip) · [Listen to the demos](#listen) · [Set up your Dwarf](#install-on-mod-dwarf) · [Control guide](docs/CONTROLS.md) · [Build from source](docs/BUILD.md)
+[Download the USB installer](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/download/v1.0.0/Helm-Bass-Synth-Suite.zip) · [Listen to the demos](#listen) · [Set up your Dwarf](#install-on-mod-dwarf) · [CV or MIDI?](#choose-an-input-mode) · [Control guide](docs/CONTROLS.md) · [Build from source](docs/BUILD.md)
 
 **Version 1.0.0 · First public release.** The suite includes two LV2 plug-ins and 48 presets. The tracker follows one bass note at a time. You can also play Helm with a MIDI keyboard or use JT to control another instrument.
 
@@ -40,7 +40,7 @@ To check the download offline, add `--check` to the command. To preview the inst
 
 ## Connect the plug-ins
 
-Connect the board’s bass input to **JT In**. Route **Helm Left** and **Right** to the board outputs. In the editor, draw the five connections shown below.
+Connect the board’s bass input to **JT In**. Route **Helm Left** and **Right** to the board outputs. For **JT Live** with crossfade, draw the five connections below in the MOD editor. One carries audio and four carry CV. **MIDI is optional.**
 
 ![JT sends audio, pitch, envelope, trigger and synth fade to Helm](docs/wiring.svg)
 
@@ -52,6 +52,8 @@ Connect the board’s bass input to **JT In**. Route **Helm Left** and **Right**
 | Trigger CV | Trigger CV | The start of each note |
 | FAD | Synth Fade CV | How quickly the synth fades in |
 
+**Optional sixth cable** — Connect **JT MIDI Out → Helm MIDI In** to switch between JT Live and MIDI presets without rewiring. You can leave all six cables connected. In JT Live, Helm ignores MIDI notes and pitch bend, so the MIDI cable won’t trigger a second note.
+
 ## Play your first note
 
 1. In Helm, choose **Presets → Factory → Synth Bass → MT Filtered Bass 1**. Check that **Input** is set to **JT Live**.
@@ -61,6 +63,29 @@ Connect the board’s bass input to **JT In**. Route **Helm Left** and **Right**
 With the default fade times, **Synth In** brings the synth up over 10 ms and **Bass Out** fades the string out over 120 ms. Both start when the pitch locks. If JT cannot find a pitch, the bass stays audible.
 
 For a more distinct string attack, lengthen **Bass Out**. If the note gets too loud when both sounds overlap, shorten **Bass Out** or lower JT’s **Gain**. Pluck again after switching **Crossfade** to hear the change.
+
+## Choose an input mode
+
+Helm’s **Input** selector determines what starts a note. **Loading a factory preset also sets Input.** If the bass goes silent after a preset change, check this setting first. With only the five cables shown above, select **JT Live** after loading a MIDI preset, then pluck again.
+
+| Helm Input | How it plays | Factory presets |
+| --- | --- | --- |
+| **JT Live** | You hear the string attack through Helm’s filter. Pitch CV follows slides and bends as the synth fades in. | 44, including MT Filtered Bass 1 and CM Kleer Arp |
+| **MIDI** | MIDI notes, velocity and pitch bend play the synth. The string attack and JT Live crossfade are inactive. | Round Bass, Glass Pluck |
+| **CV Gate** | Pitch CV sets the pitch. The note sustains while Trigger CV stays high. | CV Gate Bass |
+| **CV Trigger** | A trigger starts a note at the pitch set by Pitch CV. Helm’s **Live + FX → Pulse ms** sets its duration. | CV Pulse |
+
+JT sends a short trigger pulse. For sustained bass notes, start with **JT Live**. For **CV Trigger**, turn JT’s **Sync** on so the pulse arrives when the pitch locks. Switch Sync off again for JT Live to hear the pluck immediately.
+
+### Try a MIDI chord from your bass
+
+1. Connect the sixth cable and load **Live + MIDI / CV → Round Bass**. This preset selects **MIDI** and starts with one voice.
+2. In Helm, set **Live + FX → MIDI → Voices** to **3**. Helm supports up to eight MIDI voices.
+3. In JT, set **MIDI / Advanced → Hold Mode** to **Stack** and turn **Hold** on. Play three different notes one at a time. JT holds up to three notes together and disables pitch bend while stacking. Press **Release** to silence them.
+
+For single-note MIDI playing, turn **Hold** off and match JT’s **Bend Range** to Helm’s **Bend st**. With **MIDI Confirm** on, JT may send the MIDI note slightly after Pitch CV locks. See the [JT MIDI controls](docs/CONTROLS.md#jt-midi-and-cv) for Latch and other options.
+
+**If a held MIDI chord fades when you mute the strings**, check **Live + FX → Envelope CV**. The envelope can still affect volume and filter cutoff in MIDI mode. Set **To level** and **To cut st** to zero to make the sound independent of the bass envelope.
 
 ## Explore the presets
 
@@ -81,6 +106,8 @@ Across 24 recorded bass notes, the first pitch CV appeared **31–83 ms after th
 The plug-ins passed ARM64 tests. The pair ran together on a desktop LV2 host. The installer passed tests against a simulated device. **The complete installation still needs testing on a physical Dwarf.** Device CPU usage and total input-to-output latency remain unmeasured. See [measurements and test methods](docs/TESTS.md).
 
 ## Downloads and documentation
+
+The files below include the documentation from this branch. If you downloaded the installer from [Releases](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases), use the checksums attached to that release.
 
 | File | Contents |
 | --- | --- |
