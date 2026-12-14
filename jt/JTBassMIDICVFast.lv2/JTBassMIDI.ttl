@@ -1,0 +1,237 @@
+@prefix atom:   <http://lv2plug.in/ns/ext/atom#> .
+@prefix doap:   <http://usefulinc.com/ns/doap#> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+@prefix midi:   <http://lv2plug.in/ns/ext/midi#> .
+@prefix mod:    <http://moddevices.com/ns/mod#> .
+@prefix pprops: <http://lv2plug.in/ns/ext/port-props#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix units:  <http://lv2plug.in/ns/extensions/units#> .
+@prefix urid:   <http://lv2plug.in/ns/ext/urid#> .
+
+<urn:jt-bassmidi-cv:mod-dwarf-fast>
+	a lv2:Plugin , lv2:MIDIPlugin ;
+	doap:name "JTBAssMIDI CV" ;
+	doap:license <http://opensource.org/licenses/GPL-3.0> ;
+	doap:developer [
+		a foaf:Person ;
+		foaf:name "Jonas Temple"
+	] ;
+	doap:homepage <https://github.com/jtemple967/JTBassMIDI> ;
+	doap:repository [
+		a doap:GitRepository ;
+		doap:location <https://github.com/jtemple967/JTBassMIDI.git> ;
+		doap:browse <https://github.com/jtemple967/JTBassMIDI>
+	] ;
+	mod:brand "JT" ;
+	mod:label "JTBAssMIDI CV" ;
+	lv2:minorVersion 0 ;
+	lv2:microVersion 12 ;
+	rdfs:comment "Monophonic bass-to-MIDI converter. Tracks the pitch of a bass guitar and sends MIDI notes with velocity and optional pitch bend. Thru FX affects only the audio output. Pitch, envelope, trigger and MIDI always follow the clean input." ;
+	lv2:requiredFeature urid:map ;
+	lv2:optionalFeature lv2:hardRTCapable ;
+	lv2:port [
+		a lv2:AudioPort , lv2:InputPort ;
+		lv2:index 0 ;
+		lv2:symbol "in" ;
+		lv2:name "In"
+	] , [
+		a lv2:AudioPort , lv2:OutputPort ;
+		lv2:index 1 ;
+		lv2:symbol "out" ;
+		lv2:name "Out"
+	] , [
+		a atom:AtomPort , lv2:OutputPort ;
+		atom:bufferType atom:Sequence ;
+		atom:supports midi:MidiEvent ;
+		lv2:index 2 ;
+		lv2:symbol "midi_out" ;
+		lv2:name "MIDI Out"
+	] , [
+		a lv2:ControlPort , lv2:InputPort ;
+		lv2:index 3 ;
+		lv2:symbol "enabled" ;
+		lv2:name "Enabled" ;
+		lv2:designation lv2:enabled ;
+		lv2:portProperty lv2:toggled , lv2:integer ;
+		lv2:default 1 ;
+		lv2:minimum 0 ;
+		lv2:maximum 1
+	] , [
+		a lv2:ControlPort , lv2:InputPort ;
+		lv2:index 4 ;
+		lv2:symbol "thru" ;
+		lv2:name "Thru" ;
+		rdfs:comment "Level of the bass passed through to the audio output." ;
+		lv2:default 1.0 ;
+		lv2:minimum 0.0 ;
+		lv2:maximum 1.0
+	] , [
+		a lv2:ControlPort , lv2:InputPort ;
+		lv2:index 5 ;
+		lv2:symbol "channel" ;
+		lv2:name "Channel" ;
+		lv2:portProperty lv2:integer ;
+		lv2:default 1 ;
+		lv2:minimum 1 ;
+		lv2:maximum 16
+	] , [
+		a lv2:ControlPort , lv2:InputPort ;
+		lv2:index 6 ;
+		lv2:symbol "octave" ;
+        lv2:name "Octave" ;
+        lv2:portProperty lv2:integer, lv2:enumeration ;
+        lv2:default 0 ;
+        lv2:minimum -1 ;
+        lv2:maximum 2 ;
+        lv2:scalePoint [ rdfs:label "-1" ; rdf:value -1 ],
+                       [ rdfs:label "0" ; rdf:value 0 ],
+                       [ rdfs:label "+1" ; rdf:value 1 ],
+                       [ rdfs:label "+2" ; rdf:value 2 ] ;
+        rdfs:comment "Octaves for Pitch CV and MIDI. Audio, Envelope and Trigger are unchanged."
+	] , [
+		a lv2:ControlPort , lv2:InputPort ;
+		lv2:index 7 ;
+		lv2:symbol "sensitivity" ;
+		lv2:name "Gate Threshold" ;
+		units:unit units:db ;
+		lv2:default -48.0 ;
+		lv2:minimum -80.0 ;
+		lv2:maximum -10.0
+	] , [
+		a lv2:ControlPort , lv2:InputPort ;
+		lv2:index 8 ;
+		lv2:symbol "dynamics" ;
+		lv2:name "Dynamics" ;
+		rdfs:comment "0 sends every note at velocity 100; 1 follows your picking strength fully." ;
+		lv2:default 0.7 ;
+		lv2:minimum 0.0 ;
+		lv2:maximum 1.0
+	] , [
+		a lv2:ControlPort , lv2:InputPort ;
+		lv2:index 9 ;
+		lv2:symbol "bend_range" ;
+		lv2:name "Bend Range" ;
+		rdfs:comment "Set this to the receiving synth's pitch-bend range. 0 turns pitch bend off and quantises to the nearest note." ;
+		lv2:portProperty lv2:integer ;
+		units:unit units:semitone12TET ;
+		lv2:default 2 ;
+		lv2:minimum 0 ;
+		lv2:maximum 24 ;
+		lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ]
+	] , [
+		a lv2:ControlPort , lv2:InputPort ;
+		lv2:index 10 ;
+		lv2:symbol "hold" ;
+		lv2:name "Hold" ;
+		rdfs:comment "Keeps the note sounding after the string stops. Hold Mode sets what ends it: a different note (Normal), only Release (Latch), or Stack, where new notes are added on top until Release." ;
+		lv2:portProperty lv2:toggled , lv2:integer ;
+		lv2:default 0 ;
+		lv2:minimum 0 ;
+		lv2:maximum 1
+	] , [
+		a lv2:ControlPort , lv2:OutputPort ;
+		lv2:index 11 ;
+		lv2:symbol "note" ;
+		lv2:name "Note" ;
+		rdfs:comment "MIDI note currently sounding, or -1." ;
+		lv2:default -1 ;
+		lv2:minimum -1 ;
+		lv2:maximum 127
+	] , [
+		a lv2:ControlPort , lv2:InputPort ;
+		lv2:index 12 ;
+		lv2:symbol "release" ;
+		lv2:name "Release" ;
+		rdfs:comment "Momentary: ends the sounding note (for example one kept by Hold). The string is ignored until the next pluck." ;
+		lv2:portProperty lv2:toggled , lv2:integer , pprops:trigger ;
+		lv2:default 0 ;
+		lv2:minimum 0 ;
+		lv2:maximum 1
+	] , [
+		a lv2:ControlPort , lv2:InputPort ;
+		lv2:index 13 ;
+		lv2:symbol "hold_mode" ;
+		lv2:name "Hold Mode" ;
+		rdfs:comment "How Hold behaves. Normal: the held note sustains until a different note is played. Latch: the held note sustains until Release; other notes are ignored. Stack: each new note is added on top of the held ones (up to three; the oldest is dropped) until Release, so you can build a chord one note at a time. No pitch bend in Stack." ;
+		lv2:portProperty lv2:integer , lv2:enumeration ;
+		lv2:default 0 ;
+		lv2:minimum 0 ;
+		lv2:maximum 2 ;
+		lv2:scalePoint [ rdfs:label "Normal" ; rdf:value 0 ] ,
+		               [ rdfs:label "Latch" ;  rdf:value 1 ] ,
+		               [ rdfs:label "Stack" ;  rdf:value 2 ]
+	] ,
+  [ a lv2:OutputPort, lv2:CVPort, mod:CVPort ; lv2:index 14 ; lv2:symbol "pitch_cv" ; lv2:name "Pitch CV" ; lv2:minimum 0.0 ; lv2:maximum 10.0 ; lv2:portProperty lv2:connectionOptional ],
+  [ a lv2:OutputPort, lv2:CVPort, mod:CVPort ; lv2:index 15 ; lv2:symbol "envelope_cv" ; lv2:name "Envelope CV" ; lv2:minimum 0.0 ; lv2:maximum 10.0 ; lv2:portProperty lv2:connectionOptional ],
+  [ a lv2:OutputPort, lv2:CVPort, mod:CVPort ; lv2:index 16 ; lv2:symbol "trigger_cv" ; lv2:name "Trigger CV" ; lv2:minimum 0.0 ; lv2:maximum 10.0 ; lv2:portProperty lv2:connectionOptional ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 17 ; lv2:symbol "env_gain" ; lv2:name "Envelope gain" ; lv2:minimum 0.1 ; lv2:maximum 10 ; lv2:default 2.5  ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 18 ; lv2:symbol "pulse_ms" ; lv2:name "Pulse length (ms)" ; lv2:minimum 1 ; lv2:maximum 25 ; lv2:default 5  ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 19 ; lv2:symbol "sync" ; lv2:name "Trigger on pitch lock" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer,lv2:toggled ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 20 ; lv2:symbol "predict" ; lv2:name "MIDI confirmation" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; lv2:portProperty lv2:integer,lv2:toggled ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 21 ; lv2:symbol "slew" ; lv2:name "Pitch glide (ms)" ; lv2:minimum 0 ; lv2:maximum 20 ; lv2:default 2  ] ,
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 22 ; lv2:symbol "repluck" ; lv2:name "Repluck sensitivity" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 55 ; rdfs:comment "Sensitivity to a new pluck over a ringing note. Turn down for fewer double attacks. Zero disables the additional detector." ] ,
+  [ a lv2:OutputPort, lv2:ControlPort ; lv2:index 23 ; lv2:symbol "strikes" ; lv2:name "Trigger count" ; lv2:minimum 0 ; lv2:maximum 65535 ; lv2:default 0 ; lv2:portProperty lv2:integer,lv2:connectionOptional ] ,
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 24 ; lv2:symbol "thru_fx" ; lv2:name "Thru FX" ;
+    lv2:minimum 0 ; lv2:maximum 2 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Clean" ; rdf:value 0 ], [ rdfs:label "Fuzz" ; rdf:value 1 ], [ rdfs:label "Fuzz + Env" ; rdf:value 2 ] ;
+    rdfs:comment "Color the audio out only. Fuzz shares Helm's filter. Fuzz + Env adds a resonant lowpass driven by the clean bass." ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 25 ; lv2:symbol "fuzz_mix" ; lv2:name "Fuzz Mix (%)" ;
+    lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 60 ; rdfs:comment "Blend the selected effect with clean bass before Thru level." ] ,
+  [ a lv2:OutputPort, lv2:ControlPort ; lv2:index 26 ; lv2:symbol "env_meter" ; lv2:name "Envelope CV meter (V)" ;
+    lv2:minimum 0.0 ; lv2:maximum 10.0 ; lv2:default 0.0 ; lv2:portProperty lv2:connectionOptional ;
+    rdfs:comment "Envelope output after gain and limiting at the end of the audio block." ],
+  [ a lv2:OutputPort, lv2:ControlPort ; lv2:index 27 ; lv2:symbol "pitch_lock" ; lv2:name "Pitch Lock" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:connectionOptional, lv2:integer, lv2:toggled ;
+    rdfs:comment "Pitch CV is valid for JT Live. Independent of a held MIDI note." ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 28 ; lv2:symbol "out_gain" ; lv2:name "Audio Out Gain" ;
+    units:unit units:db ; lv2:minimum -24.0 ; lv2:maximum 18.0 ; lv2:default 0.0 ;
+    rdfs:comment "Output gain in dB after Thru FX and Thru. Does not change the detector, MIDI or CV levels." ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 29 ; lv2:symbol "crossfade" ; lv2:name "Crossfade" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:toggled, lv2:integer ;
+    rdfs:comment "Takes effect on the next pluck. Connect Synth Fade CV to Helm Synth for bass." ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 30 ; lv2:symbol "synth_in" ; lv2:name "Synth Fade In" ;
+    units:unit units:ms ; lv2:minimum 0.0 ; lv2:maximum 120.0 ; lv2:default 10.0 ;
+    rdfs:comment "Synth Fade CV rise from pitch lock. Zero opens immediately." ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 31 ; lv2:symbol "bass_out" ; lv2:name "Bass Fade Out" ;
+    units:unit units:ms ; lv2:minimum 0.0 ; lv2:maximum 300.0 ; lv2:default 120.0 ;
+    rdfs:comment "Audio out fade after first pitch lock, in ms. Zero closes immediately." ],
+  [ a lv2:OutputPort, lv2:CVPort, mod:CVPort ; lv2:index 32 ; lv2:symbol "synth_fade" ; lv2:name "Synth Fade CV" ;
+    lv2:portProperty lv2:connectionOptional ; lv2:minimum 0.0 ; lv2:maximum 10.0 ] .
+
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+<urn:jt-bassmidi-cv:mod-dwarf-fast>
+    modgui:gui [
+        modgui:resourcesDirectory <modgui> ;
+        modgui:iconTemplate <modgui/icon.html> ;
+        modgui:stylesheet <modgui/style.css> ;
+        modgui:javascript <modgui/panel.js> ;
+        modgui:screenshot <modgui/screenshot.png> ;
+        modgui:thumbnail <modgui/thumbnail.png> ;
+        modgui:brand "JT" ;
+        modgui:label "JTBAssMIDI CV" ;
+        modgui:port [ lv2:index 0 ; lv2:symbol "repluck" ; lv2:name "Repluck" ],
+                    [ lv2:index 1 ; lv2:symbol "sensitivity" ; lv2:name "Gate" ],
+                    [ lv2:index 2 ; lv2:symbol "hold" ; lv2:name "Hold" ],
+                    [ lv2:index 3 ; lv2:symbol "sync" ; lv2:name "Sync" ],
+                    [ lv2:index 4 ; lv2:symbol "thru_fx" ; lv2:name "Thru FX" ],
+                    [ lv2:index 5 ; lv2:symbol "fuzz_mix" ; lv2:name "Fuzz Mix" ],
+                    [ lv2:index 6 ; lv2:symbol "octave" ; lv2:name "Octave" ],
+                    [ lv2:index 7 ; lv2:symbol "env_gain" ; lv2:name "Env Gain" ],
+                    [ lv2:index 8 ; lv2:symbol "slew" ; lv2:name "Glide" ],
+                    [ lv2:index 9 ; lv2:symbol "thru" ; lv2:name "Thru" ],
+                    [ lv2:index 10 ; lv2:symbol "channel" ; lv2:name "Channel" ],
+                    [ lv2:index 11 ; lv2:symbol "dynamics" ; lv2:name "Dynamics" ],
+                    [ lv2:index 12 ; lv2:symbol "bend_range" ; lv2:name "Bend" ],
+                    [ lv2:index 13 ; lv2:symbol "predict" ; lv2:name "Confirm" ],
+                    [ lv2:index 14 ; lv2:symbol "hold_mode" ; lv2:name "Hold Mode" ],
+                    [ lv2:index 15 ; lv2:symbol "release" ; lv2:name "Release" ],
+                    [ lv2:index 16 ; lv2:symbol "pulse_ms" ; lv2:name "Pulse" ],
+                    [ lv2:index 17 ; lv2:symbol "out_gain" ; lv2:name "Gain" ],
+                    [ lv2:index 18 ; lv2:symbol "crossfade" ; lv2:name "Crossfade" ],
+                    [ lv2:index 19 ; lv2:symbol "synth_in" ; lv2:name "Synth In" ],
+                    [ lv2:index 20 ; lv2:symbol "bass_out" ; lv2:name "Bass Out" ] ;
+        modgui:monitoredOutputs [ lv2:symbol "note" ], [ lv2:symbol "strikes" ],
+                                 [ lv2:symbol "env_meter" ], [ lv2:symbol "pitch_lock" ]
+    ] .

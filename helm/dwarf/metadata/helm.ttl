@@ -1,0 +1,578 @@
+@prefix lv2: <http://lv2plug.in/ns/lv2core#> .
+@prefix mod: <http://moddevices.com/ns/mod#> .
+@prefix doap: <http://usefulinc.com/ns/doap#> .
+@prefix urid: <http://lv2plug.in/ns/ext/urid#> .
+@prefix atom: <http://lv2plug.in/ns/ext/atom#> .
+@prefix time: <http://lv2plug.in/ns/ext/time#> .
+@prefix units: <http://lv2plug.in/ns/extensions/units#> .
+@prefix midi: <http://lv2plug.in/ns/ext/midi#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+<urn:helm-bass:mod-dwarf:live-fast> a lv2:Plugin, lv2:InstrumentPlugin ;
+  doap:name "Helm Synth for bass" ; mod:brand "Helm" ; mod:label "Synth for bass" ;
+  doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
+  rdfs:comment "JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Modes 0 to 2 retain the standalone synth." ;
+  lv2:requiredFeature urid:map ; lv2:minorVersion 0 ; lv2:microVersion 14 ;
+  lv2:port [ a lv2:InputPort, atom:AtomPort ; atom:bufferType atom:Sequence ; atom:supports midi:MidiEvent, time:Position ;
+    lv2:index 0 ; lv2:symbol "midi" ; lv2:name "MIDI In" ; lv2:portProperty lv2:connectionOptional ],
+  [ a lv2:InputPort, lv2:CVPort, mod:CVPort ;
+    lv2:index 1 ; lv2:symbol "pitch" ; lv2:name "Pitch CV" ; lv2:portProperty lv2:connectionOptional ; lv2:minimum 0.0 ; lv2:maximum 10.0 ],
+  [ a lv2:InputPort, lv2:CVPort, mod:CVPort ;
+    lv2:index 2 ; lv2:symbol "env" ; lv2:name "Envelope CV" ; lv2:portProperty lv2:connectionOptional ; lv2:minimum 0.0 ; lv2:maximum 10.0 ],
+  [ a lv2:InputPort, lv2:CVPort, mod:CVPort ;
+    lv2:index 3 ; lv2:symbol "trig" ; lv2:name "Trigger CV" ; lv2:portProperty lv2:connectionOptional ; lv2:minimum 0.0 ; lv2:maximum 10.0 ],
+  [ a lv2:OutputPort, lv2:AudioPort ;
+    lv2:index 4 ; lv2:symbol "left" ; lv2:name "Left" ],
+  [ a lv2:OutputPort, lv2:AudioPort ;
+    lv2:index 5 ; lv2:symbol "right" ; lv2:name "Right" ],
+  [ a lv2:InputPort, lv2:AudioPort ;
+    lv2:index 6 ; lv2:symbol "audio_in" ; lv2:name "Bass In" ; lv2:portProperty lv2:connectionOptional ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 7 ; lv2:symbol "mode" ; lv2:name "Input" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 3 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "MIDI" ; rdf:value 0 ], [ rdfs:label "CV Gate" ; rdf:value 1 ], [ rdfs:label "CV Trigger" ; rdf:value 2 ], [ rdfs:label "JT Live" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 8 ; lv2:symbol "shift" ; lv2:name "CV Transpose (st)" ;
+    lv2:minimum -24 ; lv2:maximum 24 ; lv2:default 0 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 9 ; lv2:symbol "length" ; lv2:name "Trigger Length (ms)" ;
+    lv2:minimum 5 ; lv2:maximum 3000 ; lv2:default 240 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 10 ; lv2:symbol "env_amp" ; lv2:name "Envelope to Level" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.5 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 11 ; lv2:symbol "env_cut" ; lv2:name "Envelope to Cutoff (st)" ;
+    lv2:minimum -72 ; lv2:maximum 72 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 12 ; lv2:symbol "voices" ; lv2:name "MIDI Voices" ;
+    lv2:minimum 1 ; lv2:maximum 8 ; lv2:default 1 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 13 ; lv2:symbol "bend" ; lv2:name "MIDI Bend (st)" ;
+    lv2:minimum 1 ; lv2:maximum 24 ; lv2:default 2 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 14 ; lv2:symbol "velocity" ; lv2:name "Velocity" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0.65 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 15 ; lv2:symbol "wave1" ; lv2:name "Osc 1 Wave" ;
+    lv2:minimum 0 ; lv2:maximum 10 ; lv2:default 4 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Sine" ; rdf:value 0 ], [ rdfs:label "Triangle" ; rdf:value 1 ], [ rdfs:label "Square" ; rdf:value 2 ], [ rdfs:label "Saw down" ; rdf:value 3 ], [ rdfs:label "Saw up" ; rdf:value 4 ], [ rdfs:label "3 steps" ; rdf:value 5 ], [ rdfs:label "4 steps" ; rdf:value 6 ], [ rdfs:label "8 steps" ; rdf:value 7 ], [ rdfs:label "3 pyramid" ; rdf:value 8 ], [ rdfs:label "5 pyramid" ; rdf:value 9 ], [ rdfs:label "9 pyramid" ; rdf:value 10 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 16 ; lv2:symbol "wave2" ; lv2:name "Osc 2 Wave" ;
+    lv2:minimum 0 ; lv2:maximum 10 ; lv2:default 2 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Sine" ; rdf:value 0 ], [ rdfs:label "Triangle" ; rdf:value 1 ], [ rdfs:label "Square" ; rdf:value 2 ], [ rdfs:label "Saw down" ; rdf:value 3 ], [ rdfs:label "Saw up" ; rdf:value 4 ], [ rdfs:label "3 steps" ; rdf:value 5 ], [ rdfs:label "4 steps" ; rdf:value 6 ], [ rdfs:label "8 steps" ; rdf:value 7 ], [ rdfs:label "3 pyramid" ; rdf:value 8 ], [ rdfs:label "5 pyramid" ; rdf:value 9 ], [ rdfs:label "9 pyramid" ; rdf:value 10 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 17 ; lv2:symbol "osc2" ; lv2:name "Osc 2 Level" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.32 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 18 ; lv2:symbol "tune" ; lv2:name "Osc 2 Detune (ct)" ;
+    lv2:minimum -100 ; lv2:maximum 100 ; lv2:default 4 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 19 ; lv2:symbol "octave" ; lv2:name "Osc 2 Octave" ;
+    lv2:minimum -2 ; lv2:maximum 2 ; lv2:default 0 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 20 ; lv2:symbol "sub" ; lv2:name "Sub Level" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.15 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 21 ; lv2:symbol "cross" ; lv2:name "Cross Mod" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 22 ; lv2:symbol "cut" ; lv2:name "Cutoff (MIDI)" ;
+    lv2:minimum 28 ; lv2:maximum 127 ; lv2:default 74 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 23 ; lv2:symbol "res" ; lv2:name "Resonance" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.24 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 24 ; lv2:symbol "sweep" ; lv2:name "Filter Sweep (st)" ;
+    lv2:minimum -72 ; lv2:maximum 72 ; lv2:default 24 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 25 ; lv2:symbol "decay" ; lv2:name "Filter Decay (ms)" ;
+    lv2:minimum 10 ; lv2:maximum 4000 ; lv2:default 230 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 26 ; lv2:symbol "attack" ; lv2:name "Attack (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 3000 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 27 ; lv2:symbol "release" ; lv2:name "Release (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 4000 ; lv2:default 110 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 28 ; lv2:symbol "space" ; lv2:name "Reverb Mix" ;
+    lv2:minimum 0 ; lv2:maximum 0.7 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 29 ; lv2:symbol "level" ; lv2:name "Output" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.42 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 30 ; lv2:symbol "fade" ; lv2:name "Fade to synth (ms)" ;
+    lv2:minimum 2 ; lv2:maximum 60 ; lv2:default 10 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 31 ; lv2:symbol "direct" ; lv2:name "Attack level" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 1 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 32 ; lv2:symbol "blend" ; lv2:name "Keep bass" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 33 ; lv2:symbol "osc_1_volume" ; lv2:name "Osc 1 Level" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.5477225575 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 34 ; lv2:symbol "osc_1_transpose" ; lv2:name "Osc 1 Transpose (st)" ;
+    lv2:minimum -48 ; lv2:maximum 48 ; lv2:default 0 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 35 ; lv2:symbol "osc_1_tune" ; lv2:name "Osc 1 Tune (ct)" ;
+    lv2:minimum -100 ; lv2:maximum 100 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 36 ; lv2:symbol "osc_1_unison_voices" ; lv2:name "Osc 1 Unison" ;
+    lv2:minimum 1 ; lv2:maximum 15 ; lv2:default 1 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 37 ; lv2:symbol "osc_1_unison_detune" ; lv2:name "Osc 1 Spread (ct)" ;
+    lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 10 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 38 ; lv2:symbol "unison_1_harmonize" ; lv2:name "Osc 1 Harmonize" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 39 ; lv2:symbol "osc_2_offset" ; lv2:name "Osc 2 Transpose (st)" ;
+    lv2:minimum -24 ; lv2:maximum 24 ; lv2:default 0 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 40 ; lv2:symbol "osc_2_unison_voices" ; lv2:name "Osc 2 Unison" ;
+    lv2:minimum 1 ; lv2:maximum 15 ; lv2:default 1 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 41 ; lv2:symbol "osc_2_unison_detune" ; lv2:name "Osc 2 Spread (ct)" ;
+    lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 10 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 42 ; lv2:symbol "unison_2_harmonize" ; lv2:name "Osc 2 Harmonize" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 43 ; lv2:symbol "sub_waveform" ; lv2:name "Sub Wave" ;
+    lv2:minimum 0 ; lv2:maximum 10 ; lv2:default 2 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Sine" ; rdf:value 0 ], [ rdfs:label "Triangle" ; rdf:value 1 ], [ rdfs:label "Square" ; rdf:value 2 ], [ rdfs:label "Saw down" ; rdf:value 3 ], [ rdfs:label "Saw up" ; rdf:value 4 ], [ rdfs:label "3 steps" ; rdf:value 5 ], [ rdfs:label "4 steps" ; rdf:value 6 ], [ rdfs:label "8 steps" ; rdf:value 7 ], [ rdfs:label "3 pyramid" ; rdf:value 8 ], [ rdfs:label "5 pyramid" ; rdf:value 9 ], [ rdfs:label "9 pyramid" ; rdf:value 10 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 44 ; lv2:symbol "sub_octave" ; lv2:name "Low Sub" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 45 ; lv2:symbol "sub_shuffle" ; lv2:name "Sub Shuffle" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 46 ; lv2:symbol "noise_volume" ; lv2:name "Noise" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 47 ; lv2:symbol "osc_feedback_amount" ; lv2:name "Feedback" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 48 ; lv2:symbol "osc_feedback_transpose" ; lv2:name "Feedback Transpose (st)" ;
+    lv2:minimum -24 ; lv2:maximum 24 ; lv2:default 0 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 49 ; lv2:symbol "osc_feedback_tune" ; lv2:name "Feedback Tune (ct)" ;
+    lv2:minimum -100 ; lv2:maximum 100 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 50 ; lv2:symbol "filter_on" ; lv2:name "Filter" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 51 ; lv2:symbol "filter_drive" ; lv2:name "Filter Drive (dB)" ;
+    lv2:minimum -12 ; lv2:maximum 20 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 52 ; lv2:symbol "keytrack" ; lv2:name "Key Tracking" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 53 ; lv2:symbol "fil_attack" ; lv2:name "Filter Attack (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 4000 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 54 ; lv2:symbol "fil_sustain" ; lv2:name "Filter Sustain" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 55 ; lv2:symbol "fil_release" ; lv2:name "Filter Release (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 4000 ; lv2:default 2250 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 56 ; lv2:symbol "amp_decay" ; lv2:name "Amp Decay (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 4000 ; lv2:default 2250 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 57 ; lv2:symbol "amp_sustain" ; lv2:name "Amp Sustain" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 58 ; lv2:symbol "legato" ; lv2:name "Legato" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 59 ; lv2:symbol "portamento_type" ; lv2:name "Glide" ;
+    lv2:minimum 0 ; lv2:maximum 2 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "Auto" ; rdf:value 1 ], [ rdfs:label "On" ; rdf:value 2 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 60 ; lv2:symbol "portamento" ; lv2:name "Glide (ms/oct)" ;
+    lv2:minimum 1.953125 ; lv2:maximum 500 ; lv2:default 7.8125 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 61 ; lv2:symbol "distortion_on" ; lv2:name "Distortion" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 62 ; lv2:symbol "distortion_drive" ; lv2:name "Distortion Drive (dB)" ;
+    lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 63 ; lv2:symbol "delay_on" ; lv2:name "Delay" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 64 ; lv2:symbol "delay_frequency" ; lv2:name "Delay Time (ms)" ;
+    lv2:minimum 31.25 ; lv2:maximum 4000 ; lv2:default 250 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 65 ; lv2:symbol "delay_feedback" ; lv2:name "Delay Feedback" ;
+    lv2:minimum -0.98 ; lv2:maximum 0.98 ; lv2:default 0.4 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 66 ; lv2:symbol "delay_dry_wet" ; lv2:name "Delay Mix" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.5 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 67 ; lv2:symbol "reverb_feedback" ; lv2:name "Reverb Feedback" ;
+    lv2:minimum 0.8 ; lv2:maximum 0.999 ; lv2:default 0.9 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 68 ; lv2:symbol "reverb_damping" ; lv2:name "Reverb Damping" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.5 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 69 ; lv2:symbol "filter_lock" ; lv2:name "Filter Lock" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:CVPort, mod:CVPort ; lv2:index 70 ; lv2:symbol "synth_fade" ; lv2:name "Synth Fade CV" ; lv2:portProperty lv2:connectionOptional ; lv2:minimum 0.0 ; lv2:maximum 10.0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 71 ; lv2:symbol "filter_style" ; lv2:name "Filter Style" ;
+    lv2:minimum 0 ; lv2:maximum 2 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "12 dB" ; rdf:value 0 ], [ rdfs:label "24 dB" ; rdf:value 1 ], [ rdfs:label "Shelf" ; rdf:value 2 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 72 ; lv2:symbol "filter_shelf" ; lv2:name "Shelf Type" ;
+    lv2:minimum 0 ; lv2:maximum 2 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Low" ; rdf:value 0 ], [ rdfs:label "Band" ; rdf:value 1 ], [ rdfs:label "High" ; rdf:value 2 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 73 ; lv2:symbol "filter_blend" ; lv2:name "Filter LP / BP / HP" ;
+    lv2:minimum 0 ; lv2:maximum 2 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 74 ; lv2:symbol "distortion_type" ; lv2:name "Distortion Type" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Soft clip" ; rdf:value 0 ], [ rdfs:label "Hard clip" ; rdf:value 1 ], [ rdfs:label "Linear fold" ; rdf:value 2 ], [ rdfs:label "Sine fold" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 75 ; lv2:symbol "distortion_mix" ; lv2:name "Distortion Mix" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 76 ; lv2:symbol "beats_per_minute" ; lv2:name "Tempo (BPM)" ; units:unit units:bpm ;
+    lv2:minimum 20 ; lv2:maximum 300 ; lv2:default 120 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 77 ; lv2:symbol "arp_on" ; lv2:name "Arpeggiator" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 78 ; lv2:symbol "arp_pattern" ; lv2:name "Arp Pattern" ;
+    lv2:minimum 0 ; lv2:maximum 4 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Up" ; rdf:value 0 ], [ rdfs:label "Down" ; rdf:value 1 ], [ rdfs:label "Up-down" ; rdf:value 2 ], [ rdfs:label "As played" ; rdf:value 3 ], [ rdfs:label "Random" ; rdf:value 4 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 79 ; lv2:symbol "arp_octaves" ; lv2:name "Arp Octaves" ;
+    lv2:minimum 1 ; lv2:maximum 4 ; lv2:default 2 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 80 ; lv2:symbol "arp_gate" ; lv2:name "Arp Gate" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.5 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 81 ; lv2:symbol "arp_sync" ; lv2:name "Arp Sync" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 1 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Hz" ; rdf:value 0 ], [ rdfs:label "Beat" ; rdf:value 1 ], [ rdfs:label "Dotted" ; rdf:value 2 ], [ rdfs:label "Triplet" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 82 ; lv2:symbol "arp_tempo" ; lv2:name "Arp Division" ;
+    lv2:minimum 0 ; lv2:maximum 11 ; lv2:default 9 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "32/1" ; rdf:value 0 ], [ rdfs:label "16/1" ; rdf:value 1 ], [ rdfs:label "8/1" ; rdf:value 2 ], [ rdfs:label "4/1" ; rdf:value 3 ], [ rdfs:label "2/1" ; rdf:value 4 ], [ rdfs:label "1/1" ; rdf:value 5 ], [ rdfs:label "1/2" ; rdf:value 6 ], [ rdfs:label "1/4" ; rdf:value 7 ], [ rdfs:label "1/8" ; rdf:value 8 ], [ rdfs:label "1/16" ; rdf:value 9 ], [ rdfs:label "1/32" ; rdf:value 10 ], [ rdfs:label "1/64" ; rdf:value 11 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 83 ; lv2:symbol "arp_frequency" ; lv2:name "Arp Rate (Hz)" ;
+    lv2:minimum 0.5 ; lv2:maximum 16 ; lv2:default 4 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 84 ; lv2:symbol "stutter_on" ; lv2:name "Stutter" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 85 ; lv2:symbol "stutter_softness" ; lv2:name "Stutter Softness" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.2 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 86 ; lv2:symbol "stutter_sync" ; lv2:name "Stutter Sync" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 1 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Hz" ; rdf:value 0 ], [ rdfs:label "Beat" ; rdf:value 1 ], [ rdfs:label "Dotted" ; rdf:value 2 ], [ rdfs:label "Triplet" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 87 ; lv2:symbol "stutter_tempo" ; lv2:name "Stutter Division" ;
+    lv2:minimum 0 ; lv2:maximum 5 ; lv2:default 3 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "1/2" ; rdf:value 0 ], [ rdfs:label "1/4" ; rdf:value 1 ], [ rdfs:label "1/8" ; rdf:value 2 ], [ rdfs:label "1/16" ; rdf:value 3 ], [ rdfs:label "1/32" ; rdf:value 4 ], [ rdfs:label "1/64" ; rdf:value 5 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 88 ; lv2:symbol "stutter_frequency" ; lv2:name "Stutter Rate (Hz)" ;
+    lv2:minimum 1 ; lv2:maximum 128 ; lv2:default 8 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 89 ; lv2:symbol "stutter_resample_sync" ; lv2:name "Resample Sync" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 1 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Hz" ; rdf:value 0 ], [ rdfs:label "Beat" ; rdf:value 1 ], [ rdfs:label "Dotted" ; rdf:value 2 ], [ rdfs:label "Triplet" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 90 ; lv2:symbol "stutter_resample_tempo" ; lv2:name "Resample Division" ;
+    lv2:minimum 0 ; lv2:maximum 11 ; lv2:default 7 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "32/1" ; rdf:value 0 ], [ rdfs:label "16/1" ; rdf:value 1 ], [ rdfs:label "8/1" ; rdf:value 2 ], [ rdfs:label "4/1" ; rdf:value 3 ], [ rdfs:label "2/1" ; rdf:value 4 ], [ rdfs:label "1/1" ; rdf:value 5 ], [ rdfs:label "1/2" ; rdf:value 6 ], [ rdfs:label "1/4" ; rdf:value 7 ], [ rdfs:label "1/8" ; rdf:value 8 ], [ rdfs:label "1/16" ; rdf:value 9 ], [ rdfs:label "1/32" ; rdf:value 10 ], [ rdfs:label "1/64" ; rdf:value 11 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 91 ; lv2:symbol "stutter_resample_frequency" ; lv2:name "Resample Rate (Hz)" ;
+    lv2:minimum 0.0078125 ; lv2:maximum 16 ; lv2:default 2 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 92 ; lv2:symbol "mod_attack" ; lv2:name "Mod Attack (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 16000 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 93 ; lv2:symbol "mod_decay" ; lv2:name "Mod Decay (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 16000 ; lv2:default 2250 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 94 ; lv2:symbol "mod_sustain" ; lv2:name "Mod Sustain" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.5 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 95 ; lv2:symbol "mod_release" ; lv2:name "Mod Release (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 16000 ; lv2:default 2250 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 96 ; lv2:symbol "mono_lfo_1_waveform" ; lv2:name "LFO 1 Wave" ;
+    lv2:minimum 0 ; lv2:maximum 12 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Sine" ; rdf:value 0 ], [ rdfs:label "Triangle" ; rdf:value 1 ], [ rdfs:label "Square" ; rdf:value 2 ], [ rdfs:label "Saw down" ; rdf:value 3 ], [ rdfs:label "Saw up" ; rdf:value 4 ], [ rdfs:label "3 steps" ; rdf:value 5 ], [ rdfs:label "4 steps" ; rdf:value 6 ], [ rdfs:label "8 steps" ; rdf:value 7 ], [ rdfs:label "3 pyramid" ; rdf:value 8 ], [ rdfs:label "5 pyramid" ; rdf:value 9 ], [ rdfs:label "9 pyramid" ; rdf:value 10 ], [ rdfs:label "S&H" ; rdf:value 11 ], [ rdfs:label "Glide" ; rdf:value 12 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 97 ; lv2:symbol "mono_lfo_1_amplitude" ; lv2:name "LFO 1 Depth" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 1 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 98 ; lv2:symbol "mono_lfo_1_sync" ; lv2:name "LFO 1 Sync" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 1 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Hz" ; rdf:value 0 ], [ rdfs:label "Beat" ; rdf:value 1 ], [ rdfs:label "Dotted" ; rdf:value 2 ], [ rdfs:label "Triplet" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 99 ; lv2:symbol "mono_lfo_1_tempo" ; lv2:name "LFO 1 Division" ;
+    lv2:minimum 0 ; lv2:maximum 11 ; lv2:default 6 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "32/1" ; rdf:value 0 ], [ rdfs:label "16/1" ; rdf:value 1 ], [ rdfs:label "8/1" ; rdf:value 2 ], [ rdfs:label "4/1" ; rdf:value 3 ], [ rdfs:label "2/1" ; rdf:value 4 ], [ rdfs:label "1/1" ; rdf:value 5 ], [ rdfs:label "1/2" ; rdf:value 6 ], [ rdfs:label "1/4" ; rdf:value 7 ], [ rdfs:label "1/8" ; rdf:value 8 ], [ rdfs:label "1/16" ; rdf:value 9 ], [ rdfs:label "1/32" ; rdf:value 10 ], [ rdfs:label "1/64" ; rdf:value 11 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 100 ; lv2:symbol "mono_lfo_1_frequency" ; lv2:name "LFO 1 Rate (Hz)" ;
+    lv2:minimum 0.0078125 ; lv2:maximum 64 ; lv2:default 2 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 101 ; lv2:symbol "mono_lfo_1_retrigger" ; lv2:name "LFO 1 Reset" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Free" ; rdf:value 0 ], [ rdfs:label "Note" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 102 ; lv2:symbol "mono_lfo_2_waveform" ; lv2:name "LFO 2 Wave" ;
+    lv2:minimum 0 ; lv2:maximum 12 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Sine" ; rdf:value 0 ], [ rdfs:label "Triangle" ; rdf:value 1 ], [ rdfs:label "Square" ; rdf:value 2 ], [ rdfs:label "Saw down" ; rdf:value 3 ], [ rdfs:label "Saw up" ; rdf:value 4 ], [ rdfs:label "3 steps" ; rdf:value 5 ], [ rdfs:label "4 steps" ; rdf:value 6 ], [ rdfs:label "8 steps" ; rdf:value 7 ], [ rdfs:label "3 pyramid" ; rdf:value 8 ], [ rdfs:label "5 pyramid" ; rdf:value 9 ], [ rdfs:label "9 pyramid" ; rdf:value 10 ], [ rdfs:label "S&H" ; rdf:value 11 ], [ rdfs:label "Glide" ; rdf:value 12 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 103 ; lv2:symbol "mono_lfo_2_amplitude" ; lv2:name "LFO 2 Depth" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 1 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 104 ; lv2:symbol "mono_lfo_2_sync" ; lv2:name "LFO 2 Sync" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 1 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Hz" ; rdf:value 0 ], [ rdfs:label "Beat" ; rdf:value 1 ], [ rdfs:label "Dotted" ; rdf:value 2 ], [ rdfs:label "Triplet" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 105 ; lv2:symbol "mono_lfo_2_tempo" ; lv2:name "LFO 2 Division" ;
+    lv2:minimum 0 ; lv2:maximum 11 ; lv2:default 7 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "32/1" ; rdf:value 0 ], [ rdfs:label "16/1" ; rdf:value 1 ], [ rdfs:label "8/1" ; rdf:value 2 ], [ rdfs:label "4/1" ; rdf:value 3 ], [ rdfs:label "2/1" ; rdf:value 4 ], [ rdfs:label "1/1" ; rdf:value 5 ], [ rdfs:label "1/2" ; rdf:value 6 ], [ rdfs:label "1/4" ; rdf:value 7 ], [ rdfs:label "1/8" ; rdf:value 8 ], [ rdfs:label "1/16" ; rdf:value 9 ], [ rdfs:label "1/32" ; rdf:value 10 ], [ rdfs:label "1/64" ; rdf:value 11 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 106 ; lv2:symbol "mono_lfo_2_frequency" ; lv2:name "LFO 2 Rate (Hz)" ;
+    lv2:minimum 0.0078125 ; lv2:maximum 64 ; lv2:default 2 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 107 ; lv2:symbol "mono_lfo_2_retrigger" ; lv2:name "LFO 2 Reset" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Free" ; rdf:value 0 ], [ rdfs:label "Note" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 108 ; lv2:symbol "poly_lfo_waveform" ; lv2:name "Poly LFO Wave" ;
+    lv2:minimum 0 ; lv2:maximum 12 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Sine" ; rdf:value 0 ], [ rdfs:label "Triangle" ; rdf:value 1 ], [ rdfs:label "Square" ; rdf:value 2 ], [ rdfs:label "Saw down" ; rdf:value 3 ], [ rdfs:label "Saw up" ; rdf:value 4 ], [ rdfs:label "3 steps" ; rdf:value 5 ], [ rdfs:label "4 steps" ; rdf:value 6 ], [ rdfs:label "8 steps" ; rdf:value 7 ], [ rdfs:label "3 pyramid" ; rdf:value 8 ], [ rdfs:label "5 pyramid" ; rdf:value 9 ], [ rdfs:label "9 pyramid" ; rdf:value 10 ], [ rdfs:label "S&H" ; rdf:value 11 ], [ rdfs:label "Glide" ; rdf:value 12 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 109 ; lv2:symbol "poly_lfo_amplitude" ; lv2:name "Poly LFO Depth" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 1 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 110 ; lv2:symbol "poly_lfo_sync" ; lv2:name "Poly LFO Sync" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 1 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Hz" ; rdf:value 0 ], [ rdfs:label "Beat" ; rdf:value 1 ], [ rdfs:label "Dotted" ; rdf:value 2 ], [ rdfs:label "Triplet" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 111 ; lv2:symbol "poly_lfo_tempo" ; lv2:name "Poly LFO Division" ;
+    lv2:minimum 0 ; lv2:maximum 11 ; lv2:default 8 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "32/1" ; rdf:value 0 ], [ rdfs:label "16/1" ; rdf:value 1 ], [ rdfs:label "8/1" ; rdf:value 2 ], [ rdfs:label "4/1" ; rdf:value 3 ], [ rdfs:label "2/1" ; rdf:value 4 ], [ rdfs:label "1/1" ; rdf:value 5 ], [ rdfs:label "1/2" ; rdf:value 6 ], [ rdfs:label "1/4" ; rdf:value 7 ], [ rdfs:label "1/8" ; rdf:value 8 ], [ rdfs:label "1/16" ; rdf:value 9 ], [ rdfs:label "1/32" ; rdf:value 10 ], [ rdfs:label "1/64" ; rdf:value 11 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 112 ; lv2:symbol "poly_lfo_frequency" ; lv2:name "Poly LFO Rate (Hz)" ;
+    lv2:minimum 0.0078125 ; lv2:maximum 64 ; lv2:default 2 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 113 ; lv2:symbol "num_steps" ; lv2:name "Steps" ;
+    lv2:minimum 1 ; lv2:maximum 32 ; lv2:default 8 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 114 ; lv2:symbol "step_smoothing" ; lv2:name "Step Smooth (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 500 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 115 ; lv2:symbol "step_sequencer_retrigger" ; lv2:name "Step Reset" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Free" ; rdf:value 0 ], [ rdfs:label "Note" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 116 ; lv2:symbol "step_sequencer_sync" ; lv2:name "Steps Sync" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 1 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Hz" ; rdf:value 0 ], [ rdfs:label "Beat" ; rdf:value 1 ], [ rdfs:label "Dotted" ; rdf:value 2 ], [ rdfs:label "Triplet" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 117 ; lv2:symbol "step_sequencer_tempo" ; lv2:name "Steps Division" ;
+    lv2:minimum 0 ; lv2:maximum 11 ; lv2:default 9 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "32/1" ; rdf:value 0 ], [ rdfs:label "16/1" ; rdf:value 1 ], [ rdfs:label "8/1" ; rdf:value 2 ], [ rdfs:label "4/1" ; rdf:value 3 ], [ rdfs:label "2/1" ; rdf:value 4 ], [ rdfs:label "1/1" ; rdf:value 5 ], [ rdfs:label "1/2" ; rdf:value 6 ], [ rdfs:label "1/4" ; rdf:value 7 ], [ rdfs:label "1/8" ; rdf:value 8 ], [ rdfs:label "1/16" ; rdf:value 9 ], [ rdfs:label "1/32" ; rdf:value 10 ], [ rdfs:label "1/64" ; rdf:value 11 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 118 ; lv2:symbol "step_frequency" ; lv2:name "Steps Rate (Hz)" ;
+    lv2:minimum 0.03125 ; lv2:maximum 64 ; lv2:default 4 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 119 ; lv2:symbol "step_seq_00" ; lv2:name "Step 1" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 120 ; lv2:symbol "step_seq_01" ; lv2:name "Step 2" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 121 ; lv2:symbol "step_seq_02" ; lv2:name "Step 3" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 122 ; lv2:symbol "step_seq_03" ; lv2:name "Step 4" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 123 ; lv2:symbol "step_seq_04" ; lv2:name "Step 5" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 124 ; lv2:symbol "step_seq_05" ; lv2:name "Step 6" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 125 ; lv2:symbol "step_seq_06" ; lv2:name "Step 7" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 126 ; lv2:symbol "step_seq_07" ; lv2:name "Step 8" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 127 ; lv2:symbol "step_seq_08" ; lv2:name "Step 9" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 128 ; lv2:symbol "step_seq_09" ; lv2:name "Step 10" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 129 ; lv2:symbol "step_seq_10" ; lv2:name "Step 11" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 130 ; lv2:symbol "step_seq_11" ; lv2:name "Step 12" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 131 ; lv2:symbol "step_seq_12" ; lv2:name "Step 13" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 132 ; lv2:symbol "step_seq_13" ; lv2:name "Step 14" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 133 ; lv2:symbol "step_seq_14" ; lv2:name "Step 15" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 134 ; lv2:symbol "step_seq_15" ; lv2:name "Step 16" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 135 ; lv2:symbol "step_seq_16" ; lv2:name "Step 17" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 136 ; lv2:symbol "step_seq_17" ; lv2:name "Step 18" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 137 ; lv2:symbol "step_seq_18" ; lv2:name "Step 19" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 138 ; lv2:symbol "step_seq_19" ; lv2:name "Step 20" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 139 ; lv2:symbol "step_seq_20" ; lv2:name "Step 21" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 140 ; lv2:symbol "step_seq_21" ; lv2:name "Step 22" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 141 ; lv2:symbol "step_seq_22" ; lv2:name "Step 23" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 142 ; lv2:symbol "step_seq_23" ; lv2:name "Step 24" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 143 ; lv2:symbol "step_seq_24" ; lv2:name "Step 25" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 144 ; lv2:symbol "step_seq_25" ; lv2:name "Step 26" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 145 ; lv2:symbol "step_seq_26" ; lv2:name "Step 27" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 146 ; lv2:symbol "step_seq_27" ; lv2:name "Step 28" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 147 ; lv2:symbol "step_seq_28" ; lv2:name "Step 29" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 148 ; lv2:symbol "step_seq_29" ; lv2:name "Step 30" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 149 ; lv2:symbol "step_seq_30" ; lv2:name "Step 31" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 150 ; lv2:symbol "step_seq_31" ; lv2:name "Step 32" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 151 ; lv2:symbol "mx_cut_lfo1" ; lv2:name "LFO 1 to Cutoff (st)" ;
+    lv2:minimum -60 ; lv2:maximum 60 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 152 ; lv2:symbol "mx_cut_lfo2" ; lv2:name "LFO 2 to Cutoff (st)" ;
+    lv2:minimum -60 ; lv2:maximum 60 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 153 ; lv2:symbol "mx_cut_poly" ; lv2:name "Poly LFO to Cutoff (st)" ;
+    lv2:minimum -60 ; lv2:maximum 60 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 154 ; lv2:symbol "mx_cut_mod" ; lv2:name "Mod Env to Cutoff (st)" ;
+    lv2:minimum -60 ; lv2:maximum 60 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 155 ; lv2:symbol "mx_cut_steps" ; lv2:name "Steps to Cutoff (st)" ;
+    lv2:minimum -60 ; lv2:maximum 60 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 156 ; lv2:symbol "mx_res_lfo1" ; lv2:name "LFO 1 to Resonance" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 157 ; lv2:symbol "mx_res_lfo2" ; lv2:name "LFO 2 to Resonance" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 158 ; lv2:symbol "mx_res_poly" ; lv2:name "Poly LFO to Resonance" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 159 ; lv2:symbol "mx_res_mod" ; lv2:name "Mod Env to Resonance" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 160 ; lv2:symbol "mx_res_steps" ; lv2:name "Steps to Resonance" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 161 ; lv2:symbol "mx_pitch_lfo1" ; lv2:name "LFO 1 to Pitch (st)" ;
+    lv2:minimum -24 ; lv2:maximum 24 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 162 ; lv2:symbol "mx_pitch_lfo2" ; lv2:name "LFO 2 to Pitch (st)" ;
+    lv2:minimum -24 ; lv2:maximum 24 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 163 ; lv2:symbol "mx_pitch_poly" ; lv2:name "Poly LFO to Pitch (st)" ;
+    lv2:minimum -24 ; lv2:maximum 24 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 164 ; lv2:symbol "mx_pitch_mod" ; lv2:name "Mod Env to Pitch (st)" ;
+    lv2:minimum -24 ; lv2:maximum 24 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 165 ; lv2:symbol "mx_pitch_steps" ; lv2:name "Steps to Pitch (st)" ;
+    lv2:minimum -24 ; lv2:maximum 24 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 166 ; lv2:symbol "mx_cross_lfo1" ; lv2:name "LFO 1 to Cross Mod" ;
+    lv2:minimum -0.5 ; lv2:maximum 0.5 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 167 ; lv2:symbol "mx_cross_lfo2" ; lv2:name "LFO 2 to Cross Mod" ;
+    lv2:minimum -0.5 ; lv2:maximum 0.5 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 168 ; lv2:symbol "mx_cross_poly" ; lv2:name "Poly LFO to Cross Mod" ;
+    lv2:minimum -0.5 ; lv2:maximum 0.5 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 169 ; lv2:symbol "mx_cross_mod" ; lv2:name "Mod Env to Cross Mod" ;
+    lv2:minimum -0.5 ; lv2:maximum 0.5 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 170 ; lv2:symbol "mx_cross_steps" ; lv2:name "Steps to Cross Mod" ;
+    lv2:minimum -0.5 ; lv2:maximum 0.5 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 171 ; lv2:symbol "clock_source" ; lv2:name "Clock Source" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Internal" ; rdf:value 0 ], [ rdfs:label "Host" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 172 ; lv2:symbol "host_bpm" ; lv2:name "Host Tempo" ; units:unit units:bpm ; lv2:designation time:beatsPerMinute ; lv2:portProperty lv2:connectionOptional, lv2:notOnGUI ;
+    lv2:minimum 0 ; lv2:maximum 300 ; lv2:default 0 ],
+  [ a lv2:OutputPort, lv2:ControlPort ;
+    lv2:index 173 ; lv2:symbol "clock_monitor" ; lv2:name "Available Host Tempo" ; units:unit units:bpm ; lv2:portProperty lv2:connectionOptional ;
+    lv2:minimum 0 ; lv2:maximum 300 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 174 ; lv2:symbol "delay_sync" ; lv2:name "Delay Sync" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "ms" ; rdf:value 0 ], [ rdfs:label "Beat" ; rdf:value 1 ], [ rdfs:label "Dotted" ; rdf:value 2 ], [ rdfs:label "Triplet" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 175 ; lv2:symbol "delay_tempo" ; lv2:name "Delay Division" ;
+    lv2:minimum 0 ; lv2:maximum 11 ; lv2:default 9 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "32/1" ; rdf:value 0 ], [ rdfs:label "16/1" ; rdf:value 1 ], [ rdfs:label "8/1" ; rdf:value 2 ], [ rdfs:label "4/1" ; rdf:value 3 ], [ rdfs:label "2/1" ; rdf:value 4 ], [ rdfs:label "1/1" ; rdf:value 5 ], [ rdfs:label "1/2" ; rdf:value 6 ], [ rdfs:label "1/4" ; rdf:value 7 ], [ rdfs:label "1/8" ; rdf:value 8 ], [ rdfs:label "1/16" ; rdf:value 9 ], [ rdfs:label "1/32" ; rdf:value 10 ], [ rdfs:label "1/64" ; rdf:value 11 ] ] .

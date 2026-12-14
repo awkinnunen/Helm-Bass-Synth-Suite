@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cxx="${CXX:-g++}"
+flags=(-std=c++14 -O2 -Ihelm/dwarf)
+if [[ -n "${LV2_INCLUDE:-}" ]]; then flags+=("-I$LV2_INCLUDE"); fi
+mkdir -p build
+lib=build/HelmBassLiveFast.lv2/helm_bass.so
+for test in helm/dwarf/test.cpp tests/{clock,rhythm,render,pair}.cpp; do
+    out="build/$(basename "$test" .cpp)"
+    "$cxx" "${flags[@]}" "$test" -o "$out" -ldl
+    case "$out" in
+      build/render|build/pair) ;;
+      *) "$out" "$lib" ;;
+    esac
+done
+if python3 -c "import rdflib" 2>/dev/null; then
+    python3 -B tests/check_bank.py > build/values.txt
+else
+    echo "No rdflib. Using generated TTL text only. Skipping RDF bank and range validation."
+    python3 -B tests/values.py > build/values.txt
+fi
+for mode in '' --sustain; do
+    build/render "$lib" $mode < build/values.txt > "build/levels$mode.txt"
+    grep -q '^PASS 48$' "build/levels$mode.txt"
+    if grep -Eq 'clips=[1-9]' "build/levels$mode.txt"; then exit 1; fi
+done
+echo 'PASS 48 presets at two gate lengths'
+python3 -B tools/demos.py --smoke

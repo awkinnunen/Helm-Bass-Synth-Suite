@@ -1,0 +1,10 @@
+PASS 34062 blocks, 24 bass takes x 4 octaves plus synthetic tests. Identical audio, CV and MIDI vs 0.8. Both meters track final CV samples.
+PASS disconnected CV ports, Hold without lock, full-scale envelope and bypass
+PASS 24 real bass takes x 4 positions. 4608000 samples, 192 MIDI on/off messages vs JT 0.7
+PASS 44.1, 48, 96 kHz, Sync on/off, MIDI confirmation on/off, live CV and silent zero
+PASS 4 changes while ringing. First-sample CV shift, same MIDI velocity, old key off first, no artificial trigger
+PASS Hold, Latch, 3-key Stack, overlap, channel, velocity, simultaneous Release
+PASS bypass, unconnected octave, invalid values and limits
+Repeat bass (120 BPM): onsets in 46/48 windows, full dry attack on 46/46 detected strikes
+PASS 108 independent audio and CV fade renders vs sample-level curves, 0 to 300 ms, gain -24 to +18 dB, all FX, MIDI/CV vs 0.9
+PASS 5 ms gain change, repeat, no dry tail, bypass

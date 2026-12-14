@@ -1,0 +1,806 @@
+<div class="hb-fast" data-view="synth">
+  <div class="hb-shell">
+    <div class="hb-top">
+      <div mod-role="drag-handle" class="hb-brand" aria-label="Helm Synth for bass"><i></i>Helm <b>Synth</b> <small>for bass</small></div>
+      <div class="hb-bank">
+        <button type="button" data-step="-1" aria-label="Previous preset">‹</button>
+        <select mod-role="presets" mod-widget="select" aria-label="Preset">
+          <option value="" disabled selected>Choose preset</option>{{#effect.presets}}<option mod-role="enumeration-option" mod-uri="{{uri}}" value="{{uri}}">{{label}}</option>{{/effect.presets}}
+        </select>
+        <button type="button" data-step="1" aria-label="Next preset">›</button>
+      </div>
+      <label>Input<select mod-role="input-control-port" mod-port-symbol="mode" aria-label="Input" title="Input" mod-widget="select"><option value="0">MIDI</option><option value="1">CV Gate</option><option value="2">CV Trigger</option><option value="3">JT Live</option></select></label>
+      <div mod-role="bypass" title="Bypass" class="hb-power"><i mod-role="bypass-light"></i></div>
+    </div>
+    <div class="hb-nav"><button type="button" data-tab="synth">Synth</button><button type="button" data-tab="voices">Voices</button><button type="button" data-tab="live">Live + FX</button><button type="button" data-tab="motion">Motion</button><button type="button" data-tab="matrix">Matrix</button><button type="button" data-tab="steps">Steps</button><button type="button" data-tab="rhythm">Rhythm</button><button type="button" data-tab="presets">Presets</button><div mod-role="drag-handle"></div>
+      <label>Distortion<select mod-role="input-control-port" mod-port-symbol="distortion_on" aria-label="Distortion" title="Distortion" mod-widget="select"><option value="0">Off</option><option value="1">On</option></select></label></div>
+    <div class="hb-page hb-synth"><div class="hb-grid" style="grid-template-columns:5fr 4fr"><div class="hb-part " data-group="">
+      <div class="hb-head"><span>Oscillators</span></div><div class="hb-waves"><div><div class="hb-wave">OSC 1<select mod-role="input-control-port" mod-port-symbol="wave1" aria-label="Osc 1 Wave" title="Osc 1 Wave" mod-widget="select"><option value="0">Sine</option><option value="1">Triangle</option><option value="2">Square</option><option value="3">Saw down</option><option value="4">Saw up</option><option value="5">3 steps</option><option value="6">4 steps</option><option value="7">8 steps</option><option value="8">3 pyramid</option><option value="9">5 pyramid</option><option value="10">9 pyramid</option></select></div><canvas class="hb-graph" data-plot="wave1" width="720" height="122" aria-label="Oscillator 1"></canvas></div><div><div class="hb-wave">OSC 2<select mod-role="input-control-port" mod-port-symbol="wave2" aria-label="Osc 2 Wave" title="Osc 2 Wave" mod-widget="select"><option value="0">Sine</option><option value="1">Triangle</option><option value="2">Square</option><option value="3">Saw down</option><option value="4">Saw up</option><option value="5">3 steps</option><option value="6">4 steps</option><option value="7">8 steps</option><option value="8">3 pyramid</option><option value="9">5 pyramid</option><option value="10">9 pyramid</option></select></div><canvas class="hb-graph" data-plot="wave2" width="720" height="122" aria-label="Oscillator 2"></canvas></div></div><div class="hb-row"><div class="hb-dial">
+      <span>Level 1</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_1_volume" aria-label="Osc 1 Level" title="Osc 1 Level" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_1_volume"></span>
+    </div><div class="hb-dial">
+      <span>Level 2</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc2" aria-label="Osc 2 Level" title="Osc 2 Level" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc2"></span>
+    </div><div class="hb-dial">
+      <span>Tune 2 ct</span>
+      <div class="hb-ring" data-min="-100.0" data-max="100.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="tune" aria-label="Osc 2 Detune (ct)" title="Osc 2 Detune (ct)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="tune"></span>
+    </div><div class="hb-dial">
+      <span>Sub</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="sub" aria-label="Sub Level" title="Sub Level" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="sub"></span>
+    </div><div class="hb-dial">
+      <span>Cross mod</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="cross" aria-label="Cross Mod" title="Cross Mod" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="cross"></span>
+    </div></div></div><div class="hb-part hb-amber hb-filter" data-group="">
+      <div class="hb-head"><span>Filter</span><select mod-role="input-control-port" mod-port-symbol="filter_style" aria-label="Filter Style" title="Filter Style" mod-widget="select"><option value="0">12 dB</option><option value="1">24 dB</option><option value="2">Shelf</option></select><select mod-role="input-control-port" mod-port-symbol="filter_shelf" aria-label="Shelf Type" title="Shelf Type" mod-widget="select"><option value="0">Low</option><option value="1">Band</option><option value="2">High</option></select><select mod-role="input-control-port" mod-port-symbol="filter_on" aria-label="Filter" title="Filter" mod-widget="select"><option value="0">Off</option><option value="1">On</option></select></div><canvas class="hb-graph" data-plot="filter" width="720" height="122" aria-label="Filter shape"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Cutoff</span>
+      <div class="hb-ring" data-min="28.0" data-max="127.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="cut" aria-label="Cutoff (MIDI)" title="Cutoff (MIDI)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="cut"></span>
+    </div><div class="hb-dial">
+      <span>Res</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="res" aria-label="Resonance" title="Resonance" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="res"></span>
+    </div><div class="hb-dial">
+      <span>Drive</span>
+      <div class="hb-ring" data-min="-12.0" data-max="20.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="filter_drive" aria-label="Filter Drive (dB)" title="Filter Drive (dB)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="filter_drive"></span>
+    </div><div class="hb-dial">
+      <span>Sweep</span>
+      <div class="hb-ring" data-min="-72.0" data-max="72.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="sweep" aria-label="Filter Sweep (st)" title="Filter Sweep (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="sweep"></span>
+    </div><div class="hb-dial">
+      <span>LP·BP·HP</span>
+      <div class="hb-ring" data-min="0.0" data-max="2.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="filter_blend" aria-label="Filter LP / BP / HP" title="Filter LP / BP / HP" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="filter_blend"></span>
+    </div></div></div></div><div class="hb-grid" style="grid-template-columns:5fr 4fr"><div class="hb-part " data-group="">
+      <div class="hb-head"><span>Amplitude envelope</span></div><canvas class="hb-graph" data-plot="amp" width="720" height="122" aria-label="Amp ADSR"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Attack ms</span>
+      <div class="hb-ring" data-min="0.0" data-max="3000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="attack" aria-label="Attack (ms)" title="Attack (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="attack"></span>
+    </div><div class="hb-dial">
+      <span>Decay ms</span>
+      <div class="hb-ring" data-min="0.0" data-max="4000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="amp_decay" aria-label="Amp Decay (ms)" title="Amp Decay (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="amp_decay"></span>
+    </div><div class="hb-dial">
+      <span>Sustain</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="amp_sustain" aria-label="Amp Sustain" title="Amp Sustain" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="amp_sustain"></span>
+    </div><div class="hb-dial">
+      <span>Release ms</span>
+      <div class="hb-ring" data-min="0.0" data-max="4000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="release" aria-label="Release (ms)" title="Release (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="release"></span>
+    </div></div></div><div class="hb-part hb-amber" data-group="">
+      <div class="hb-head"><span>Filter envelope</span></div><canvas class="hb-graph" data-plot="fil" width="720" height="122" aria-label="Filter ADSR"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Attack ms</span>
+      <div class="hb-ring" data-min="0.0" data-max="4000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="fil_attack" aria-label="Filter Attack (ms)" title="Filter Attack (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="fil_attack"></span>
+    </div><div class="hb-dial">
+      <span>Decay ms</span>
+      <div class="hb-ring" data-min="10.0" data-max="4000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="decay" aria-label="Filter Decay (ms)" title="Filter Decay (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="decay"></span>
+    </div><div class="hb-dial">
+      <span>Sustain</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="fil_sustain" aria-label="Filter Sustain" title="Filter Sustain" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="fil_sustain"></span>
+    </div><div class="hb-dial">
+      <span>Release ms</span>
+      <div class="hb-ring" data-min="0.0" data-max="4000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="fil_release" aria-label="Filter Release (ms)" title="Filter Release (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="fil_release"></span>
+    </div></div></div></div></div><div class="hb-page hb-voices"><div class="hb-grid" style="grid-template-columns:1fr 1fr"><div class="hb-part " data-group="">
+      <div class="hb-head"><span>Oscillator 1</span><label>Harmonize<select mod-role="input-control-port" mod-port-symbol="unison_1_harmonize" aria-label="Osc 1 Harmonize" title="Osc 1 Harmonize" mod-widget="select"><option value="0">Off</option><option value="1">On</option></select></label></div><canvas class="hb-graph" data-plot="wave1" width="720" height="122" aria-label="Oscillator 1"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Pitch st</span>
+      <div class="hb-ring" data-min="-48.0" data-max="48.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_1_transpose" aria-label="Osc 1 Transpose (st)" title="Osc 1 Transpose (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_1_transpose"></span>
+    </div><div class="hb-dial">
+      <span>Tune ct</span>
+      <div class="hb-ring" data-min="-100.0" data-max="100.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_1_tune" aria-label="Osc 1 Tune (ct)" title="Osc 1 Tune (ct)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_1_tune"></span>
+    </div><div class="hb-dial">
+      <span>Unison</span>
+      <div class="hb-ring" data-min="1.0" data-max="15.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_1_unison_voices" aria-label="Osc 1 Unison" title="Osc 1 Unison" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_1_unison_voices"></span>
+    </div><div class="hb-dial">
+      <span>Spread ct</span>
+      <div class="hb-ring" data-min="0.0" data-max="100.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_1_unison_detune" aria-label="Osc 1 Spread (ct)" title="Osc 1 Spread (ct)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_1_unison_detune"></span>
+    </div></div></div><div class="hb-part " data-group="">
+      <div class="hb-head"><span>Oscillator 2</span><label>Harmonize<select mod-role="input-control-port" mod-port-symbol="unison_2_harmonize" aria-label="Osc 2 Harmonize" title="Osc 2 Harmonize" mod-widget="select"><option value="0">Off</option><option value="1">On</option></select></label></div><canvas class="hb-graph" data-plot="wave2" width="720" height="122" aria-label="Oscillator 2"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Octave</span>
+      <div class="hb-ring" data-min="-2.0" data-max="2.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="octave" aria-label="Osc 2 Octave" title="Osc 2 Octave" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="octave"></span>
+    </div><div class="hb-dial">
+      <span>Pitch st</span>
+      <div class="hb-ring" data-min="-24.0" data-max="24.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_2_offset" aria-label="Osc 2 Transpose (st)" title="Osc 2 Transpose (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_2_offset"></span>
+    </div><div class="hb-dial">
+      <span>Unison</span>
+      <div class="hb-ring" data-min="1.0" data-max="15.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_2_unison_voices" aria-label="Osc 2 Unison" title="Osc 2 Unison" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_2_unison_voices"></span>
+    </div><div class="hb-dial">
+      <span>Spread ct</span>
+      <div class="hb-ring" data-min="0.0" data-max="100.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_2_unison_detune" aria-label="Osc 2 Spread (ct)" title="Osc 2 Spread (ct)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_2_unison_detune"></span>
+    </div></div></div></div><div class="hb-grid" style="grid-template-columns:3fr 3fr 3fr"><div class="hb-part " data-group="">
+      <div class="hb-head"><span>Sub + noise</span></div><div class="hb-choices"><label>Wave<select mod-role="input-control-port" mod-port-symbol="sub_waveform" aria-label="Sub Wave" title="Sub Wave" mod-widget="select"><option value="0">Sine</option><option value="1">Triangle</option><option value="2">Square</option><option value="3">Saw down</option><option value="4">Saw up</option><option value="5">3 steps</option><option value="6">4 steps</option><option value="7">8 steps</option><option value="8">3 pyramid</option><option value="9">5 pyramid</option><option value="10">9 pyramid</option></select></label><label>Low sub<select mod-role="input-control-port" mod-port-symbol="sub_octave" aria-label="Low Sub" title="Low Sub" mod-widget="select"><option value="0">Off</option><option value="1">On</option></select></label></div><div class="hb-row"><div class="hb-dial">
+      <span>Shuffle</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="sub_shuffle" aria-label="Sub Shuffle" title="Sub Shuffle" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="sub_shuffle"></span>
+    </div><div class="hb-dial">
+      <span>Noise</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="noise_volume" aria-label="Noise" title="Noise" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="noise_volume"></span>
+    </div></div></div><div class="hb-part hb-amber" data-group="">
+      <div class="hb-head"><span>Oscillator feedback</span></div><canvas class="hb-graph" data-plot="feedback" width="720" height="122" aria-label="Feedback amount"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Amount</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_feedback_amount" aria-label="Feedback" title="Feedback" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_feedback_amount"></span>
+    </div><div class="hb-dial">
+      <span>Pitch st</span>
+      <div class="hb-ring" data-min="-24.0" data-max="24.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_feedback_transpose" aria-label="Feedback Transpose (st)" title="Feedback Transpose (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_feedback_transpose"></span>
+    </div><div class="hb-dial">
+      <span>Tune ct</span>
+      <div class="hb-ring" data-min="-100.0" data-max="100.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="osc_feedback_tune" aria-label="Feedback Tune (ct)" title="Feedback Tune (ct)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="osc_feedback_tune"></span>
+    </div></div></div><div class="hb-part " data-group="">
+      <div class="hb-head"><span>Articulation</span></div><div class="hb-choices"><label>Legato<select mod-role="input-control-port" mod-port-symbol="legato" aria-label="Legato" title="Legato" mod-widget="select"><option value="0">Off</option><option value="1">On</option></select></label><label>Glide<select mod-role="input-control-port" mod-port-symbol="portamento_type" aria-label="Glide" title="Glide" mod-widget="select"><option value="0">Off</option><option value="1">Auto</option><option value="2">On</option></select></label></div><div class="hb-row"><div class="hb-dial">
+      <span>Key track</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="keytrack" aria-label="Key Tracking" title="Key Tracking" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="keytrack"></span>
+    </div><div class="hb-dial">
+      <span>Glide ms</span>
+      <div class="hb-ring" data-min="1.953125" data-max="500.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="portamento" aria-label="Glide (ms/oct)" title="Glide (ms/oct)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="portamento"></span>
+    </div></div></div></div></div><div class="hb-page hb-live"><div class="hb-grid" style="grid-template-columns:4fr 3fr 3fr"><div class="hb-part " data-group="live">
+      <div class="hb-head"><span>JT Live</span><label>Filter lock<select mod-role="input-control-port" mod-port-symbol="filter_lock" aria-label="Filter Lock" title="Filter Lock" mod-widget="select"><option value="0">Off</option><option value="1">On</option></select></label></div><canvas class="hb-graph" data-plot="fade" width="720" height="122" aria-label="Bass to synth transition"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Attack level</span>
+      <div class="hb-ring" data-min="0.0" data-max="3.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="direct" aria-label="Attack level" title="Attack level" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="direct"></span>
+    </div><div class="hb-dial">
+      <span>Fade ms</span>
+      <div class="hb-ring" data-min="2.0" data-max="60.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="fade" aria-label="Fade to synth (ms)" title="Fade to synth (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="fade"></span>
+    </div><div class="hb-dial">
+      <span>Keep bass</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="blend" aria-label="Keep bass" title="Keep bass" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="blend"></span>
+    </div></div></div><div class="hb-part hb-amber" data-group="cv">
+      <div class="hb-head"><span>CV input</span></div><canvas class="hb-graph" data-plot="cv" width="720" height="122" aria-label="Trigger length"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Pitch st</span>
+      <div class="hb-ring" data-min="-24.0" data-max="24.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="shift" aria-label="CV Transpose (st)" title="CV Transpose (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="shift"></span>
+    </div><div class="hb-dial">
+      <span>Pulse ms</span>
+      <div class="hb-ring" data-min="5.0" data-max="3000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="length" aria-label="Trigger Length (ms)" title="Trigger Length (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="length"></span>
+    </div></div></div><div class="hb-part " data-group="midi">
+      <div class="hb-head"><span>MIDI</span></div><canvas class="hb-graph" data-plot="midi" width="720" height="122" aria-label="Bend range"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Voices</span>
+      <div class="hb-ring" data-min="1.0" data-max="8.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="voices" aria-label="MIDI Voices" title="MIDI Voices" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="voices"></span>
+    </div><div class="hb-dial">
+      <span>Bend st</span>
+      <div class="hb-ring" data-min="1.0" data-max="24.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="bend" aria-label="MIDI Bend (st)" title="MIDI Bend (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="bend"></span>
+    </div><div class="hb-dial">
+      <span>Velocity</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="velocity" aria-label="Velocity" title="Velocity" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="velocity"></span>
+    </div></div></div></div><div class="hb-grid" style="grid-template-columns:3fr 4fr 3fr"><div class="hb-part " data-group="">
+      <div class="hb-head"><span>Envelope CV</span></div><canvas class="hb-graph" data-plot="env" width="720" height="122" aria-label="CV level response"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>To level</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="env_amp" aria-label="Envelope to Level" title="Envelope to Level" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="env_amp"></span>
+    </div><div class="hb-dial">
+      <span>To cut st</span>
+      <div class="hb-ring" data-min="-72.0" data-max="72.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="env_cut" aria-label="Envelope to Cutoff (st)" title="Envelope to Cutoff (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="env_cut"></span>
+    </div></div></div><div class="hb-part hb-amber" data-group="">
+      <div class="hb-head"><span>Delay</span><select mod-role="input-control-port" mod-port-symbol="delay_on" aria-label="Delay" title="Delay" mod-widget="select"><option value="0">Off</option><option value="1">On</option></select></div><div class="hb-choices"><label>Sync<select mod-role="input-control-port" mod-port-symbol="delay_sync" aria-label="Delay Sync" title="Delay Sync" mod-widget="select"><option value="0">ms</option><option value="1">Beat</option><option value="2">Dotted</option><option value="3">Triplet</option></select></label><label>Division<select mod-role="input-control-port" mod-port-symbol="delay_tempo" aria-label="Delay Division" title="Delay Division" mod-widget="select"><option value="0">32/1</option><option value="1">16/1</option><option value="2">8/1</option><option value="3">4/1</option><option value="4">2/1</option><option value="5">1/1</option><option value="6">1/2</option><option value="7">1/4</option><option value="8">1/8</option><option value="9">1/16</option><option value="10">1/32</option><option value="11">1/64</option></select></label></div><div class="hb-row"><div class="hb-dial">
+      <span>Time ms</span>
+      <div class="hb-ring" data-min="31.25" data-max="4000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="delay_frequency" aria-label="Delay Time (ms)" title="Delay Time (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="delay_frequency"></span>
+    </div><div class="hb-dial">
+      <span>Feedback</span>
+      <div class="hb-ring" data-min="-0.98" data-max="0.98">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="delay_feedback" aria-label="Delay Feedback" title="Delay Feedback" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="delay_feedback"></span>
+    </div><div class="hb-dial">
+      <span>Mix</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="delay_dry_wet" aria-label="Delay Mix" title="Delay Mix" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="delay_dry_wet"></span>
+    </div></div></div><div class="hb-part " data-group="">
+      <div class="hb-head"><span>Reverb</span></div><canvas class="hb-graph" data-plot="verb" width="720" height="122" aria-label="Reverb envelope"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Feedback</span>
+      <div class="hb-ring" data-min="0.8" data-max="0.999">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="reverb_feedback" aria-label="Reverb Feedback" title="Reverb Feedback" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="reverb_feedback"></span>
+    </div><div class="hb-dial">
+      <span>Damping</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="reverb_damping" aria-label="Reverb Damping" title="Reverb Damping" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="reverb_damping"></span>
+    </div></div></div></div></div><div class="hb-page hb-motion"><div class="hb-grid" style="grid-template-columns:1fr 1fr"><div class="hb-part hb-lfo" data-group="">
+      <div class="hb-head"><span>LFO 1</span><select mod-role="input-control-port" mod-port-symbol="mono_lfo_1_waveform" aria-label="LFO 1 Wave" title="LFO 1 Wave" mod-widget="select"><option value="0">Sine</option><option value="1">Triangle</option><option value="2">Square</option><option value="3">Saw down</option><option value="4">Saw up</option><option value="5">3 steps</option><option value="6">4 steps</option><option value="7">8 steps</option><option value="8">3 pyramid</option><option value="9">5 pyramid</option><option value="10">9 pyramid</option><option value="11">S&amp;H</option><option value="12">Glide</option></select><label>Reset<select mod-role="input-control-port" mod-port-symbol="mono_lfo_1_retrigger" aria-label="LFO 1 Reset" title="LFO 1 Reset" mod-widget="select"><option value="0">Free</option><option value="1">Note</option></select></label></div><div class="hb-choices"><label>Sync<select mod-role="input-control-port" mod-port-symbol="mono_lfo_1_sync" aria-label="LFO 1 Sync" title="LFO 1 Sync" mod-widget="select"><option value="0">Hz</option><option value="1">Beat</option><option value="2">Dotted</option><option value="3">Triplet</option></select></label><label>Division<select mod-role="input-control-port" mod-port-symbol="mono_lfo_1_tempo" aria-label="LFO 1 Division" title="LFO 1 Division" mod-widget="select"><option value="0">32/1</option><option value="1">16/1</option><option value="2">8/1</option><option value="3">4/1</option><option value="4">2/1</option><option value="5">1/1</option><option value="6">1/2</option><option value="7">1/4</option><option value="8">1/8</option><option value="9">1/16</option><option value="10">1/32</option><option value="11">1/64</option></select></label></div><div class="hb-row"><div class="hb-dial">
+      <span>Rate Hz</span>
+      <div class="hb-ring" data-min="0.0078125" data-max="64.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mono_lfo_1_frequency" aria-label="LFO 1 Rate (Hz)" title="LFO 1 Rate (Hz)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mono_lfo_1_frequency"></span>
+    </div><div class="hb-dial">
+      <span>Depth</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mono_lfo_1_amplitude" aria-label="LFO 1 Depth" title="LFO 1 Depth" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mono_lfo_1_amplitude"></span>
+    </div></div><canvas class="hb-graph" data-plot="mono_lfo_1" width="720" height="122" aria-label="Waveform"></canvas></div><div class="hb-part hb-lfo" data-group="">
+      <div class="hb-head"><span>LFO 2</span><select mod-role="input-control-port" mod-port-symbol="mono_lfo_2_waveform" aria-label="LFO 2 Wave" title="LFO 2 Wave" mod-widget="select"><option value="0">Sine</option><option value="1">Triangle</option><option value="2">Square</option><option value="3">Saw down</option><option value="4">Saw up</option><option value="5">3 steps</option><option value="6">4 steps</option><option value="7">8 steps</option><option value="8">3 pyramid</option><option value="9">5 pyramid</option><option value="10">9 pyramid</option><option value="11">S&amp;H</option><option value="12">Glide</option></select><label>Reset<select mod-role="input-control-port" mod-port-symbol="mono_lfo_2_retrigger" aria-label="LFO 2 Reset" title="LFO 2 Reset" mod-widget="select"><option value="0">Free</option><option value="1">Note</option></select></label></div><div class="hb-choices"><label>Sync<select mod-role="input-control-port" mod-port-symbol="mono_lfo_2_sync" aria-label="LFO 2 Sync" title="LFO 2 Sync" mod-widget="select"><option value="0">Hz</option><option value="1">Beat</option><option value="2">Dotted</option><option value="3">Triplet</option></select></label><label>Division<select mod-role="input-control-port" mod-port-symbol="mono_lfo_2_tempo" aria-label="LFO 2 Division" title="LFO 2 Division" mod-widget="select"><option value="0">32/1</option><option value="1">16/1</option><option value="2">8/1</option><option value="3">4/1</option><option value="4">2/1</option><option value="5">1/1</option><option value="6">1/2</option><option value="7">1/4</option><option value="8">1/8</option><option value="9">1/16</option><option value="10">1/32</option><option value="11">1/64</option></select></label></div><div class="hb-row"><div class="hb-dial">
+      <span>Rate Hz</span>
+      <div class="hb-ring" data-min="0.0078125" data-max="64.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mono_lfo_2_frequency" aria-label="LFO 2 Rate (Hz)" title="LFO 2 Rate (Hz)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mono_lfo_2_frequency"></span>
+    </div><div class="hb-dial">
+      <span>Depth</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mono_lfo_2_amplitude" aria-label="LFO 2 Depth" title="LFO 2 Depth" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mono_lfo_2_amplitude"></span>
+    </div></div><canvas class="hb-graph" data-plot="mono_lfo_2" width="720" height="122" aria-label="Waveform"></canvas></div></div><div class="hb-grid" style="grid-template-columns:1fr 1fr"><div class="hb-part hb-lfo" data-group="">
+      <div class="hb-head"><span>Poly LFO</span><select mod-role="input-control-port" mod-port-symbol="poly_lfo_waveform" aria-label="Poly LFO Wave" title="Poly LFO Wave" mod-widget="select"><option value="0">Sine</option><option value="1">Triangle</option><option value="2">Square</option><option value="3">Saw down</option><option value="4">Saw up</option><option value="5">3 steps</option><option value="6">4 steps</option><option value="7">8 steps</option><option value="8">3 pyramid</option><option value="9">5 pyramid</option><option value="10">9 pyramid</option><option value="11">S&amp;H</option><option value="12">Glide</option></select></div><div class="hb-choices"><label>Sync<select mod-role="input-control-port" mod-port-symbol="poly_lfo_sync" aria-label="Poly LFO Sync" title="Poly LFO Sync" mod-widget="select"><option value="0">Hz</option><option value="1">Beat</option><option value="2">Dotted</option><option value="3">Triplet</option></select></label><label>Division<select mod-role="input-control-port" mod-port-symbol="poly_lfo_tempo" aria-label="Poly LFO Division" title="Poly LFO Division" mod-widget="select"><option value="0">32/1</option><option value="1">16/1</option><option value="2">8/1</option><option value="3">4/1</option><option value="4">2/1</option><option value="5">1/1</option><option value="6">1/2</option><option value="7">1/4</option><option value="8">1/8</option><option value="9">1/16</option><option value="10">1/32</option><option value="11">1/64</option></select></label></div><div class="hb-row"><div class="hb-dial">
+      <span>Rate Hz</span>
+      <div class="hb-ring" data-min="0.0078125" data-max="64.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="poly_lfo_frequency" aria-label="Poly LFO Rate (Hz)" title="Poly LFO Rate (Hz)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="poly_lfo_frequency"></span>
+    </div><div class="hb-dial">
+      <span>Depth</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="poly_lfo_amplitude" aria-label="Poly LFO Depth" title="Poly LFO Depth" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="poly_lfo_amplitude"></span>
+    </div></div><canvas class="hb-graph" data-plot="poly_lfo" width="720" height="122" aria-label="Waveform"></canvas></div><div class="hb-part hb-amber" data-group="">
+      <div class="hb-head"><span>Mod envelope</span></div><canvas class="hb-graph" data-plot="mod" width="720" height="122" aria-label="Mod ADSR"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Attack ms</span>
+      <div class="hb-ring" data-min="0.0" data-max="16000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mod_attack" aria-label="Mod Attack (ms)" title="Mod Attack (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mod_attack"></span>
+    </div><div class="hb-dial">
+      <span>Decay ms</span>
+      <div class="hb-ring" data-min="0.0" data-max="16000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mod_decay" aria-label="Mod Decay (ms)" title="Mod Decay (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mod_decay"></span>
+    </div><div class="hb-dial">
+      <span>Sustain</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mod_sustain" aria-label="Mod Sustain" title="Mod Sustain" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mod_sustain"></span>
+    </div><div class="hb-dial">
+      <span>Release ms</span>
+      <div class="hb-ring" data-min="0.0" data-max="16000.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mod_release" aria-label="Mod Release (ms)" title="Mod Release (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mod_release"></span>
+    </div></div></div></div></div><div class="hb-page hb-matrix"><div class="hb-matrix-grid"><div class="hb-matrix-titles"><b>Destination</b><b>LFO 1</b><b>LFO 2</b><b>Poly LFO</b><b>Mod env</b><b>Steps</b></div><div class="hb-lane"><div><b>Cutoff</b><small>semitones</small></div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-60.0" data-max="60.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_cut_lfo1" aria-label="LFO 1 to Cutoff (st)" title="LFO 1 to Cutoff (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_cut_lfo1"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-60.0" data-max="60.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_cut_lfo2" aria-label="LFO 2 to Cutoff (st)" title="LFO 2 to Cutoff (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_cut_lfo2"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-60.0" data-max="60.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_cut_poly" aria-label="Poly LFO to Cutoff (st)" title="Poly LFO to Cutoff (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_cut_poly"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-60.0" data-max="60.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_cut_mod" aria-label="Mod Env to Cutoff (st)" title="Mod Env to Cutoff (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_cut_mod"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-60.0" data-max="60.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_cut_steps" aria-label="Steps to Cutoff (st)" title="Steps to Cutoff (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_cut_steps"></span>
+    </div></div><div class="hb-lane"><div><b>Resonance</b><small>amount</small></div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_res_lfo1" aria-label="LFO 1 to Resonance" title="LFO 1 to Resonance" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_res_lfo1"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_res_lfo2" aria-label="LFO 2 to Resonance" title="LFO 2 to Resonance" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_res_lfo2"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_res_poly" aria-label="Poly LFO to Resonance" title="Poly LFO to Resonance" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_res_poly"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_res_mod" aria-label="Mod Env to Resonance" title="Mod Env to Resonance" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_res_mod"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_res_steps" aria-label="Steps to Resonance" title="Steps to Resonance" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_res_steps"></span>
+    </div></div><div class="hb-lane"><div><b>Pitch</b><small>semitones</small></div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-24.0" data-max="24.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_pitch_lfo1" aria-label="LFO 1 to Pitch (st)" title="LFO 1 to Pitch (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_pitch_lfo1"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-24.0" data-max="24.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_pitch_lfo2" aria-label="LFO 2 to Pitch (st)" title="LFO 2 to Pitch (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_pitch_lfo2"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-24.0" data-max="24.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_pitch_poly" aria-label="Poly LFO to Pitch (st)" title="Poly LFO to Pitch (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_pitch_poly"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-24.0" data-max="24.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_pitch_mod" aria-label="Mod Env to Pitch (st)" title="Mod Env to Pitch (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_pitch_mod"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-24.0" data-max="24.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_pitch_steps" aria-label="Steps to Pitch (st)" title="Steps to Pitch (st)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_pitch_steps"></span>
+    </div></div><div class="hb-lane"><div><b>Cross mod</b><small>amount</small></div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-0.5" data-max="0.5">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_cross_lfo1" aria-label="LFO 1 to Cross Mod" title="LFO 1 to Cross Mod" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_cross_lfo1"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-0.5" data-max="0.5">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_cross_lfo2" aria-label="LFO 2 to Cross Mod" title="LFO 2 to Cross Mod" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_cross_lfo2"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-0.5" data-max="0.5">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_cross_poly" aria-label="Poly LFO to Cross Mod" title="Poly LFO to Cross Mod" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_cross_poly"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-0.5" data-max="0.5">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_cross_mod" aria-label="Mod Env to Cross Mod" title="Mod Env to Cross Mod" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_cross_mod"></span>
+    </div><div class="hb-dial">
+      <span></span>
+      <div class="hb-ring" data-min="-0.5" data-max="0.5">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="mx_cross_steps" aria-label="Steps to Cross Mod" title="Steps to Cross Mod" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="mx_cross_steps"></span>
+    </div></div></div></div><div class="hb-page hb-steps"><div class="hb-step-grid"><div class="hb-step-clock"><div><div class="hb-choices"><label>Sync<select mod-role="input-control-port" mod-port-symbol="step_sequencer_sync" aria-label="Steps Sync" title="Steps Sync" mod-widget="select"><option value="0">Hz</option><option value="1">Beat</option><option value="2">Dotted</option><option value="3">Triplet</option></select></label><label>Division<select mod-role="input-control-port" mod-port-symbol="step_sequencer_tempo" aria-label="Steps Division" title="Steps Division" mod-widget="select"><option value="0">32/1</option><option value="1">16/1</option><option value="2">8/1</option><option value="3">4/1</option><option value="4">2/1</option><option value="5">1/1</option><option value="6">1/2</option><option value="7">1/4</option><option value="8">1/8</option><option value="9">1/16</option><option value="10">1/32</option><option value="11">1/64</option></select></label><label>Reset<select mod-role="input-control-port" mod-port-symbol="step_sequencer_retrigger" aria-label="Step Reset" title="Step Reset" mod-widget="select"><option value="0">Free</option><option value="1">Note</option></select></label></div></div><div class="hb-row"><div class="hb-dial">
+      <span>Rate Hz</span>
+      <div class="hb-ring" data-min="0.03125" data-max="64.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_frequency" aria-label="Steps Rate (Hz)" title="Steps Rate (Hz)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_frequency"></span>
+    </div><div class="hb-dial">
+      <span>Length</span>
+      <div class="hb-ring" data-min="1.0" data-max="32.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="num_steps" aria-label="Steps" title="Steps" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="num_steps"></span>
+    </div><div class="hb-dial">
+      <span>Smooth ms</span>
+      <div class="hb-ring" data-min="0.0" data-max="500.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_smoothing" aria-label="Step Smooth (ms)" title="Step Smooth (ms)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_smoothing"></span>
+    </div></div><canvas class="hb-graph" data-plot="pattern" width="720" height="122" aria-label="Sequence"></canvas></div><div class="hb-row"><div class="hb-dial">
+      <span>01</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_00" aria-label="Step 1" title="Step 1" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_00"></span>
+    </div><div class="hb-dial">
+      <span>02</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_01" aria-label="Step 2" title="Step 2" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_01"></span>
+    </div><div class="hb-dial">
+      <span>03</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_02" aria-label="Step 3" title="Step 3" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_02"></span>
+    </div><div class="hb-dial">
+      <span>04</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_03" aria-label="Step 4" title="Step 4" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_03"></span>
+    </div><div class="hb-dial">
+      <span>05</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_04" aria-label="Step 5" title="Step 5" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_04"></span>
+    </div><div class="hb-dial">
+      <span>06</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_05" aria-label="Step 6" title="Step 6" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_05"></span>
+    </div><div class="hb-dial">
+      <span>07</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_06" aria-label="Step 7" title="Step 7" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_06"></span>
+    </div><div class="hb-dial">
+      <span>08</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_07" aria-label="Step 8" title="Step 8" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_07"></span>
+    </div></div><div class="hb-row"><div class="hb-dial">
+      <span>09</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_08" aria-label="Step 9" title="Step 9" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_08"></span>
+    </div><div class="hb-dial">
+      <span>10</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_09" aria-label="Step 10" title="Step 10" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_09"></span>
+    </div><div class="hb-dial">
+      <span>11</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_10" aria-label="Step 11" title="Step 11" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_10"></span>
+    </div><div class="hb-dial">
+      <span>12</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_11" aria-label="Step 12" title="Step 12" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_11"></span>
+    </div><div class="hb-dial">
+      <span>13</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_12" aria-label="Step 13" title="Step 13" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_12"></span>
+    </div><div class="hb-dial">
+      <span>14</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_13" aria-label="Step 14" title="Step 14" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_13"></span>
+    </div><div class="hb-dial">
+      <span>15</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_14" aria-label="Step 15" title="Step 15" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_14"></span>
+    </div><div class="hb-dial">
+      <span>16</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_15" aria-label="Step 16" title="Step 16" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_15"></span>
+    </div></div><div class="hb-row"><div class="hb-dial">
+      <span>17</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_16" aria-label="Step 17" title="Step 17" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_16"></span>
+    </div><div class="hb-dial">
+      <span>18</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_17" aria-label="Step 18" title="Step 18" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_17"></span>
+    </div><div class="hb-dial">
+      <span>19</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_18" aria-label="Step 19" title="Step 19" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_18"></span>
+    </div><div class="hb-dial">
+      <span>20</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_19" aria-label="Step 20" title="Step 20" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_19"></span>
+    </div><div class="hb-dial">
+      <span>21</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_20" aria-label="Step 21" title="Step 21" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_20"></span>
+    </div><div class="hb-dial">
+      <span>22</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_21" aria-label="Step 22" title="Step 22" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_21"></span>
+    </div><div class="hb-dial">
+      <span>23</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_22" aria-label="Step 23" title="Step 23" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_22"></span>
+    </div><div class="hb-dial">
+      <span>24</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_23" aria-label="Step 24" title="Step 24" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_23"></span>
+    </div></div><div class="hb-row"><div class="hb-dial">
+      <span>25</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_24" aria-label="Step 25" title="Step 25" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_24"></span>
+    </div><div class="hb-dial">
+      <span>26</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_25" aria-label="Step 26" title="Step 26" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_25"></span>
+    </div><div class="hb-dial">
+      <span>27</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_26" aria-label="Step 27" title="Step 27" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_26"></span>
+    </div><div class="hb-dial">
+      <span>28</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_27" aria-label="Step 28" title="Step 28" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_27"></span>
+    </div><div class="hb-dial">
+      <span>29</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_28" aria-label="Step 29" title="Step 29" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_28"></span>
+    </div><div class="hb-dial">
+      <span>30</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_29" aria-label="Step 30" title="Step 30" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_29"></span>
+    </div><div class="hb-dial">
+      <span>31</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_30" aria-label="Step 31" title="Step 31" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_30"></span>
+    </div><div class="hb-dial">
+      <span>32</span>
+      <div class="hb-ring" data-min="-1.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="step_seq_31" aria-label="Step 32" title="Step 32" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="step_seq_31"></span>
+    </div></div></div></div><div class="hb-page hb-rhythm"><div class="hb-grid" style="grid-template-columns:2fr 5fr"><div class="hb-part hb-clock" data-group="">
+      <div class="hb-head"><span>Clock</span><select mod-role="input-control-port" mod-port-symbol="clock_source" aria-label="Clock Source" title="Clock Source" mod-widget="select"><option value="0">Internal</option><option value="1">Host</option></select></div><div class="hb-clock-readout"><b>120</b><span>BPM</span><em>LOCAL</em></div><canvas class="hb-graph" data-plot="clock" width="720" height="122" aria-label="Quarter notes"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Manual BPM</span>
+      <div class="hb-ring" data-min="20.0" data-max="300.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="beats_per_minute" aria-label="Tempo (BPM)" title="Tempo (BPM)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="beats_per_minute"></span>
+    </div></div></div><div class="hb-part hb-amber" data-group="arp">
+      <div class="hb-head"><span>Arpeggiator</span><select mod-role="input-control-port" mod-port-symbol="arp_on" aria-label="Arpeggiator" title="Arpeggiator" mod-widget="select"><option value="0">Off</option><option value="1">On</option></select></div><div class="hb-choices"><label>Pattern<select mod-role="input-control-port" mod-port-symbol="arp_pattern" aria-label="Arp Pattern" title="Arp Pattern" mod-widget="select"><option value="0">Up</option><option value="1">Down</option><option value="2">Up-down</option><option value="3">As played</option><option value="4">Random</option></select></label><label>Sync<select mod-role="input-control-port" mod-port-symbol="arp_sync" aria-label="Arp Sync" title="Arp Sync" mod-widget="select"><option value="0">Hz</option><option value="1">Beat</option><option value="2">Dotted</option><option value="3">Triplet</option></select></label><label>Division<select mod-role="input-control-port" mod-port-symbol="arp_tempo" aria-label="Arp Division" title="Arp Division" mod-widget="select"><option value="0">32/1</option><option value="1">16/1</option><option value="2">8/1</option><option value="3">4/1</option><option value="4">2/1</option><option value="5">1/1</option><option value="6">1/2</option><option value="7">1/4</option><option value="8">1/8</option><option value="9">1/16</option><option value="10">1/32</option><option value="11">1/64</option></select></label></div><div class="hb-row"><div class="hb-dial">
+      <span>Rate Hz</span>
+      <div class="hb-ring" data-min="0.5" data-max="16.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="arp_frequency" aria-label="Arp Rate (Hz)" title="Arp Rate (Hz)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="arp_frequency"></span>
+    </div><div class="hb-dial">
+      <span>Gate</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="arp_gate" aria-label="Arp Gate" title="Arp Gate" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="arp_gate"></span>
+    </div><div class="hb-dial">
+      <span>Octaves</span>
+      <div class="hb-ring" data-min="1.0" data-max="4.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="arp_octaves" aria-label="Arp Octaves" title="Arp Octaves" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="arp_octaves"></span>
+    </div></div></div></div><div class="hb-grid" style="grid-template-columns:1fr 1fr 1fr"><div class="hb-part " data-group="stutter">
+      <div class="hb-head"><span>Stutter</span><select mod-role="input-control-port" mod-port-symbol="stutter_on" aria-label="Stutter" title="Stutter" mod-widget="select"><option value="0">Off</option><option value="1">On</option></select></div><canvas class="hb-graph" data-plot="repeat" width="720" height="122" aria-label="Stutter window"></canvas><div class="hb-row"><div class="hb-dial">
+      <span>Softness</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="stutter_softness" aria-label="Stutter Softness" title="Stutter Softness" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="stutter_softness"></span>
+    </div></div></div><div class="hb-part " data-group="repeat">
+      <div class="hb-head"><span>Repeat</span></div><div class="hb-choices"><label>Sync<select mod-role="input-control-port" mod-port-symbol="stutter_sync" aria-label="Stutter Sync" title="Stutter Sync" mod-widget="select"><option value="0">Hz</option><option value="1">Beat</option><option value="2">Dotted</option><option value="3">Triplet</option></select></label><label>Division<select mod-role="input-control-port" mod-port-symbol="stutter_tempo" aria-label="Stutter Division" title="Stutter Division" mod-widget="select"><option value="0">1/2</option><option value="1">1/4</option><option value="2">1/8</option><option value="3">1/16</option><option value="4">1/32</option><option value="5">1/64</option></select></label></div><div class="hb-row"><div class="hb-dial">
+      <span>Rate Hz</span>
+      <div class="hb-ring" data-min="1.0" data-max="128.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="stutter_frequency" aria-label="Stutter Rate (Hz)" title="Stutter Rate (Hz)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="stutter_frequency"></span>
+    </div></div></div><div class="hb-part " data-group="sample">
+      <div class="hb-head"><span>Resample</span></div><div class="hb-choices"><label>Sync<select mod-role="input-control-port" mod-port-symbol="stutter_resample_sync" aria-label="Resample Sync" title="Resample Sync" mod-widget="select"><option value="0">Hz</option><option value="1">Beat</option><option value="2">Dotted</option><option value="3">Triplet</option></select></label><label>Division<select mod-role="input-control-port" mod-port-symbol="stutter_resample_tempo" aria-label="Resample Division" title="Resample Division" mod-widget="select"><option value="0">32/1</option><option value="1">16/1</option><option value="2">8/1</option><option value="3">4/1</option><option value="4">2/1</option><option value="5">1/1</option><option value="6">1/2</option><option value="7">1/4</option><option value="8">1/8</option><option value="9">1/16</option><option value="10">1/32</option><option value="11">1/64</option></select></label></div><div class="hb-row"><div class="hb-dial">
+      <span>Rate Hz</span>
+      <div class="hb-ring" data-min="0.0078125" data-max="16.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="stutter_resample_frequency" aria-label="Resample Rate (Hz)" title="Resample Rate (Hz)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="stutter_resample_frequency"></span>
+    </div></div></div></div></div><div class="hb-page hb-presets"><div class="hb-part hb-folders">
+  <div class="hb-head"><span>Sound banks</span></div>
+  <button type="button" class="hb-branch" aria-expanded="true">Factory <small></small></button>
+  <div class="hb-categories"></div>
+  <button type="button" data-folder="My presets">My presets <small></small></button>
+</div>
+<div class="hb-part hb-results" data-order="[&quot;Synth Bass&quot;, &quot;Rhythmic&quot;, &quot;Lead Synth&quot;, &quot;Pad&quot;, &quot;Keys&quot;, &quot;Live + MIDI / CV&quot;]" data-groups="{&quot;urn:helm-bass:mod-dwarf:live-fast:preset-0&quot;:&quot;Live + MIDI / CV&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-1&quot;:&quot;Live + MIDI / CV&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-2&quot;:&quot;Live + MIDI / CV&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-3&quot;:&quot;Live + MIDI / CV&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-4&quot;:&quot;Live + MIDI / CV&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-5&quot;:&quot;Live + MIDI / CV&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-6&quot;:&quot;Live + MIDI / CV&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-7&quot;:&quot;Live + MIDI / CV&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-8&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-9&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-10&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-11&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-12&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-13&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-14&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-15&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-16&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-17&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-18&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-19&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-20&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-21&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-22&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-23&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-24&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-25&quot;:&quot;Synth Bass&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-26&quot;:&quot;Rhythmic&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-27&quot;:&quot;Rhythmic&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-28&quot;:&quot;Rhythmic&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-29&quot;:&quot;Rhythmic&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-30&quot;:&quot;Rhythmic&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-31&quot;:&quot;Rhythmic&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-32&quot;:&quot;Lead Synth&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-33&quot;:&quot;Lead Synth&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-34&quot;:&quot;Lead Synth&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-35&quot;:&quot;Lead Synth&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-36&quot;:&quot;Lead Synth&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-37&quot;:&quot;Lead Synth&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-38&quot;:&quot;Lead Synth&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-39&quot;:&quot;Pad&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-40&quot;:&quot;Pad&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-41&quot;:&quot;Pad&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-42&quot;:&quot;Keys&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-43&quot;:&quot;Keys&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-44&quot;:&quot;Keys&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-45&quot;:&quot;Keys&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-46&quot;:&quot;Keys&quot;,&quot;urn:helm-bass:mod-dwarf:live-fast:preset-47&quot;:&quot;Keys&quot;}">
+  <div class="hb-head"><span></span><small></small></div>
+  <div class="hb-items"></div>
+</div></div>
+    <div class="hb-strip">
+      <div class="hb-guide" mod-role="drag-handle"><strong>HELM SYNTH FOR BASS</strong><span></span></div>
+      <div class="hb-clip"><label>Type<select mod-role="input-control-port" mod-port-symbol="distortion_type" aria-label="Distortion Type" title="Distortion Type" mod-widget="select"><option value="0">Soft clip</option><option value="1">Hard clip</option><option value="2">Linear fold</option><option value="3">Sine fold</option></select></label></div>
+      <div class="hb-row"><div class="hb-dial">
+      <span>Drive dB</span>
+      <div class="hb-ring" data-min="-30.0" data-max="30.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="distortion_drive" aria-label="Distortion Drive (dB)" title="Distortion Drive (dB)" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="distortion_drive"></span>
+    </div><div class="hb-dial">
+      <span>Dist mix</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="distortion_mix" aria-label="Distortion Mix" title="Distortion Mix" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="distortion_mix"></span>
+    </div><div class="hb-dial">
+      <span>Reverb</span>
+      <div class="hb-ring" data-min="0.0" data-max="0.7">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="space" aria-label="Reverb Mix" title="Reverb Mix" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="space"></span>
+    </div><div class="hb-dial">
+      <span>Output</span>
+      <div class="hb-ring" data-min="0.0" data-max="1.0">
+        <div class="hb-pot" mod-role="input-control-port" mod-port-symbol="level" aria-label="Output" title="Output" mod-widget="film" mod-widget-rotation="280"></div>
+      </div>
+      <span class="hb-number" mod-role="input-control-value" mod-port-symbol="level"></span>
+    </div></div>
+    </div>
+  </div>
+  <div class="mod-pedal-input"><div mod-role="input-audio-port" mod-port-symbol="audio_in"></div><div mod-role="input-midi-port" mod-port-symbol="midi"></div><div mod-role="input-cv-port" mod-port-symbol="pitch"></div><div mod-role="input-cv-port" mod-port-symbol="env"></div><div mod-role="input-cv-port" mod-port-symbol="trig"></div><div mod-role="input-cv-port" mod-port-symbol="synth_fade"></div></div>
+  <div class="mod-pedal-output">
+    <div mod-role="output-audio-port" mod-port-symbol="left"></div>
+    <div mod-role="output-audio-port" mod-port-symbol="right"></div>
+  </div>
+</div>

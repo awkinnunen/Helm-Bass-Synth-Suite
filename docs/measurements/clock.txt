@@ -1,0 +1,20 @@
+window 7550 got 219.95 expected 220.00 Hz
+available host 60.000, expected 60.000
+window 7500 got 110.01 expected 110.00 Hz
+window 1800 got 220.03 expected 220.00 Hz
+window 7600 got 110.05 expected 110.00 Hz
+available host 97.500, expected 97.500
+available host 0.000, expected 0.000
+window 7500 got 219.95 expected 220.00 Hz
+available host 60.000, expected 60.000
+window 7500 got 110.01 expected 110.00 Hz
+available host 60.000, expected 60.000
+window 7500 got 110.01 expected 110.00 Hz
+available host 91.250, expected 91.250
+available host 0.000, expected 0.000
+window 7400 got 110.01 expected 110.00 Hz
+window 7400 got 219.95 expected 220.00 Hz
+window 7400 got 219.95 expected 220.00 Hz
+Dotted delay at 120.0 BPM, sample 9000: silence 0.000000 echo 0.036570
+Dotted delay at 60.0 BPM, sample 18000: silence 0.000000 echo 0.036570
+PASS Clock: local, MOD input, LV2 Position, MIDI, CV, JT, tempo changes, fallback, Hz and delay

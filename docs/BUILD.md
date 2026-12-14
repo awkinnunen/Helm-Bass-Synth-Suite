@@ -1,0 +1,63 @@
+# Building Helm Bass Synth Suite
+
+Use a clean project directory. The repository and the release kit include both ARM64 bundles in `downloads/`. The standalone `Source.zip` contains source and examples only. Unzip it and enter `Helm-Bass-Synth-Suite/` before running the commands below.
+
+## Native Linux build
+
+The native build needs GCC, G++, Make, Python 3.10 or later and LV2 headers. On Debian or Ubuntu, install the following packages.
+
+```bash
+sudo apt-get install build-essential lv2-dev python3 python3-rdflib binutils file
+bash tools/build.sh
+bash tools/native.sh
+```
+
+The build produces `build/JTBassMIDICVFast.lv2` and `build/HelmBassLiveFast.lv2` for the local machine. The bundle directories and LV2 URIs are stable internal identifiers. The MOD editor displays **JTBAssMIDI CV** and **Helm Synth for bass**. Set `LV2_INCLUDE` to a directory containing `lv2/core/lv2.h` if the headers are outside the system include path. Set `JOBS` to limit parallel compiler jobs.
+
+The native tests use an LV2 host built from the included C++ sources. They check the engine, clock, rhythm, preset audio at two gate lengths and both plug-ins processing the bundled WAV. With rdflib installed, the tests also parse the bank definitions and check preset ranges. The fallback parser reads the preset generator's format for render tests only.
+
+The build runs `helm/dwarf/generate.py` from its own directory to rebuild the port IDs and preset metadata from the included patches. The MOD panels are checked in. Edit the JT panel directly in its LV2 directory. To regenerate the Helm panel after a layout change, use `python3 -B helm/ui/panel.py build/HelmBassLiveFast.lv2` with rdflib. Review the generated icon and MOD metadata. Copy the updated icon into `helm/ui/generated/` and the MOD metadata into `helm/ui/modgui.ttl` before rebuilding. Edit the panel CSS and JavaScript in `helm/ui/`.
+
+## Dwarf cross-build
+
+On Linux x86-64, use Docker and the native dependencies above. The wrapper uses the Ubuntu 18.04 ARM64 cross-toolchain and requires network access to the base image and its package repositories. It replaces the output under `build/`. Run it in a separate clean checkout if you also need a native build.
+
+```bash
+bash tools/dwarf.sh
+```
+
+The wrapper checks the ELF architecture and required GLIBC versions, then writes the two individual `.tar.gz` files in `build/`. The distributed binaries come from the original ARM64 component builds. This combined Docker wrapper still needs a clean run with Docker. Test replacement binaries on ARM64 before distributing them.
+
+## Package the release
+
+To repackage the supplied binaries, leave the two archives in `downloads/` in place. If starting with the source-only archive, first put both component archives there. For new ARM64 binaries the commands are as follows.
+
+```bash
+mkdir -p downloads
+cp build/JTBAssMIDI-CV.tar.gz build/Helm-Synth-for-bass.tar.gz downloads/
+```
+
+Run the packer and test the installer without connecting hardware.
+
+```bash
+python3 -B tools/pack.py
+bash tools/pack_check.sh
+```
+
+The packer includes the exact source archive inside the executable ZIP, embeds SHA-256 digests of the two bundle files and writes `downloads/SHA256SUMS`. Keep the target revisions in `installer/install.py` and the version label in the workflow in sync with any new release.
+
+## Repeat the tracking measurements
+
+The short five-cable test uses the included audio file. To regenerate the four examples and the 24-note measurements, obtain the [original bass recordings](../NOTICE.md#audio) at the linked revision. From the sample repository, copy the required files to a single folder.
+
+```bash
+mkdir -p /path/to/takes
+cp Samples/darkblack/reg/darkblack_{b1,e2,a2,g2,g3,g4}_mf_rr{1,2}.wav /path/to/takes/
+cp Samples/babyblue/reg/babyblue_{b1,e2,a2,g2,g3,g4}_f_rr{1,2}.wav /path/to/takes/
+```
+
+Replace `/path/to/takes` with your own folder. In the native build directory at the root of the Helm Bass Synth Suite project, run `python3 -B tools/demos.py /path/to/takes` after the native tests. It uses the original 24-bit mono WAVs, linearly resamples to 48 kHz, applies short fades and writes listening copies in `build/demo/`. Each WAV is normalized independently to 71% of full scale. Timing varies by machine. See [measurements](TESTS.md).
+
+## GitHub release
+
+The first release runs on a push to main with the exact commit message `Release Helm Bass Synth Suite 1.0.0`. It can also be started manually from main with **Actions → Release Helm Bass Synth Suite → Run workflow**, or by pushing the **v1.0.0** tag. Use one method per release. The workflow tests a fresh x86-64 build and the distributed ARM64 binaries on GitHub-hosted Linux runners. Both checks must pass before the release job attaches the five prepared files. The release step needs write access to contents via the repository workflow token.

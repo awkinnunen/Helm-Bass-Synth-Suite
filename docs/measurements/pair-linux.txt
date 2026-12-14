@@ -1,0 +1,13 @@
+MT Filtered Bass 1    JT 0.14%    Helm 1.10%    median pair 1.24%
+At 50 ms from lock, babyblue b1 take 1 deviates 0.97 semitones
+MIDI 23    trigger-to-pitch ms    46.27 67.29 60.25 77.27
+MIDI 28    trigger-to-pitch ms    43.19 44.21 71.90 77.23
+MIDI 33    trigger-to-pitch ms    44.27 41.17 82.58 82.52
+MIDI 31    trigger-to-pitch ms    42.17 41.25 38.21 69.17
+MIDI 43    trigger-to-pitch ms    33.17 31.27 47.83 58.52
+MIDI 55    trigger-to-pitch ms    34.60 34.52 34.62 34.50
+Trigger to pitch ms, min / median / max 31.27 44.24 82.58
+MT Filtered Bass 1    JT 0.16%    Helm 1.08%    median pair 1.23%
+CM Kleer Arp    JT 0.15%    Helm 0.90%    median pair 1.05%
+SF Brass Soft Stutter    JT 0.16%    Helm 0.98%    median pair 1.13%
+PASS 24 sample checks, five connections, three processed demos

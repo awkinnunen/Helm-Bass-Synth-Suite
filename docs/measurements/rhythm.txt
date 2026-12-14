@@ -1,0 +1,19 @@
+window 1700 got 110.00 expected 110.00 Hz
+window 13700 got 164.84 expected 164.81 Hz
+window 25700 got 220.03 expected 220.00 Hz
+window 37700 got 329.63 expected 329.63 Hz
+window 1800 got 110.03 expected 110.00 Hz
+window 2200 got 110.02 expected 110.00 Hz
+window 14000 got 220.02 expected 220.00 Hz
+window 1550 got 110.01 expected 110.00 Hz
+window 7500 got 220.02 expected 220.00 Hz
+window 13550 got 110.05 expected 110.00 Hz
+window 3000 got 220.01 expected 220.00 Hz
+window 15000 got 55.01 expected 55.00 Hz
+window 4000 got 220.00 expected 220.00 Hz
+LFO port 161 slow 22 fast 70
+LFO port 162 slow 21 fast 69
+LFO port 163 slow 22 fast 71
+stutter delta 0.0000120
+window 2000 got 109.99 expected 110.00 Hz
+PASS Rhythm, JT, MIDI, matrix and live switching

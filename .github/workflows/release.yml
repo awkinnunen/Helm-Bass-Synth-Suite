@@ -1,0 +1,65 @@
+name: Release Helm Bass Synth Suite
+"on":
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v1.0.0"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-helm-bass-synth-suite-v1
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: >-
+      github.ref == 'refs/tags/v1.0.0' ||
+      (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
+      github.event.head_commit.message == 'Release Helm Bass Synth Suite 1.0.0'))
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential lv2-dev python3-rdflib
+      - name: Verify the release and test the installer offline
+        run: bash tools/pack_check.sh
+      - name: Test a fresh build on x86-64 or the shipped binaries on ARM64
+        run: |
+          export PATH="/usr/bin:$PATH"
+          python3 -c 'import rdflib'
+          if [[ "$(uname -m)" == aarch64 ]]; then
+            mkdir -p build
+            for archive in downloads/*.tar.gz; do
+              tar xzf "$archive" -C build
+            done
+          else
+            bash tools/build.sh
+          fi
+          bash tools/native.sh
+
+  publish:
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish the verified downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd downloads && sha256sum -c SHA256SUMS)
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "Helm Bass Synth Suite 1.0.0" \
+            --notes-file RELEASE.md downloads/Helm-Bass-Synth-Suite.zip downloads/Helm-Synth-for-bass.tar.gz \
+            downloads/JTBAssMIDI-CV.tar.gz downloads/Source.zip downloads/SHA256SUMS

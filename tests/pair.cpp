@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Native LV2 host for the five-cable JT -> Helm path. Interleaved float frames in/out.
+#include "ports.hpp"
+#include <lv2/core/lv2.h>
+#include <lv2/urid/urid.h>
+#include <lv2/atom/atom.h>
+#include <dlfcn.h>
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <string>
+#include <vector>
+
+static void check(bool ok, const char* message) {
+    if (!ok) { std::fprintf(stderr,"FAIL %s\n",message);std::exit(1); }
+}
+static LV2_URID mapURI(void*,const char* uri) {
+    static std::map<std::string,unsigned> ids;
+    return ids.emplace(uri,ids.size()+1).first->second;
+}
+struct Plugin {
+    LV2_URID_Map mapper{nullptr,mapURI};
+    LV2_Feature feature{LV2_URID__map,&mapper};
+    const LV2_Feature* features[2]={&feature,nullptr};
+    void* so;
+    const LV2_Descriptor* d;
+    LV2_Handle h;
+    Plugin(const char* path,const char* uri) {
+        so=dlopen(path,RTLD_NOW|RTLD_LOCAL);
+        if (!so) { std::fprintf(stderr,"%s\n",dlerror());std::exit(1); }
+        auto get=reinterpret_cast<LV2_Descriptor_Function>(dlsym(so,"lv2_descriptor"));
+        check(get && get(0) && !get(1) && !std::strcmp(get(0)->URI,uri),"LV2 descriptor");
+        d=get(0);
+        h=d->instantiate(d,48000,"./",features);
+        check(h,"instantiate");
+    }
+    void port(int i,void* p){ d->connect_port(h,i,p); }
+    void start(){ if (d->activate) d->activate(h); }
+    void run(int n){ d->run(h,n); }
+    ~Plugin(){ if (d->deactivate) d->deactivate(h);d->cleanup(h);dlclose(so); }
+};
+int main(int argc,char** argv){
+    if(argc!=4) return 2;
+    constexpr int n=128;
+    Plugin jt(argv[1],"urn:jt-bassmidi-cv:mod-dwarf-fast"), helm(argv[2],hb::uri);
+    float cv[33][n]{}, p[hb::count][n]{};
+    alignas(8) unsigned char memory[4096]{};
+    auto seq=reinterpret_cast<LV2_Atom_Sequence*>(memory);
+    for(int k=0;k<33;++k) jt.port(k,cv[k]);
+    jt.port(2,seq);
+    FILE* settings=std::fopen(argv[3],"r");
+    check(settings,"settings");
+    for(int i=0;i<33;++i) check(std::fscanf(settings,"%f",cv[i])==1,"JT value");
+    for(int i=1;i<hb::count;++i) {
+        helm.port(i,p[i]);
+        check(std::fscanf(settings,"%f",p[i])==1,"Helm value");
+    }
+    std::fclose(settings);
+    helm.port(hb::audio_in,cv[1]);helm.port(hb::pitch,cv[14]);helm.port(hb::env,cv[15]);
+    helm.port(hb::trig,cv[16]);helm.port(hb::synth_fade,cv[32]);
+    jt.start();helm.start();
+    using Clock=std::chrono::steady_clock;
+    double tracker=0,synth=0;
+    int blocks=0;
+    bool locked=false, faded=false, heard=false;
+    while(std::fread(cv[0],sizeof(float),n,stdin)==n) {
+        seq->atom.size=sizeof(memory)-sizeof(LV2_Atom);
+        auto a=Clock::now();
+        jt.run(n);
+        auto b=Clock::now();
+        helm.run(n);
+        auto c=Clock::now();
+        tracker+=std::chrono::duration<double>(b-a).count();
+        synth+=std::chrono::duration<double>(c-b).count();
+        ++blocks;
+        float trace[n][7];
+        for(int i=0;i<n;++i) {
+            float frame[]={p[hb::left][i],p[hb::right][i],cv[14][i],cv[15][i],cv[16][i],cv[32][i],cv[1][i]};
+            for(float x:frame) check(std::isfinite(x),"finite output");
+            check(std::abs(frame[0])<.99999 && std::abs(frame[1])<.99999,"overload");
+            check(frame[5]>=0 && frame[5]<=10,"fade voltage");
+            locked|=frame[2]>.1;
+            faded|=frame[5]>=9.99 && std::abs(frame[6])<.00001;
+            heard|=frame[5]>=9.99 && std::abs(frame[0])>.001;
+            std::copy_n(frame,7,trace[i]);
+        }
+        check(std::fwrite(trace,sizeof(trace),1,stdout)==1,"write trace");
+    }
+    check(locked && faded && heard,"audible tracked synth and completed fade");
+    double pct=100.*48000/(blocks*n);
+    std::fprintf(stderr,"%.5f %.5f\n",tracker*pct,synth*pct);
+}
