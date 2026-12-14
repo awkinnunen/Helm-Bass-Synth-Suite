@@ -14,4 +14,6 @@ The two ARM64 LV2 bundles are also available separately. **Source.zip** contains
 
 ## Test status
 
-Both plug-ins passed ARM64 tests. The pair ran together on a desktop LV2 host and the installer was tested against a simulated device. Testing the full setup on a physical Dwarf is still pending.
+**Tested on MOD Dwarf.** Both plug-ins worked together in a playing test. CPU load varied by patch and stayed manageable with the sounds tested. Check the Dwarf’s CPU meter with your own pedalboard.
+
+Both plug-ins also passed ARM64 tests. The pair ran together on a desktop LV2 host, and the installer was tested against a simulated device.

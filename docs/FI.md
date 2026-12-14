@@ -14,7 +14,9 @@ python3 -B Helm-Bass-Synth-Suite.zip
 
 Ensimmäinen komento tarkistaa paketit ilman laitetta. Toinen näyttää, mitä asennin tekisi laitteelle. Kolmas asentaa tarvittavat plugarit. Lisää loppuun `--only jt` tai `--only helm`, jos haluat vain toisen. Asennin ei muuta verkkoasetuksia, kytkentöjä tai tallennettuja lautoja.
 
-Lataa editori uudelleen näppäimillä **Ctrl+Shift+R** ja lisää molemmat plugarit laudalle. Yhteispaketti on testattu tietokoneella ja asennus simuloidulla laitteella. Testaus fyysisellä Dwarfilla on vielä tekemättä.
+Lataa editori uudelleen näppäimillä **Ctrl+Shift+R** ja lisää molemmat plugarit laudalle.
+
+**Molemmat plugarit toimivat yhdessä MOD Dwarfilla.** CPU-kuorma vaihteli soundin mukaan, mutta soittaminen sujui kokeilluilla soundeilla. Tarkista kuorma Dwarfin CPU-mittarista omalla pedaalilaudallasi, varsinkin jos käytät unisonia, pitkiä release-aikoja tai kaikua.
 
 ## Ensimmäinen kytkentä
 

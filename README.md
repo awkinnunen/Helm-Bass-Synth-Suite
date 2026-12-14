@@ -4,7 +4,9 @@
 
 [Download the USB installer](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/download/v1.0.0/Helm-Bass-Synth-Suite.zip) · [Listen to the demos](#listen) · [Set up your Dwarf](#install-on-mod-dwarf) · [CV or MIDI?](#choose-an-input-mode) · [Control guide](docs/CONTROLS.md) · [Build from source](docs/BUILD.md)
 
-**Version 1.0.0 · First public release.** The suite includes two LV2 plug-ins and 48 presets. The tracker follows one bass note at a time. You can also play Helm with a MIDI keyboard or use JT to control another instrument.
+**Version 1.0.0 · First public release · [Tested on MOD Dwarf](#test-results-and-limitations)**
+
+The suite includes two LV2 plug-ins and 48 presets. The tracker follows one bass note at a time. You can also play Helm with a MIDI keyboard or use JT to control another instrument.
 
 | JTBAssMIDI CV | Helm Synth for bass |
 | --- | --- |
@@ -112,11 +114,13 @@ On ARM64, the [tracker](jt/tracker.c) uses NEON to check several possible period
 
 ## Test results and limitations
 
-Across 24 recorded bass notes, the first pitch CV appeared **31–83 ms after the JT trigger**, with a median of **44 ms**. You can hear the string during this interval. One low B recording showed a brief pitch error of about one semitone.
+**On MOD Dwarf**, both plug-ins worked together in a playing test. CPU load varied by patch and stayed manageable with the sounds tested. Check the Dwarf’s CPU meter with your own pedalboard, especially when using unison, long releases or reverb.
+
+**In a desktop test** with 24 recorded bass notes, the first pitch CV appeared **31–83 ms after the JT trigger**, with a median of **44 ms**. You can hear the string during this interval. One low B recording showed a brief pitch error of about one semitone.
 
 In a separate [repeated-note test at 120 BPM](docs/measurements/jt-arm64.txt), JT detected **46 of 48 plucks** within 100 ms of each expected beat. With **Crossfade** on, the bass signal returned to full level for every detected pluck.
 
-The plug-ins passed ARM64 tests. The pair ran together on a desktop LV2 host. The installer passed tests against a simulated device. **The complete installation still needs testing on a physical Dwarf.** Device CPU usage and total input-to-output latency remain unmeasured. See [measurements and test methods](docs/TESTS.md).
+The plug-ins also passed ARM64 tests, and the installer passed tests against a simulated device. We have no measured CPU percentages or end-to-end latency figures for the Dwarf. See [measurements and test methods](docs/TESTS.md).
 
 ## Downloads and documentation
 

@@ -1,5 +1,9 @@
 # Tracking and DSP tests
 
+## Playing on MOD Dwarf
+
+JTBAssMIDI CV and Helm Synth for bass worked together on a physical MOD Dwarf. CPU load varied by patch and was manageable during the playing test. Per-patch CPU percentages and end-to-end latency measurements for the Dwarf are unavailable. The timing and CPU figures below come from a Linux desktop.
+
 ## A bass attack and the first pitch estimate
 
 A native Linux LV2 host ran both plug-ins at 48 kHz in 128-frame blocks, using the five connections in the [wiring diagram](wiring.svg). JT Crossfade was on, Sync was off and the fade times were 10 ms in and 120 ms out. Helm used MT Filtered Bass 1 in JT Live mode. Host tempo was 120 BPM.
@@ -41,4 +45,4 @@ Chromium tests with [MOD UI](https://github.com/mod-audio/mod-ui/tree/11f8f52653
 
 Start with an empty pedalboard and preview the installation with `--dry-run`. After installation, confirm both panels, 48 presets and all five cables. Check a sustained low B, repeated eighth notes and slides. Change host BPM with CM Kleer Arp, then switch to SF Brass Soft Stutter. Check load, audible clicks and dropouts. Save the new board, reload it and verify the connections. Measure input-to-output latency with a recorded reference and the device outputs.
 
-Physical testing of this combined package remains open. See [build and test instructions](BUILD.md).
+See [build and test instructions](BUILD.md) for the automated checks.
