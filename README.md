@@ -83,7 +83,7 @@ JT sends a short trigger pulse. For sustained bass notes, start with **JT Live**
 2. In Helm, set **Live + FX → MIDI → Voices** to **3**. Helm supports up to eight MIDI voices.
 3. In JT, set **MIDI / Advanced → Hold Mode** to **Stack** and turn **Hold** on. Play three different notes one at a time. JT holds up to three notes together and disables pitch bend while stacking. Press **Release** to silence them.
 
-For single-note MIDI playing, turn **Hold** off and match JT’s **Bend Range** to Helm’s **Bend st**. With **MIDI Confirm** on, JT may send the MIDI note slightly after Pitch CV locks. See the [JT MIDI controls](docs/CONTROLS.md#jt-midi-and-cv) for Latch and other options.
+For single-note MIDI playing, turn **Hold** off and match JT’s **Bend Range** to Helm’s **Bend st**. With [MIDI Confirm](#bass-tracking-improvements) on, JT may send the MIDI note slightly after Pitch CV locks. See the [JT MIDI controls](docs/CONTROLS.md#jt-midi-and-cv) for Latch and other options.
 
 **If a held MIDI chord fades when you mute the strings**, check **Live + FX → Envelope CV**. The envelope can still affect volume and filter cutoff in MIDI mode. Set **To level** and **To cut st** to zero to make the sound independent of the bass envelope.
 
@@ -99,9 +99,22 @@ For a different rhythm, try **SF Brass Soft Stutter**. Set **Repeat** to 1/16 an
 
 [JT MIDI controls](docs/images/jt-midi.png) · [Rhythm](docs/images/rhythm.jpg) · [Live and FX](docs/images/live.jpg) · [Voices](docs/images/voices.jpg) · [Motion](docs/images/motion.jpg) · [Matrix](docs/images/matrix.jpg) · [Steps](docs/images/steps.jpg)
 
+## Bass tracking improvements
+
+JTBAssMIDI CV builds on the YIN pitch detector in [Jonas Temple’s JTBassMIDI](https://github.com/jtemple967/JTBassMIDI/tree/c0b47b3). The Dwarf version handles the pluck, continuous pitch and MIDI note separately. With **Sync** off, the pluck triggers Helm while JT is still finding the pitch.
+
+- **Low notes and hard attacks.** JT uses the first 30 ms to classify the attack. For clean plucks, a second detector uses an absolute difference function (ADF) to compare short sections of the waveform. Three consistent ADF readings can establish pitch early, especially on low strings. For hard attacks, JT cross-checks YIN estimates from 6 ms and 15 ms windows.
+- **Repeated notes.** **Repluck** listens for a fresh attack and compares the waveform with the previous cycle. It can catch another pluck of the same note while the string is still ringing. Raise it if JT misses repeats, or lower it if one pluck triggers twice.
+- **Slides and bends.** Once locked, JT checks large pitch jumps against subsequent readings to reject stray octave errors. **Pitch Glide** smooths the changes you hear through Pitch CV.
+- **MIDI note selection.** If the first estimate comes very early or falls near the boundary between two notes, **MIDI Confirm** gives JT another 26 ms to choose the MIDI note. Pitch CV is already available during that check.
+
+On ARM64, the [tracker](jt/tracker.c) uses NEON to check several possible periods in parallel and reuses calculations across the two YIN windows.
+
 ## Test results and limitations
 
 Across 24 recorded bass notes, the first pitch CV appeared **31–83 ms after the JT trigger**, with a median of **44 ms**. You can hear the string during this interval. One low B recording showed a brief pitch error of about one semitone.
+
+In a separate [repeated-note test at 120 BPM](docs/measurements/jt-arm64.txt), JT detected **46 of 48 plucks** within 100 ms of each expected beat. With **Crossfade** on, the bass signal returned to full level for every detected pluck.
 
 The plug-ins passed ARM64 tests. The pair ran together on a desktop LV2 host. The installer passed tests against a simulated device. **The complete installation still needs testing on a physical Dwarf.** Device CPU usage and total input-to-output latency remain unmeasured. See [measurements and test methods](docs/TESTS.md).
 
