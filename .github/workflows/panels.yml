@@ -1,0 +1,64 @@
+name: Verify MOD panels and capture the release screenshots
+"on":
+  push:
+    branches: [build/panels-v1]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the MOD widget test environment
+        run: |
+          mkdir -p mod-ui bundles/JTBassMIDICVFast.lv2/modgui bundles/HelmBassLiveFast.lv2
+          curl -fsSL --retry 3 'https://codeload.github.com/mod-audio/mod-ui/tar.gz/11f8f52653e69996ad95b30168bb4798a748c6a3' | tar xz --strip-components=1 -C mod-ui
+          cp -a jt/JTBassMIDICVFast.lv2/modgui/. bundles/JTBassMIDICVFast.lv2/modgui/
+          cp helm/dwarf/metadata/*.ttl bundles/HelmBassLiveFast.lv2/
+          python3 -m pip install -q rdflib==7.1.3 pillow==11.2.1 playwright==1.51.0
+          npm install --no-save --ignore-scripts --no-audit --no-fund puppeteer-core@24.14.0 jquery@3.7.1
+      - name: Check both JT pages and controls
+        run: |
+          cp mod-ui/html/js/modgui.js .
+          CHROME="$(command -v google-chrome)" node jt/render.cjs
+      - name: Check all eight Helm pages, presets and layout
+        run: |
+          python3 -B helm/ui/panel.py bundles/HelmBassLiveFast.lv2
+          cmp helm/ui/generated/icon.html bundles/HelmBassLiveFast.lv2/modgui/icon.html
+          python3 -B helm/ui/browser.py bundles/HelmBassLiveFast.lv2
+      - name: Collect screenshots
+        run: |
+          mkdir -p captures
+          cp Live.png captures/jt-live.png
+          cp MIDI.png captures/jt-midi.png
+          cp out/*.jpg captures/
+          cp bundles/HelmBassLiveFast.lv2/modgui/screenshot.png captures/helm.png
+          cp bundles/HelmBassLiveFast.lv2/modgui/thumbnail.png captures/helm-thumb.png
+          cp bundles/JTBassMIDICVFast.lv2/modgui/thumbnail.png captures/jt-thumb.png
+          sha256sum captures/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panel-screenshots
+          path: captures/
+          retention-days: 7
+
+  save:
+    needs: render
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: panel-screenshots
+          path: captures
+      - name: Save tested panel images to the preview branch
+        run: |
+          git add -- captures/*.png captures/*.jpg
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Capture the two MOD panels and their controls'
+          git push origin HEAD:refs/heads/build/panels-v1

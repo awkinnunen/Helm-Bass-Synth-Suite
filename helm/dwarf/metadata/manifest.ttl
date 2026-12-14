@@ -1,0 +1,60 @@
+@prefix lv2: <http://lv2plug.in/ns/lv2core#> .
+@prefix mod: <http://moddevices.com/ns/mod#> .
+@prefix doap: <http://usefulinc.com/ns/doap#> .
+@prefix urid: <http://lv2plug.in/ns/ext/urid#> .
+@prefix atom: <http://lv2plug.in/ns/ext/atom#> .
+@prefix time: <http://lv2plug.in/ns/ext/time#> .
+@prefix units: <http://lv2plug.in/ns/extensions/units#> .
+@prefix midi: <http://lv2plug.in/ns/ext/midi#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+<urn:helm-bass:mod-dwarf:live-fast> a lv2:Plugin ; lv2:binary <helm_bass.so> ; rdfs:seeAlso <helm.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-0> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-1> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-2> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-3> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-4> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-5> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-6> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-7> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-8> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-9> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-10> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-11> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-12> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-13> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-14> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-15> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-16> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-17> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-18> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-19> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-20> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-21> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-22> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-23> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-24> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-25> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-26> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-27> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-28> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-29> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-30> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-31> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-32> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-33> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-34> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-35> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-36> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-37> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-38> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-39> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-40> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-41> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-42> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-43> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-44> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-45> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-46> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+<urn:helm-bass:mod-dwarf:live-fast:preset-47> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .

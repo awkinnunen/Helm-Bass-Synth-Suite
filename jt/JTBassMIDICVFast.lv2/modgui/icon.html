@@ -1,0 +1,121 @@
+<div class="mod-pedal jtf9{{{cns}}} jtf9" data-page="live">
+  <div class="mod-drag-handle j9-drag" mod-role="drag-handle"></div>
+  <div class="j9-panel">
+    <div class="j9-top">
+      <div class="j9-brand" aria-label="JTBAssMIDI CV"><b>JT</b><strong>BAssMIDI <em>CV</em></strong></div>
+      <label class="j9-field">Oct<select mod-role="input-control-port" mod-port-symbol="octave" mod-widget="select" title="Octave for Pitch CV and MIDI" aria-label="Oct"><option value="-1">−1</option><option value="0" selected>0</option><option value="1">+1</option><option value="2">+2</option></select></label>
+    </div>
+    <div class="j9-screen">
+      <div class="j9-topline">
+        <div class="j9-note"><small>Note</small><span>–</span></div>
+        <div class="j9-num"><small>MIDI</small><span>–</span></div>
+        <div class="j9-hits"><small>Trigger</small><div><span>00</span><i></i></div></div>
+        <div class="j9-lock" title="Pitch CV lock"><small>Pitch</small><span><i></i>Lock</span></div>
+      </div>
+      <div class="j9-meter" role="meter" aria-label="Envelope CV in volts" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+        <small>Env</small><div class="j9-track"><i></i></div><span>0.0 V</span>
+      </div>
+    </div>
+    <div class="j9-tabs" role="group" aria-label="View">
+      <button type="button" data-tab="live" aria-pressed="true">Live</button>
+      <button type="button" data-tab="midi" aria-pressed="false">MIDI / Advanced</button>
+    </div>
+    <div class="j9-page j9-live">
+      <div class="j9-grid">
+      <div class="j9-unit j9-orange" data-dial="repluck" data-low="0" data-high="100">
+        <div class="j9-label">Repluck</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="repluck" mod-widget="film" mod-widget-rotation="270" title="Repluck sensitivity · zero disables the extra detector" aria-label="Repluck"></div></div>
+        <span class="j9-value">55</span>
+      </div>
+      <div class="j9-unit j9-mint" data-dial="sensitivity" data-low="-80" data-high="-10">
+        <div class="j9-label">Gate</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="sensitivity" mod-widget="film" mod-widget-rotation="270" title="Input gate threshold in dB" aria-label="Gate"></div></div>
+        <span class="j9-value">−48 dB</span>
+      </div>
+      <div class="j9-unit j9-mint" data-dial="slew" data-low="0" data-high="20">
+        <div class="j9-label">Pitch glide</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="slew" mod-widget="film" mod-widget-rotation="270" title="Pitch smoothing after lock (ms)" aria-label="Pitch glide"></div></div>
+        <span class="j9-value">2 ms</span>
+      </div>
+      <div class="j9-unit j9-mint" data-dial="env_gain" data-low="0.1" data-high="10">
+        <div class="j9-label">Env gain</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="env_gain" mod-widget="film" mod-widget-rotation="270" title="Envelope CV gain, up to 10 V" aria-label="Env gain"></div></div>
+        <span class="j9-value">2.5×</span>
+      </div>
+      <div class="j9-unit j9-orange" data-dial="thru" data-low="0" data-high="1">
+        <div class="j9-label">Thru</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="thru" mod-widget="film" mod-widget-rotation="270" title="Audio output level" aria-label="Thru"></div></div>
+        <span class="j9-value">100%</span>
+      </div>
+      <div class="j9-unit j9-orange" data-dial="fuzz_mix" data-low="0" data-high="100">
+        <div class="j9-label">Fuzz mix</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="fuzz_mix" mod-widget="film" mod-widget-rotation="270" title="Thru FX wet mix" aria-label="Fuzz mix"></div></div>
+        <span class="j9-value">60%</span>
+      </div>
+      <div class="j9-unit j9-orange" data-dial="out_gain" data-low="-24" data-high="18">
+        <div class="j9-label">Gain</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="out_gain" mod-widget="film" mod-widget-rotation="270" title="Audio output after Thru FX and Thru (dB)" aria-label="Gain"></div></div>
+        <span class="j9-value">0 dB</span>
+      </div>
+      <div class="j9-unit j9-mint" data-dial="synth_in" data-low="0" data-high="120">
+        <div class="j9-label">Synth in</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="synth_in" mod-widget="film" mod-widget-rotation="270" title="Synth Fade CV rise from pitch lock (ms)" aria-label="Synth in"></div></div>
+        <span class="j9-value">10 ms</span>
+      </div>
+      <div class="j9-unit j9-orange" data-dial="bass_out" data-low="0" data-high="300">
+        <div class="j9-label">Bass out</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="bass_out" mod-widget="film" mod-widget-rotation="270" title="Bass fade from pitch lock (ms)" aria-label="Bass out"></div></div>
+        <span class="j9-value">120 ms</span>
+      </div>
+      </div>
+      <div class="j9-fx"><label class="j9-field">Thru FX<select mod-role="input-control-port" mod-port-symbol="thru_fx" mod-widget="select" title="Audio output only" aria-label="Thru FX"><option value="0">Clean</option><option value="1">Fuzz</option><option value="2">Fuzz + Env</option></select></label>
+        <div class="j9-switch" mod-role="input-control-port" mod-port-symbol="crossfade" mod-widget="switch" title="Connect FAD to Synth Fade CV on Helm. Changes apply on the next pluck." aria-label="Crossfade"><i></i>Crossfade</div>
+      </div>
+    </div>
+    <div class="j9-page j9-midi">
+      <div class="j9-grid">
+      <div class="j9-unit j9-orange" data-dial="dynamics" data-low="0" data-high="1">
+        <div class="j9-label">Dynamics</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="dynamics" mod-widget="film" mod-widget-rotation="270" title="Velocity sensitivity to pluck strength" aria-label="Dynamics"></div></div>
+        <span class="j9-value">70%</span>
+      </div>
+      <div class="j9-unit j9-orange" data-dial="bend_range" data-low="0" data-high="24">
+        <div class="j9-label">Bend range</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="bend_range" mod-widget="film" mod-widget-rotation="270" title="MIDI pitch bend range (semitones)" aria-label="Bend range"></div></div>
+        <span class="j9-value">2 st</span>
+      </div>
+      <div class="j9-unit j9-mint" data-dial="pulse_ms" data-low="1" data-high="25">
+        <div class="j9-label">Pulse</div>
+        <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="pulse_ms" mod-widget="film" mod-widget-rotation="270" title="Trigger CV pulse length (ms)" aria-label="Pulse"></div></div>
+        <span class="j9-value">5 ms</span>
+      </div>
+      </div>
+      <div class="j9-fields">
+        <label class="j9-field">Channel<select mod-role="input-control-port" mod-port-symbol="channel" mod-widget="select" title="MIDI output channel" aria-label="Channel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option></select></label>
+        <label class="j9-field">Hold mode<select mod-role="input-control-port" mod-port-symbol="hold_mode" mod-widget="select" title="How MIDI Hold releases notes" aria-label="Hold mode"><option value="0">Normal</option><option value="1">Latch</option><option value="2">Stack</option></select></label>
+      </div>
+      <div class="j9-actions">
+        <div class="j9-switch " mod-role="input-control-port" mod-port-symbol="predict" mod-widget="switch" title="Check uncertain MIDI notes before sending them" aria-label="MIDI Confirm"><i></i>MIDI Confirm</div>
+        <div class="j9-switch j9-release" mod-role="input-control-port" mod-port-symbol="release" mod-widget="switch" title="Release all MIDI notes now" aria-label="Release"><i></i>Release</div>
+      </div>
+      <div class="j9-help">Hold sustains until a different note is played.</div>
+    </div>
+    <div class="j9-bottom">
+      <div class="j9-switch " mod-role="input-control-port" mod-port-symbol="hold" mod-widget="switch" title="Sustain MIDI notes" aria-label="Hold"><i></i>Hold</div>
+      <div class="j9-power"><i class="on" mod-role="bypass-light"></i><div class="j9-foot" mod-role="bypass" title="Bypass"></div></div>
+      <div class="j9-switch " mod-role="input-control-port" mod-port-symbol="sync" mod-widget="switch" title="Send Trigger when Pitch locks instead of at the pluck" aria-label="Sync"><i></i>Sync</div>
+    </div>
+  </div>
+  <div class="j9-screws"><i></i><i></i><i></i><i></i></div>
+  <div class="j9-in">IN</div>
+  <div class="j9-outs"><span>OUT</span><span>MIDI</span><span>PIT</span><span>ENV</span><span>TRG</span><span>FAD</span></div>
+  <div class="mod-pedal-input"><div class="mod-input mod-input-disconnected" title="Bass in" mod-role="input-audio-port" mod-port-symbol="in"><div class="mod-pedal-input-image"></div></div></div>
+  <div class="mod-pedal-output">
+    <div class="mod-output mod-output-disconnected" title="Bass out" mod-role="output-audio-port" mod-port-symbol="out"><div class="mod-pedal-output-image"></div></div>
+    <div class="mod-output mod-output-disconnected" title="MIDI out" mod-role="output-midi-port" mod-port-symbol="midi_out"><div class="mod-pedal-output-image"></div></div>
+    <div class="mod-output mod-output-disconnected" title="Pitch CV" mod-role="output-cv-port" mod-port-symbol="pitch_cv"><div class="mod-pedal-output-image"></div></div>
+    <div class="mod-output mod-output-disconnected" title="Envelope CV" mod-role="output-cv-port" mod-port-symbol="envelope_cv"><div class="mod-pedal-output-image"></div></div>
+    <div class="mod-output mod-output-disconnected" title="Trigger CV" mod-role="output-cv-port" mod-port-symbol="trigger_cv"><div class="mod-pedal-output-image"></div></div>
+    <div class="mod-output mod-output-disconnected" title="Synth Fade CV" mod-role="output-cv-port" mod-port-symbol="synth_fade"><div class="mod-pedal-output-image"></div></div>
+  </div>
+</div>
