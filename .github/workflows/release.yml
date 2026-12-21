@@ -3,7 +3,7 @@ name: Release Helm Bass Synth Suite
   workflow_dispatch:
   push:
     branches: [main]
-    tags: ["v1.0.0"]
+    tags: ["v1.0.0-ui.1"]
 
 permissions:
   contents: read
@@ -15,9 +15,9 @@ concurrency:
 jobs:
   checks:
     if: >-
-      github.ref == 'refs/tags/v1.0.0' ||
+      github.ref == 'refs/tags/v1.0.0-ui.1' ||
       (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
-      github.event.head_commit.message == 'Release Helm Bass Synth Suite 1.0.0'))
+      github.event.head_commit.message == 'Release Helm Bass Synth Suite 1.0.0 with the wave logo'))
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
@@ -60,6 +60,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd downloads && sha256sum -c SHA256SUMS)
-          gh release create v1.0.0 --target "$GITHUB_SHA" --title "Helm Bass Synth Suite 1.0.0" \
+          gh release create v1.0.0-ui.1 --target "$GITHUB_SHA" --title "Helm Bass Synth Suite 1.0.0 · Wave logo" \
             --notes-file RELEASE.md downloads/Helm-Bass-Synth-Suite.zip downloads/Helm-Synth-for-bass.tar.gz \
             downloads/JTBAssMIDI-CV.tar.gz downloads/Source.zip downloads/SHA256SUMS
+          gh release download v1.0.0-ui.1 --dir verified
+          (cd verified && sha256sum --check ../downloads/SHA256SUMS)
