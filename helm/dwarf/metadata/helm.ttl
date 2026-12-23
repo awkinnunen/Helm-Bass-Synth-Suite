@@ -10,11 +10,13 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 
-<urn:helm-bass:mod-dwarf:live-fast> a lv2:Plugin, lv2:InstrumentPlugin ;
-  doap:name "Helm Synth for bass" ; mod:brand "Helm" ; mod:label "Synth for bass" ;
+<urn:helm-bass:mod-dwarf:live-fast> a lv2:Plugin, lv2:InstrumentPlugin, doap:Project ;
+  doap:homepage <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ;
+  doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ] ;
+  doap:name "Helm Synth for bass" ; mod:brand "awkinnunen" ; mod:label "Helm Synth for bass" ;
   doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
-  rdfs:comment "JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Modes 0 to 2 retain the standalone synth." ;
-  lv2:requiredFeature urid:map ; lv2:minorVersion 0 ; lv2:microVersion 14 ;
+  rdfs:comment "Adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Modes 0 to 2 retain the standalone synth." ;
+  lv2:requiredFeature urid:map ; lv2:minorVersion 0 ; lv2:microVersion 18 ;
   lv2:port [ a lv2:InputPort, atom:AtomPort ; atom:bufferType atom:Sequence ; atom:supports midi:MidiEvent, time:Position ;
     lv2:index 0 ; lv2:symbol "midi" ; lv2:name "MIDI In" ; lv2:portProperty lv2:connectionOptional ],
   [ a lv2:InputPort, lv2:CVPort, mod:CVPort ;
@@ -563,7 +565,7 @@
     lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
     lv2:scalePoint [ rdfs:label "Internal" ; rdf:value 0 ], [ rdfs:label "Host" ; rdf:value 1 ] ],
   [ a lv2:InputPort, lv2:ControlPort ;
-    lv2:index 172 ; lv2:symbol "host_bpm" ; lv2:name "Host Tempo" ; units:unit units:bpm ; lv2:designation time:beatsPerMinute ; lv2:portProperty lv2:connectionOptional, lv2:notOnGUI ;
+    lv2:index 172 ; lv2:symbol "host_bpm" ; lv2:name "Host Tempo" ; units:unit units:bpm ; lv2:designation time:beatsPerMinute ; lv2:portProperty lv2:connectionOptional, <http://lv2plug.in/ns/ext/port-props#notOnGUI> ;
     lv2:minimum 0 ; lv2:maximum 300 ; lv2:default 0 ],
   [ a lv2:OutputPort, lv2:ControlPort ;
     lv2:index 173 ; lv2:symbol "clock_monitor" ; lv2:name "Available Host Tempo" ; units:unit units:bpm ; lv2:portProperty lv2:connectionOptional ;

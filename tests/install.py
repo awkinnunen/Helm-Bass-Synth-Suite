@@ -28,7 +28,11 @@ for key, (label, name, uri, target, digest) in plugins.items():
         metadata=tf.extractfile(root+("/JTBassMIDI.ttl" if key=="jt" else "/helm.ttl")).read().decode()
         assert f'doap:name "{label}"' in metadata
         assert f'lv2:microVersion {target[1]} ' in metadata
-        assert f'aria-label="{label}"' in tf.extractfile(root+"/modgui/icon.html").read().decode()
+        assert b"default.ttl" in tf.extractfile(root+"/manifest.ttl").read()
+        assert b"#default>" in tf.extractfile(root+"/default.ttl").read()
+        # The JT panel keeps its existing accessible name in the MOD build.
+        panel_name = "JTBAssMIDI CV" if key=="jt" else label
+        assert f'aria-label="{panel_name}"' in tf.extractfile(root+"/modgui/icon.html").read().decode()
         assert all(m.name.split("/")[0]==root and ".." not in m.name.split("/")
                    and (m.isfile() or m.isdir()) for m in tf)
         assert uri.encode() in tf.extractfile(root+"/manifest.ttl").read()
@@ -137,15 +141,15 @@ with patch("http.client.HTTPConnection",Device), patch("time.sleep"):
     install(data)
     install(data)
     assert Device.posted==["jt","helm"]
-    Device.versions.update(jt=13,helm=12)
+    Device.versions.update(jt=15,helm=14)
     install(data)
-    assert Device.versions=={"jt":13,"helm":14}
-    Device.versions.update(jt=10,helm=15)
+    assert Device.versions=={"jt":15,"helm":18}
+    Device.versions.update(jt=12,helm=19)
     install(data)
-    assert Device.versions=={"jt":12,"helm":15}
+    assert Device.versions=={"jt":14,"helm":19}
     Device.versions.clear()
     install({"helm":data["helm"]})
-    assert Device.versions=={"helm":14}
+    assert Device.versions=={"helm":18}
     install({"jt":data["jt"]})
     assert Device.posted==["jt","helm","helm","jt","helm","jt"]
     Device.missing=True

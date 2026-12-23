@@ -4,8 +4,8 @@ Helm Bass Synth Suite 1.0.0 is an independent adaptation for MOD Dwarf. It pairs
 
 ## Code
 
-- **JTBAssMIDI CV 0.12** derives from [JTBassMIDI by Jonas Temple](https://github.com/jtemple967/JTBassMIDI/tree/c0b47b3), copyright 2026 Jonas Temple. The Dwarf adaptation adds pitch, envelope, trigger and fade CV, audio processing, note and repeat handling, MOD controls and a two-page panel.
-- **Helm Synth for bass 0.14** derives from [Helm and mopo by Matt Tytel](https://github.com/mtytel/helm/tree/abdedd527e6e1cf86636f0f1e8a3e75b06ed166a). The Dwarf adaptation adds a dedicated LV2 wrapper, live bass input, CV integration, a fixed modulation matrix, clocks, rendering optimizations, a MOD panel and preset import.
+- **JT Bass MIDI CV 0.14** derives from [JTBassMIDI by Jonas Temple](https://github.com/jtemple967/JTBassMIDI/tree/c0b47b3), copyright 2026 Jonas Temple. The Dwarf adaptation adds pitch, envelope, trigger and fade CV, audio processing, note and repeat handling, MOD controls and a two-page panel.
+- **Helm Synth for bass 0.18** derives from [Helm and mopo by Matt Tytel](https://github.com/mtytel/helm/tree/abdedd527e6e1cf86636f0f1e8a3e75b06ed166a). The Dwarf adaptation adds a dedicated LV2 wrapper, live bass input, CV integration, a fixed modulation matrix, clocks, rendering optimizations, a MOD panel and preset import.
 - The adaptations, installer, test tools and packaging are distributed under **GPL-3.0-or-later**. See [COPYING](COPYING) and the original source headers. Modifications in this distribution are dated 2026-12-14. The code is provided without warranty.
 - Corresponding source, including the build and installation scripts, accompanies the binaries in Source.zip. The installer targets MOD Dwarf through its USB installation endpoint. Instructions are in README.md and docs/BUILD.md.
 

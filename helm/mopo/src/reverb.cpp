@@ -24,7 +24,7 @@
 namespace mopo {
 
   Reverb::Reverb() : ProcessorRouter(kNumInputs, 2), current_dry_(0.0), current_wet_(0.0) {
-    static const Value gain(FIXED_GAIN);
+    static const StaticValue<Value> gain(FIXED_GAIN);
     
     Bypass* audio_input = new Bypass();
     LinearSmoothBuffer* feedback_input = new LinearSmoothBuffer();

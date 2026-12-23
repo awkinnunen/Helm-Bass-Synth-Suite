@@ -9,7 +9,7 @@ utils.init()
 assert uri in utils.get_plugin_list()
 plugin = utils.get_plugin_info(uri)
 details = utils.get_non_cached_plugin_info(uri)
-assert plugin["microVersion"] == 14
+assert plugin["microVersion"] == 18
 assert plugin["name"] == "Helm Synth for bass"
 for key in ("iconTemplate", "stylesheet", "javascript", "screenshot", "thumbnail"):
     assert Path(plugin["gui"][key]).is_file(), key

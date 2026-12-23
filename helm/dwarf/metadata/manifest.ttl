@@ -58,3 +58,6 @@
 <urn:helm-bass:mod-dwarf:live-fast:preset-45> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
 <urn:helm-bass:mod-dwarf:live-fast:preset-46> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
 <urn:helm-bass:mod-dwarf:live-fast:preset-47> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; rdfs:seeAlso <presets.ttl> .
+
+<urn:helm-bass:mod-dwarf:live-fast#default> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ;
+    rdfs:label "Default" ; rdfs:seeAlso <default.ttl> .

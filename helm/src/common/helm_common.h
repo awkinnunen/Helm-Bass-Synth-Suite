@@ -191,19 +191,19 @@ namespace mopo {
   typedef std::map<std::string, Processor*> input_map;
   typedef std::map<std::string, Output*> output_map;
 
-  const mopo::cr::Value synced_freq_ratios[] = {
-    cr::Value(1.0 / 128.0),
-    cr::Value(1.0 / 64.0),
-    cr::Value(1.0 / 32.0),
-    cr::Value(1.0 / 16.0),
-    cr::Value(1.0 / 8.0),
-    cr::Value(1.0 / 4.0),
-    cr::Value(1.0 / 2.0),
-    cr::Value(1.0),
-    cr::Value(2.0),
-    cr::Value(4.0),
-    cr::Value(8.0),
-    cr::Value(16.0),
+  const mopo::StaticValue<cr::Value> synced_freq_ratios[] = {
+    {1.0 / 128.0},
+    {1.0 / 64.0},
+    {1.0 / 32.0},
+    {1.0 / 16.0},
+    {1.0 / 8.0},
+    {1.0 / 4.0},
+    {1.0 / 2.0},
+    {1.0},
+    {2.0},
+    {4.0},
+    {8.0},
+    {16.0},
   };
 
   struct ModulationConnection {

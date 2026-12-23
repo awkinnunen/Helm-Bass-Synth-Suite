@@ -41,6 +41,18 @@ namespace mopo {
       mopo_float value_;
   };
 
+  // These constants feed the graph without joining a processor router.
+  // Only the standalone owner frees the port storage at library unload.
+  // Regular processors and their voice clones keep the router lifetime.
+  template<class Base>
+  class StaticValue final : public Base {
+    public:
+      StaticValue(double value) : Base(value) { }
+      StaticValue(const StaticValue&) = delete;
+      StaticValue& operator=(const StaticValue&) = delete;
+      ~StaticValue() override { this->destroy(); }
+  };
+
   namespace cr {
     class Value : public ::mopo::Value {
       public:

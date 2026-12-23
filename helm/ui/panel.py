@@ -13,7 +13,7 @@ gui.mkdir(exist_ok=True)
 here = Path(__file__).parent
 uri = "urn:helm-bass:mod-dwarf:live-fast"
 graph = Graph()
-for path in ("manifest.ttl", "helm.ttl", "presets.ttl"):
+for path in ("manifest.ttl", "helm.ttl", "presets.ttl", "default.ttl"):
     graph.parse((bundle / path).as_posix(), format="turtle")
 lv2 = Namespace("http://lv2plug.in/ns/lv2core#")
 ps = Namespace("http://lv2plug.in/ns/ext/presets#")
@@ -34,7 +34,7 @@ host_input = ports.pop("host_bpm")
 groups = {}
 presets = []
 for obj in graph.subjects(lv2.appliesTo, URIRef(uri)):
-    group = graph.value(graph.value(obj, ps.bank), RDFS.label)
+    group = "Live + MIDI / CV" if str(obj) == uri+"#default" else graph.value(graph.value(obj, ps.bank), RDFS.label)
     assert group
     groups[str(obj)] = str(group)
     presets.append(dict(uri=str(obj), label=str(graph.value(obj,RDFS.label)),
@@ -269,6 +269,7 @@ port_list = ",\n      ".join(
     modgui:screenshot <modgui/screenshot.png> ;
     modgui:thumbnail <modgui/thumbnail.png> ;
     modgui:monitoredOutputs [ lv2:symbol "clock_monitor" ] ;
+    modgui:brand "awkinnunen" ; modgui:label "Helm Synth for bass" ;
     modgui:port {port_list}
 ] .
 """)

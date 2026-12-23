@@ -5,3 +5,7 @@
 	a lv2:Plugin ;
 	lv2:binary <JTBassMIDI.so> ;
 	rdfs:seeAlso <JTBassMIDI.ttl> .
+
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+<urn:jt-bassmidi-cv:mod-dwarf-fast#default> a pset:Preset ; lv2:appliesTo <urn:jt-bassmidi-cv:mod-dwarf-fast> ;
+    rdfs:label "Default" ; rdfs:seeAlso <default.ttl> .

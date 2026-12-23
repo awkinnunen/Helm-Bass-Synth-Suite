@@ -47,15 +47,15 @@ namespace mopo {
 
   namespace utils {
 
-    const Value value_zero(0.0);
-    const Value value_one(1.0);
-    const Value value_two(2.0);
-    const Value value_half(0.5);
-    const Value value_fifth(0.2);
-    const Value value_tenth(0.1);
-    const Value value_pi(PI);
-    const Value value_2pi(2.0 * PI);
-    const Value value_neg_one(-1.0);
+    const StaticValue<Value> value_zero(0.0);
+    const StaticValue<Value> value_one(1.0);
+    const StaticValue<Value> value_two(2.0);
+    const StaticValue<Value> value_half(0.5);
+    const StaticValue<Value> value_fifth(0.2);
+    const StaticValue<Value> value_tenth(0.1);
+    const StaticValue<Value> value_pi(PI);
+    const StaticValue<Value> value_2pi(2.0 * PI);
+    const StaticValue<Value> value_neg_one(-1.0);
 
 #ifdef __SSE2__
     inline double min(double one, double two) {

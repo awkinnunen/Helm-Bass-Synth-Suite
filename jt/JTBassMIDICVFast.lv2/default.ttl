@@ -1,0 +1,26 @@
+@prefix lv2: <http://lv2plug.in/ns/lv2core#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+
+<urn:jt-bassmidi-cv:mod-dwarf-fast#default> a pset:Preset ; lv2:appliesTo <urn:jt-bassmidi-cv:mod-dwarf-fast> ;
+    lv2:port [ lv2:symbol "enabled" ; pset:value 1 ],
+        [ lv2:symbol "thru" ; pset:value 1.0 ],
+        [ lv2:symbol "channel" ; pset:value 1 ],
+        [ lv2:symbol "octave" ; pset:value 0 ],
+        [ lv2:symbol "sensitivity" ; pset:value -48.0 ],
+        [ lv2:symbol "dynamics" ; pset:value 0.7 ],
+        [ lv2:symbol "bend_range" ; pset:value 2 ],
+        [ lv2:symbol "hold" ; pset:value 0 ],
+        [ lv2:symbol "release" ; pset:value 0 ],
+        [ lv2:symbol "hold_mode" ; pset:value 0 ],
+        [ lv2:symbol "env_gain" ; pset:value 2.5 ],
+        [ lv2:symbol "pulse_ms" ; pset:value 5 ],
+        [ lv2:symbol "sync" ; pset:value 0 ],
+        [ lv2:symbol "predict" ; pset:value 1 ],
+        [ lv2:symbol "slew" ; pset:value 2 ],
+        [ lv2:symbol "repluck" ; pset:value 55 ],
+        [ lv2:symbol "thru_fx" ; pset:value 0 ],
+        [ lv2:symbol "fuzz_mix" ; pset:value 60 ],
+        [ lv2:symbol "out_gain" ; pset:value 0.0 ],
+        [ lv2:symbol "crossfade" ; pset:value 0 ],
+        [ lv2:symbol "synth_in" ; pset:value 10.0 ],
+        [ lv2:symbol "bass_out" ; pset:value 120.0 ] .

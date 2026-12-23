@@ -42,57 +42,57 @@ namespace mopo {
 
   namespace {
     struct FormantValues {
-      cr::Value gain;
-      cr::Value resonance;
-      cr::Value midi_cutoff;
+      StaticValue<cr::Value> gain;
+      StaticValue<cr::Value> resonance;
+      StaticValue<cr::Value> midi_cutoff;
     };
 
-    static const cr::Value formant_filter_types[NUM_FORMANTS] = {
-      cr::Value(BiquadFilter::kGainedBandPass),
-      cr::Value(BiquadFilter::kGainedBandPass),
-      cr::Value(BiquadFilter::kGainedBandPass),
-      cr::Value(BiquadFilter::kGainedBandPass)
+    static const StaticValue<cr::Value> formant_filter_types[NUM_FORMANTS] = {
+      {BiquadFilter::kGainedBandPass},
+      {BiquadFilter::kGainedBandPass},
+      {BiquadFilter::kGainedBandPass},
+      {BiquadFilter::kGainedBandPass}
     };
 
-    static const Value formant_a_decibels(-4.0f);
-    static const Value formant_e_decibels(-2.0f);
-    static const Value formant_i_decibels(-2.0f);
-    static const Value formant_o_decibels(-4.0f);
-    static const Value formant_u_decibels(-2.0f);
+    static const StaticValue<Value> formant_a_decibels(-4.0f);
+    static const StaticValue<Value> formant_e_decibels(-2.0f);
+    static const StaticValue<Value> formant_i_decibels(-2.0f);
+    static const StaticValue<Value> formant_o_decibels(-4.0f);
+    static const StaticValue<Value> formant_u_decibels(-2.0f);
 
     static const FormantValues formant_a[NUM_FORMANTS] = {
-      {cr::Value(24), cr::Value(10), cr::Value(75.7552343327)},
-      {cr::Value(18), cr::Value(12), cr::Value(84.5454706023)},
-      {cr::Value(17), cr::Value(16), cr::Value(100.08500317)},
-      {cr::Value(16), cr::Value(16), cr::Value(101.645729657)},
+      {{24}, {10}, {75.7552343327}},
+      {{18}, {12}, {84.5454706023}},
+      {{17}, {16}, {100.08500317}},
+      {{16}, {16}, {101.645729657}},
     };
 
     static const FormantValues formant_e[NUM_FORMANTS] = {
-      {cr::Value(24), cr::Value(10), cr::Value(67.349957715)},
-      {cr::Value(10), cr::Value(12), cr::Value(92.39951181)},
-      {cr::Value(12), cr::Value(16), cr::Value(99.7552343327)},
-      {cr::Value(10), cr::Value(16), cr::Value(103.349957715)},
+      {{24}, {10}, {67.349957715}},
+      {{10}, {12}, {92.39951181}},
+      {{12}, {16}, {99.7552343327}},
+      {{10}, {16}, {103.349957715}},
     };
 
     static const FormantValues formant_i[NUM_FORMANTS] = {
-      {cr::Value(24), cr::Value(13), cr::Value(61.7825925179)},
-      {cr::Value(9), cr::Value(12), cr::Value(94.049554095)},
-      {cr::Value(6), cr::Value(16), cr::Value(101.03821678)},
-      {cr::Value(4), cr::Value(16), cr::Value(103.618371471)},
+      {{24}, {13}, {61.7825925179}},
+      {{9}, {12}, {94.049554095}},
+      {{6}, {16}, {101.03821678}},
+      {{4}, {16}, {103.618371471}},
     };
 
     static const FormantValues formant_o[NUM_FORMANTS] = {
-      {cr::Value(24), cr::Value(11), cr::Value(67.349957715)},
-      {cr::Value(14), cr::Value(12), cr::Value(79.349957715)},
-      {cr::Value(12), cr::Value(16), cr::Value(99.7552343327)},
-      {cr::Value(12), cr::Value(16), cr::Value(101.03821678)},
+      {{24}, {11}, {67.349957715}},
+      {{14}, {12}, {79.349957715}},
+      {{12}, {16}, {99.7552343327}},
+      {{12}, {16}, {101.03821678}},
     };
 
     static const FormantValues formant_u[NUM_FORMANTS] = {
-      {cr::Value(24), cr::Value(11), cr::Value(65.0382167797)},
-      {cr::Value(4), cr::Value(12), cr::Value(74.3695077237)},
-      {cr::Value(7), cr::Value(16), cr::Value(100.408607741)},
-      {cr::Value(10), cr::Value(16), cr::Value(101.645729657)},
+      {{24}, {11}, {65.0382167797}},
+      {{4}, {12}, {74.3695077237}},
+      {{7}, {16}, {100.408607741}},
+      {{10}, {16}, {101.645729657}},
     };
   } // namespace
 
@@ -379,7 +379,7 @@ namespace mopo {
 
     // Sub Oscillator.
     cr::Add* sub_midi = new cr::Add();
-    static const cr::Value sub_transpose(-2 * NOTES_PER_OCTAVE);
+    static const StaticValue<cr::Value> sub_transpose(-2 * NOTES_PER_OCTAVE);
     Value* sub_octave = createBaseControl("sub_octave");
 
     sub_midi->plug(bent_midi, 0);
@@ -574,8 +574,8 @@ namespace mopo {
     cr::ResonanceScale* scaled_resonance = new cr::ResonanceScale();
     scaled_resonance->plug(resonance);
 
-    static const cr::Value min_db(MIN_GAIN_DB);
-    static const cr::Value max_db(MAX_GAIN_DB);
+    static const StaticValue<cr::Value> min_db(MIN_GAIN_DB);
+    static const StaticValue<cr::Value> max_db(MAX_GAIN_DB);
     cr::Interpolate* decibels = new cr::Interpolate();
     decibels->plug(&min_db, cr::Interpolate::kFrom);
     decibels->plug(&max_db, cr::Interpolate::kTo);
@@ -790,7 +790,7 @@ namespace mopo {
     note_wait->plug(note_change_trigger, TriggerWait::kTrigger);
     current_note->plug(note_wait);
 
-    static const cr::Value max_midi_invert(1.0 / (MIDI_SIZE - 1));
+    static const StaticValue<cr::Value> max_midi_invert(1.0 / (MIDI_SIZE - 1));
     cr::Multiply* note_percentage = new cr::Multiply();
     note_percentage->plug(&max_midi_invert, 0);
     note_percentage->plug(current_note, 1);
@@ -800,7 +800,7 @@ namespace mopo {
     addProcessor(current_note);
 
     // Key tracking.
-    static const Value center_adjust(-MIDI_SIZE / 2);
+    static const StaticValue<Value> center_adjust(-MIDI_SIZE / 2);
     note_from_center_ = new cr::Add();
     note_from_center_->plug(&center_adjust, 0);
     note_from_center_->plug(current_note, 1);

@@ -11,24 +11,25 @@
 @prefix urid:   <http://lv2plug.in/ns/ext/urid#> .
 
 <urn:jt-bassmidi-cv:mod-dwarf-fast>
-	a lv2:Plugin , lv2:MIDIPlugin ;
-	doap:name "JTBAssMIDI CV" ;
+	a lv2:Plugin , lv2:MIDIPlugin , doap:Project ;
+	doap:name "JT Bass MIDI CV" ;
 	doap:license <http://opensource.org/licenses/GPL-3.0> ;
 	doap:developer [
 		a foaf:Person ;
 		foaf:name "Jonas Temple"
 	] ;
-	doap:homepage <https://github.com/jtemple967/JTBassMIDI> ;
+	doap:homepage <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ;
+	doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ] ;
 	doap:repository [
-		a doap:GitRepository ;
+		a doap:Repository ;
 		doap:location <https://github.com/jtemple967/JTBassMIDI.git> ;
 		doap:browse <https://github.com/jtemple967/JTBassMIDI>
 	] ;
-	mod:brand "JT" ;
-	mod:label "JTBAssMIDI CV" ;
+	mod:brand "awkinnunen" ;
+	mod:label "JT Bass MIDI CV" ;
 	lv2:minorVersion 0 ;
-	lv2:microVersion 12 ;
-	rdfs:comment "Monophonic bass-to-MIDI converter. Tracks the pitch of a bass guitar and sends MIDI notes with velocity and optional pitch bend. Thru FX affects only the audio output. Pitch, envelope, trigger and MIDI always follow the clean input." ;
+	lv2:microVersion 14 ;
+	rdfs:comment "Adapted from JTBassMIDI by Jonas Temple. Monophonic bass tracker with MIDI and four CV outputs for pitch, envelope, trigger and synth fade. Thru FX affects the audio output. Tracking uses the clean input." ;
 	lv2:requiredFeature urid:map ;
 	lv2:optionalFeature lv2:hardRTCapable ;
 	lv2:port [
@@ -209,8 +210,8 @@
         modgui:javascript <modgui/panel.js> ;
         modgui:screenshot <modgui/screenshot.png> ;
         modgui:thumbnail <modgui/thumbnail.png> ;
-        modgui:brand "JT" ;
-        modgui:label "JTBAssMIDI CV" ;
+        modgui:brand "awkinnunen" ;
+        modgui:label "JT Bass MIDI CV" ;
         modgui:port [ lv2:index 0 ; lv2:symbol "repluck" ; lv2:name "Repluck" ],
                     [ lv2:index 1 ; lv2:symbol "sensitivity" ; lv2:name "Gate" ],
                     [ lv2:index 2 ; lv2:symbol "hold" ; lv2:name "Hold" ],

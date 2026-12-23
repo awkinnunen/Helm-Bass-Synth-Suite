@@ -8,6 +8,7 @@
     modgui:screenshot <modgui/screenshot.png> ;
     modgui:thumbnail <modgui/thumbnail.png> ;
     modgui:monitoredOutputs [ lv2:symbol "clock_monitor" ] ;
+    modgui:brand "awkinnunen" ; modgui:label "Helm Synth for bass" ;
     modgui:port [ lv2:index 0 ; lv2:symbol "cut" ; lv2:name "Cutoff (MIDI)" ],
       [ lv2:index 1 ; lv2:symbol "res" ; lv2:name "Resonance" ],
       [ lv2:index 2 ; lv2:symbol "sweep" ; lv2:name "Filter Sweep (st)" ],

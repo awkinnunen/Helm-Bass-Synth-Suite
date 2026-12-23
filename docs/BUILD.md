@@ -12,7 +12,7 @@ bash tools/build.sh
 bash tools/native.sh
 ```
 
-The build produces `build/JTBassMIDICVFast.lv2` and `build/HelmBassLiveFast.lv2` for the local machine. The bundle directories and LV2 URIs are stable internal identifiers. The MOD editor displays **JTBAssMIDI CV** and **Helm Synth for bass**. Set `LV2_INCLUDE` to a directory containing `lv2/core/lv2.h` if the headers are outside the system include path. Set `JOBS` to limit parallel compiler jobs.
+The build produces `build/JTBassMIDICVFast.lv2` and `build/HelmBassLiveFast.lv2` for the local machine. The bundle directories and LV2 URIs are stable internal identifiers. The MOD editor displays **JT Bass MIDI CV** and **Helm Synth for bass**. Set `LV2_INCLUDE` to a directory containing `lv2/core/lv2.h` if the headers are outside the system include path. Set `JOBS` to limit parallel compiler jobs.
 
 The native tests use an LV2 host built from the included C++ sources. They check the engine, clock, rhythm, preset audio at two gate lengths and both plug-ins processing the bundled WAV. With rdflib installed, the tests also parse the bank definitions and check preset ranges. The fallback parser reads the preset generator's format for render tests only.
 
@@ -26,7 +26,7 @@ On Linux x86-64, use Docker and the native dependencies above. The wrapper uses 
 bash tools/dwarf.sh
 ```
 
-The wrapper checks the ELF architecture and required GLIBC versions, then writes the two individual `.tar.gz` files in `build/`. The distributed binaries come from the original ARM64 component builds. This combined Docker wrapper still needs a clean run with Docker. Test replacement binaries on ARM64 before distributing them.
+The wrapper checks the ELF architecture and required GLIBC versions, then writes the two individual `.tar.gz` files in `build/`. The distributed Dwarf archives are the output of the published MOD Cloud Builder recipes for [JT](https://github.com/awkinnunen/audio-plugins/blob/72e99a4d08c5eb2c20693a8682e0fb06603686f6/docs/mod-builder/jt-bass-cv.mk) and [Helm](https://github.com/awkinnunen/audio-plugins/blob/72e99a4d08c5eb2c20693a8682e0fb06603686f6/docs/mod-builder/helm-bass.mk). These recipes fetch the earlier wave logo release and apply the changes now present in this tree. The component archives retain that release’s original credit files. See the updated NOTICE.md in this suite for the current LV2 versions. This combined Docker wrapper still needs a clean run with Docker. Test replacement binaries on ARM64 before distributing them.
 
 ## Package the release
 
@@ -60,4 +60,4 @@ Replace `/path/to/takes` with your own folder. In the native build directory at 
 
 ## GitHub release
 
-The first release runs on a push to main with the exact commit message `Release Helm Bass Synth Suite 1.0.0`. It can also be started manually from main with **Actions → Release Helm Bass Synth Suite → Run workflow**, or by pushing the **v1.0.0** tag. Use one method per release. The workflow tests a fresh x86-64 build and the distributed ARM64 binaries on GitHub-hosted Linux runners. Both checks must pass before the release job attaches the five prepared files. The release step needs write access to contents via the repository workflow token.
+This release runs on a push to main with the exact commit message `Release Helm Bass Synth Suite 1.0.0 MOD update`. It can also be started manually from main with **Actions → Release Helm Bass Synth Suite → Run workflow**, or by pushing the **v1.0.0-mod.1** tag. Use one method per release. The workflow tests a fresh x86-64 build and the distributed ARM64 binaries on GitHub-hosted Linux runners. Both checks must pass before the release job attaches the five prepared files. The release step needs write access to contents via the repository workflow token.

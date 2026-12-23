@@ -2,13 +2,17 @@
 
 **Play a synthesizer with your bass guitar on MOD Dwarf.** You hear the pluck through Helm’s filter while JT finds the pitch. Once JT locks onto the note, the synth fades in as the string fades out. You can set the two fade times independently.
 
-[Download the USB installer](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/download/v1.0.0-ui.1/Helm-Bass-Synth-Suite.zip) · [Listen to the demos](#listen) · [Set up your Dwarf](#install-on-mod-dwarf) · [CV or MIDI?](#choose-an-input-mode) · [Control guide](docs/CONTROLS.md) · [Build from source](docs/BUILD.md)
+[Download the USB installer](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/download/v1.0.0-mod.1/Helm-Bass-Synth-Suite.zip) · [Listen to the demos](#listen) · [Set up your Dwarf](#install-on-mod-dwarf) · [CV or MIDI?](#choose-an-input-mode) · [Control guide](docs/CONTROLS.md) · [Build from source](docs/BUILD.md)
 
-**Version 1.0.0 · Wave logo on both panels · [Tested on MOD Dwarf](#test-results-and-limitations)**
+**Version 1.0.0 · JT 0.14 and Helm 0.18 · [Test results](#test-results-and-limitations)**
+
+[Install JT](https://builder.mod.audio/install/2i1o6eb9) · [Install Helm](https://builder.mod.audio/install/7pr7_j2z)
+
+For MOD Cloud Builder, save your board and turn down the volume. Connect the device over USB and install both plug-ins. The Dwarf USB installer below includes the same two Dwarf builds.
 
 The suite includes two LV2 plug-ins and 48 presets. The tracker follows one bass note at a time. You can also play Helm with a MIDI keyboard or use JT to control another instrument.
 
-| JTBAssMIDI CV | Helm Synth for bass |
+| JT Bass MIDI CV | Helm Synth for bass |
 | --- | --- |
 | ![JT Live panel with pitch lock, input level and fade controls](docs/images/jt-live.png) | ![Helm Synth panel with oscillators, filters and envelopes](docs/images/synth.jpg) |
 | Tracks pitch, playing dynamics and the start of each note. Sends audio, MIDI and control voltage (CV) signals. | Shapes your sound with two oscillators, a sub oscillator, filters, modulation, an arpeggiator, stutter, delay and reverb. |
@@ -36,7 +40,7 @@ You need a Linux computer with Python 3.8 or later, `iproute2` and a USB connect
    python3 -B Helm-Bass-Synth-Suite.zip
    ```
 
-4. Once the installer confirms both plug-ins, reload the editor with **Ctrl+Shift+R**. Add **JTBAssMIDI CV** and **Helm Synth for bass** to the board.
+4. Once the installer confirms both plug-ins, reload the editor with **Ctrl+Shift+R**. Add **JT Bass MIDI CV** and **Helm Synth for bass** to the board.
 
 To check the download offline, add `--check` to the command. To preview the installation on a connected Dwarf, add `--dry-run`. To install just one plug-in, use `--only jt` or `--only helm`.
 
@@ -103,7 +107,7 @@ For a different rhythm, try **SF Brass Soft Stutter**. Set **Repeat** to 1/16 an
 
 ## Bass tracking improvements
 
-JTBAssMIDI CV builds on the YIN pitch detector in [Jonas Temple’s JTBassMIDI](https://github.com/jtemple967/JTBassMIDI/tree/c0b47b3). The Dwarf version handles the pluck, continuous pitch and MIDI note separately. With **Sync** off, the pluck triggers Helm while JT is still finding the pitch.
+JT Bass MIDI CV builds on the YIN pitch detector in [Jonas Temple’s JTBassMIDI](https://github.com/jtemple967/JTBassMIDI/tree/c0b47b3). The Dwarf version handles the pluck, continuous pitch and MIDI note separately. With **Sync** off, the pluck triggers Helm while JT is still finding the pitch.
 
 - **Low notes and hard attacks.** JT uses the first 30 ms to classify the attack. For clean plucks, a second detector uses an absolute difference function (ADF) to compare short sections of the waveform. Three consistent ADF readings can establish pitch early, especially on low strings. For hard attacks, JT cross-checks YIN estimates from 6 ms and 15 ms windows.
 - **Repeated notes.** **Repluck** listens for a fresh attack and compares the waveform with the previous cycle. It can catch another pluck of the same note while the string is still ringing. Raise it if JT misses repeats, or lower it if one pluck triggers twice.

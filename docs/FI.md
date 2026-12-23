@@ -1,6 +1,10 @@
 # Helm Bass Synth Suite 1.0.0 MOD Dwarfille
 
-Helm Bass Synth Suiten ensimmäinen julkinen versio sisältää kaksi plugaria, **JTBAssMIDI CV** ja **Helm Synth for bass**. Kun näppäät kieltä, kuulet ensin basson oman alukkeen. Kun JT saa sävelestä kiinni, se häivyttää basson pois ja tuo synan tilalle. Kumpaakin plugaria voi käyttää myös erikseen.
+Helm Bass Synth Suite sisältää kaksi plugaria, **JT Bass MIDI CV** ja **Helm Synth for bass**. Kun näppäät kieltä, kuulet ensin basson oman alukkeen. Kun JT saa sävelestä kiinni, se häivyttää basson pois ja tuo synan tilalle. Kumpaakin plugaria voi käyttää myös erikseen.
+
+## Asennus MOD Cloud Builderilla
+
+Tallenna lauta ja hiljennä äänenvoimakkuutta. Kytke laite USB-kaapelilla ja asenna molemmat plugarit. [JT Bass MIDI CV 0.14](https://builder.mod.audio/install/2i1o6eb9) ja [Helm Synth for bass 0.18](https://builder.mod.audio/install/7pr7_j2z) sisältävät kumpikin Default-esiasetuksen. Dwarfin ZIP-asennin sisältää samat kaksi Dwarf-pakettia.
 
 ## Asennus Linuxissa
 
@@ -110,7 +114,7 @@ Oletuksena on **Internal**. Host-tilassa Helm lukee Dwarfin tempoa myös toiston
 
 ## Soittaminen
 
-Valitse Input-valikosta JT Live. Yhdistä JTBAssMIDI CV -plugarin audiolähtö Bass In -tuloon ja vastaavat Pitch-, Envelope- ja Trigger-lähdöt CV-tuloihin. Vie Left ja Right lähtöihin. Jos JT:n Crossfade on käytössä, kytke myös Synth Fade CV Helmin samannimiseen tuloon. Se ohjaa synan sisäänhäivytystä ja JT huolehtii basson häivytyksestä. Tuodut tehdaspresetit latautuvat JT Live -tilaan. MIDI-koskettimilla vaihda Input asentoon MIDI presetin lataamisen jälkeen.
+Valitse Input-valikosta JT Live. Yhdistä JT Bass MIDI CV -plugarin audiolähtö Bass In -tuloon ja vastaavat Pitch-, Envelope- ja Trigger-lähdöt CV-tuloihin. Vie Left ja Right lähtöihin. Jos JT:n Crossfade on käytössä, kytke myös Synth Fade CV Helmin samannimiseen tuloon. Se ohjaa synan sisäänhäivytystä ja JT huolehtii basson häivytyksestä. Tuodut tehdaspresetit latautuvat JT Live -tilaan. MIDI-koskettimilla vaihda Input asentoon MIDI presetin lataamisen jälkeen.
 
 - **Synth** sisältää oskillaattorit, suotimen sekä äänenvoimakkuuden ja suotimen ADSR-verhokäyrät. 12 ja 24 dB:n suotimilla LP·BP·HP liukuu alipäästöstä kaistanpäästön kautta ylipäästöön. Shelf-tilassa valitaan Low, Band tai High, ja Res ohjaa korostusta tai vaimennusta. Särön tyyppi ja sekoitus löytyvät alapalkista.
 - **Voices** sisältää vireen, unisonin, suboskillaattorin, kohinan, takaisinkytkennän ja artikulaation. Toisen oskillaattorin transponointi on Octave × 12 + Pitch puolisävelaskelta. Glide vaikuttaa nuottien väliseen liukuun MIDI-soitossa. JT Live seuraa jatkuvaa Pitch CV:tä.

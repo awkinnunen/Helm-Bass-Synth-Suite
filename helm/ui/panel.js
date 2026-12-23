@@ -194,6 +194,7 @@ function (event) {
     var tree = root.querySelector(".hb-presets");
     var groups = JSON.parse(tree.querySelector(".hb-results").dataset.groups);
     var categories = tree.querySelector(".hb-categories");
+    groups["urn:helm-bass:mod-dwarf:live-fast#default"] = "Live + MIDI / CV";
     var branch = tree.querySelector(".hb-branch");
     var items = tree.querySelector(".hb-items");
     var mine = "My presets";
