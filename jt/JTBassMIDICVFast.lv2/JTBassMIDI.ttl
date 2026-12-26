@@ -28,7 +28,7 @@
 	mod:brand "awkinnunen" ;
 	mod:label "JT Bass MIDI CV" ;
 	lv2:minorVersion 2 ;
-	lv2:microVersion 2 ;
+	lv2:microVersion 4 ;
 	rdfs:comment "Adapted from JTBassMIDI by Jonas Temple. Monophonic bass to MIDI with pitch, envelope, trigger and fade CV for Helm Bass. Tracks the pitch of a bass guitar and sends MIDI notes with velocity and optional pitch bend. Thru FX affects only the audio output. Pitch, envelope, trigger and MIDI always follow the clean input." ;
 	lv2:requiredFeature urid:map ;
 	lv2:optionalFeature lv2:hardRTCapable ;

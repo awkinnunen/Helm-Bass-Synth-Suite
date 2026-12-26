@@ -12,18 +12,38 @@ function followPicker(){
  try{picker.dispatchEvent(new Event('change',{bubbles:true}))}finally{syncSelection=false}
 }
 function setupIds(){
+ one('#helm .hb-strip').append($('outputPanel'));
  for(const [id,selector] of Object.entries({
    presets:'.hb-bank select',prev:'.hb-bank [data-step="-1"]',next:'.hb-bank [data-step="1"]',
    power:'.j9-foot',helmPower:'.hb-power',helmFull:'.hb-fullscreen',hostTempo:'.hb-clock-readout'
  }))one(selector).id=id;
 }
-function updateMeters(q){
- const [note,strikes,env,lock,clock,morph]=q?.meters||[-1,0,0,0,params['helm.host_bpm']||0,-1];
+// A display frame represents the end of its 256-sample block. If the
+// block contains a pitch transition that has not played yet, retain the
+// previous reading. This also covers a transition in a packet's first block.
+function currentReading(q,p){
+ const pos=p-q.at, index=Math.floor(pos/256);
+ return q.lockEdges.some(edge=>edge>pos&&edge<(index+1)*256)?index-1:index;
+}
+let lastMeter=null,lastLock;
+function updateMeters(q,p=0){
+ const offset=q?p-q.at:0;
+ let locked=false;
+ if(q)for(const edge of q.lockEdges){
+   if(edge>offset)break;
+   locked=!locked;
+ }
+ if(locked!==lastLock){gui.jt.paint('pitch_lock',+locked);lastLock=locked}
+ const index=q?currentReading(q,p):0;
+ if(index<0)return;
+ const meter=q?.meters[index];
+ if(meter===lastMeter)return;
+ lastMeter=meter;
+ const [note,strikes,env,clock,morph]=meter||[-1,0,0,params['helm.host_bpm']||0,-1];
  gui.jt.paint('note',note);
  gui.jt.paint('strikes',strikes,!q);
  gui.jt.paint('env_meter',env);
- gui.jt.paint('pitch_lock',lock);
- gui.helm.update('morph_monitor',morph);
+ if(!q?.display||!graphs.active())gui.helm.update('morph_monitor',morph);
  gui.helm.update('clock_monitor',clock);
 }
 function showState(){

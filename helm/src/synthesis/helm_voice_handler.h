@@ -22,6 +22,7 @@
 #include "helm_common.h"
 #include "helm_module.h"
 #include "bass_morph.h"
+#include "bass_display.h"
 
 #include <vector>
 
@@ -29,6 +30,7 @@ namespace mopo {
   // Owned per engine. The LV2 wrapper renders blocks of at most 64 frames in Live mode.
   struct BassFrame {
     BassMorph morph;
+    BassDisplay monitor;
     bool routed = false;
     float depth[20] = {};
     unsigned stutterEpoch = 0;

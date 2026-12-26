@@ -1,5 +1,14 @@
 # Tracking and DSP tests
 
+## Release 1.2.0
+
+The ARM64 job in [the release workflow](../.github/workflows/release.yml) checks the shipped binaries against the two 1.1.0 archives, pinned by SHA-256. It renders all three pedalboard snapshots at 48 kHz in 128-frame blocks on one core. The seven output channels must match byte for byte with the meter connected and disconnected. Each case warms up once. The test alternates the order of nine timed repetitions and reports median thread CPU usage for JT and Helm, the 99th percentile block cost and the highest block cost.
+
+The release check stops on a mean increase greater than the larger of 0.35 percentage points or 8% relative, or on a p99 increase greater than the larger of 0.75 points or 15%. This is a relative comparison on a Linux ARM runner. It excludes MOD host, networking and browser rendering. The earlier pedalboard measurements below use different hardware and builds.
+
+The optional LV2 port carries a read-only vector at up to 16 Hz while audible. The MOD panel decodes the data in the browser. The Live graphs button controls drawing locally. In the web player the worker can also stop collecting graph data. The tests in `web/test-graphs.cjs` check graph motion, bypass, loop boundaries, reduced motion, pitch lock timing and full screen.
+
+
 ## Playing on MOD Dwarf
 
 Development builds, including Morph, were played on a physical Dwarf. The historical tests below describe the versions used for each measurement. The release bundles were checked offline, with a simulated installer and with ARM emulation. Extended listening and end-to-end latency measurements remain open.

@@ -42,7 +42,9 @@ function values(src=params){return Object.fromEntries(Object.entries(src).map(([
 const workerURL=URL.createObjectURL(new Blob([$('worker').textContent],{type:'text/javascript'}));
 const wasmBytes=bytes(wasm);
 let worker,ready=false,ctx,master,analyser,wetGain,dryGain,meterBuffer,source,clipName='',view,from=0,to=0,pos=0;
-let helmEnabled=true,wet=true,loop=true,playing=false,serial=0,request=0,renderWorker=null,queue=[],nextTime=0,lastMeter=null;
+let helmEnabled=true,wet=true,loop=true,playing=false,serial=0,request=0,renderWorker=null,queue=[],nextTime=0;
+const graphs=createGraphs(one('.hb-fast'),$('graphs'));
+gui.helm.drawGraph=graphs.draw;
 const clock=n=>{const t=Math.max(0,Math.floor(n*100/RATE));return Math.floor(t/6000)+':'+String(Math.floor(t/100)%60).padStart(2,'0')+'.'+String(t%100).padStart(2,'0')};
 function updateState(){
  $('play').disabled=!ready||!source;
@@ -51,6 +53,7 @@ function updateState(){
  $('play').setAttribute('aria-label',playing?'Pause':'Play');
  $('loop').setAttribute('aria-pressed',loop);
  $('wet').setAttribute('aria-pressed',wet);
+ text($('monitorSource'),wet?(helmEnabled?'Synth':'JT bass'):'Original');
  $('dry').setAttribute('aria-pressed',!wet);
  text($('state'),!ready?'Starting…':playing?'Playing':source?'Ready':'Open file');
 }
@@ -70,12 +73,14 @@ function boot(){
  if(source)worker.postMessage({type:'clip',clip:source});
 }
 function monitor(){
+ heldPeak=0;
  const v=+$('volume').value;
  text($('voltext'),v<=-48?'−∞ dB':(v>0?'+':'')+v+' dB');
  $('volume').style.setProperty('--pos',((v+48)/60*100)+'%');
  if(ctx)master.gain.setTargetAtTime(v<=-48?0:10**(v/20),ctx.currentTime,.008);
 }
 function pickWet(isWet){
+ heldPeak=0;
  wet=isWet;updateState();
  if(ctx&&playing&&wetGain){wetGain.gain.setTargetAtTime(+wet,ctx.currentTime,.006);dryGain.gain.setTargetAtTime(+!wet,ctx.currentTime,.006)}
 }
@@ -86,8 +91,8 @@ function initAudio(){
    const split=ctx.createChannelSplitter(2);
    master.connect(ctx.destination);master.connect(split);
    analyser=[ctx.createAnalyser(),ctx.createAnalyser()];
-   analyser.forEach((meter,c)=>{meter.fftSize=1024;split.connect(meter,c)});
-   meterBuffer=new Float32Array(1024);
+   analyser.forEach((meter,c)=>{meter.fftSize=c===0?4096:1024;split.connect(meter,c)});
+   meterBuffer=new Float32Array(4096);
    const level=+$('volume').value;
    master.gain.value=level<=-48?0:10**(level/20);
  }
@@ -123,7 +128,7 @@ function halt(where=instant().p){
  queue=[];nextTime=0;updateState();paint();
 }
 function pull(){worker.postMessage({type:'pull',id:serial})}
-function job(type){return {type,id:serial,helmEnabled,params:values(),pos,a:from,b:to,loop}}
+function job(type){return {type,id:serial,helmEnabled,graphs:type==='start'&&graphs.active(),params:values(),pos,a:from,b:to,loop}}
 async function play(){
  if(!ready||!source)return;
  if(playing){halt();return}
@@ -184,12 +189,15 @@ $('play').onclick=play;$('stop').onclick=()=>halt(from);
 $('loop').onclick=()=>{loop=!loop;updateState();if(playing)worker.postMessage({type:'loop',id:serial,loop})};
 $('wet').onclick=()=>pickWet(true);$('dry').onclick=()=>pickWet(false);
 $('helmPower').onclick=()=>{
+ heldPeak=0;
  helmEnabled=!helmEnabled;
  $('helmPower').setAttribute('aria-pressed',helmEnabled);
  $('helm').classList.toggle('bypassed',!helmEnabled);
  $('helmPower').querySelector('i').classList.toggle('off',!helmEnabled);
  text($('wet'),helmEnabled?'Synth':'JT Bass');
+ if(wet)text($('monitorSource'),helmEnabled?'Synth':'JT bass');
  if(playing)worker.postMessage({type:'helm',id:serial,enabled:helmEnabled});
+ graphs.sync();
 };
 $('expandWave').onclick=()=>{
  const large=$('deck').classList.toggle('large');
@@ -342,20 +350,39 @@ for(const el of [wave,$('in'),$('out')]){
 const notes=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 let anim=0;
 const bars=[...$('meter').children];
+let heldPeak=0,peakExpiry=0;
+function showPeak(peak){
+ const now=performance.now();
+ if(!playing||peak>=heldPeak||now>=peakExpiry){
+   heldPeak=peak;peakExpiry=now+350;
+   const db=20*Math.log10(peak);
+   text($('monitorPeak'),db<=-120?'−∞ dB':db.toFixed(1)+' dB');
+   $('monitorPeak').classList.toggle('hot',db>=0);
+ }
+}
 function paint(){
  const {p,q}=instant();
  $('playhead').style.left=percent(p);text($('now'),clock(p));
  wave.setAttribute('aria-valuenow',source?Math.round(p*100/source.length):0);
  wave.setAttribute('aria-valuetext',clock(p));
- if(q!==lastMeter){updateMeters(q);lastMeter=q}
+ updateMeters(q,p);
+ graphs.paint(q,p);
+ if(!playing)graphs.scope(null);
+ let loudest=0;
  for(let c=0;c<bars.length;c++){
    let peak=0;
    if(playing&&analyser){
      analyser[c].getFloatTimeDomainData(meterBuffer);
-     for(const x of meterBuffer)peak=Math.max(peak,Math.abs(x));
+     // Keep the existing 1024-sample meter window. The scope also reads
+     // earlier samples from the same analyser to find a stable zero crossing.
+     const end=analyser[c].fftSize;
+     for(let i=end-1024;i<end;i++)peak=Math.max(peak,Math.abs(meterBuffer[i]));
+     if(c===0)graphs.scope(meterBuffer);
    }
+   loudest=Math.max(loudest,peak);
    bars[c].style.clipPath='inset(0 '+(100-100*clamp(1+20*Math.log10(peak)/54,0,1))+'% 0 0)';
  }
+ showPeak(loudest);
  if(playing&&!anim)anim=requestAnimationFrame(()=>{anim=0;paint()});
 }
 

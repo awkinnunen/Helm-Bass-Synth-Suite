@@ -15,7 +15,7 @@ extern "C" float web_jt_thru[256];
 
 namespace {
 constexpr int N = 256;
-static_assert(hb::count == 191, "Review Helm port table");
+static_assert(hb::count == 192, "Review Helm port table");
 const LV2_Descriptor *jt, *helm;
 LV2_Handle j, h;
 float jp[33][N], hp[hb::count][N];
@@ -45,7 +45,7 @@ API(start) int start(){
     h=helm->instantiate(helm,48000,"./",features);
     if (!j || !h) return 0;
     for (int i=0;i<33;i++) jt->connect_port(j,i,jp[i]);
-    for (int i=1;i<hb::count;i++) helm->connect_port(h,i,hp[i]);
+    for (int i=1;i<hb::view;i++) helm->connect_port(h,i,hp[i]);
     jt->connect_port(j,2,memory);
     helm->connect_port(h,hb::midi,memory);
     helm->connect_port(h,hb::audio_in,jp[1]);
@@ -55,6 +55,8 @@ API(start) int start(){
     helm->connect_port(h,hb::synth_fade,jp[32]);
     return 1;
 }
+extern "C" float* helm_display(LV2_Handle, bool);
+API(display) float* display(int enable) { return helm_display(h,enable!=0); }
 API(activate) void activate(){
     jt->activate(j);
     helm->activate(h);
@@ -62,7 +64,7 @@ API(activate) void activate(){
 API(setValue) void setValue(int index,float v){
     if (!std::isfinite(v)) return;
     if (index>2 && index<32) jp[index][0]=v;
-    else if (index>=32+hb::mode && index<32+hb::count) hp[index-32][0]=v;
+    else if (index>=32+hb::mode && index<32+hb::view) hp[index-32][0]=v;
 }
 API(buffer) float* buffer(int channel){
     switch(channel){

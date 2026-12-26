@@ -10,13 +10,15 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 
+<urn:helm-bass:mod-dwarf:live-fast#graphs> a lv2:Parameter ; rdfs:label "Live Graphs" ; rdfs:range atom:Vector .
 <urn:helm-bass:mod-dwarf:live-fast> a lv2:Plugin, lv2:InstrumentPlugin, doap:Project ;
   doap:homepage <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ;
   doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ] ;
   doap:name "Helm Bass" ; mod:brand "awkinnunen" ; mod:label "Helm Bass" ;
   doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
   rdfs:comment "Bass synth adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Waveform and 32-partial Harmonic morphing use Bass In to shape Osc 1 in JT Live. Modes 0 to 2 retain the standalone synth." ;
-  lv2:requiredFeature urid:map ; lv2:minorVersion 2 ; lv2:microVersion 2 ;
+  lv2:requiredFeature urid:map ; lv2:minorVersion 4 ; lv2:microVersion 0 ;
+  <http://lv2plug.in/ns/ext/patch#readable> <urn:helm-bass:mod-dwarf:live-fast#graphs> ;
   lv2:port [ a lv2:InputPort, atom:AtomPort ; atom:bufferType atom:Sequence ; atom:supports midi:MidiEvent, time:Position ;
     lv2:index 0 ; lv2:symbol "midi" ; lv2:name "MIDI In" ; lv2:portProperty lv2:connectionOptional ],
   [ a lv2:InputPort, lv2:CVPort, mod:CVPort ;
@@ -625,4 +627,5 @@
     lv2:minimum -3 ; lv2:maximum 3 ; lv2:default 0 ],
   [ a lv2:OutputPort, lv2:ControlPort ;
     lv2:index 190 ; lv2:symbol "morph_monitor" ; lv2:name "Morph Position (%)" ; lv2:portProperty lv2:connectionOptional ;
-    lv2:minimum -1 ; lv2:maximum 100 ; lv2:default -1 ] .
+    lv2:minimum -1 ; lv2:maximum 100 ; lv2:default -1 ],
+  [ a lv2:OutputPort, atom:AtomPort ; lv2:index 191 ; lv2:symbol "view" ; lv2:name "Live Graphs" ; atom:bufferType atom:Sequence ; atom:supports <http://lv2plug.in/ns/ext/patch#Message> ; lv2:designation lv2:control ; lv2:portProperty lv2:connectionOptional ; <http://lv2plug.in/ns/ext/resize-port#minimumSize> 1024 ] .

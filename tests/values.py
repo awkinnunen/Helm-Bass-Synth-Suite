@@ -5,7 +5,7 @@ import re
 
 folder = Path("build/HelmBassLiveFast.lv2")
 ports = re.findall(r'lv2:index (\d+) ; lv2:symbol "([^"]+)"', (folder/"helm.ttl").read_text())
-assert len(ports) == 191
+assert len(ports) == 192
 ports.sort(key=lambda port: int(port[0]))
 patches = (folder/"presets.ttl").read_text().split(" a pset:Preset ;")[1:]
 assert len(patches) == 48

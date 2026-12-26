@@ -55,6 +55,8 @@ for number,(instance,folder,x,y) in enumerate([
         direction='InputPort' if (p,RDF.type,LV.InputPort) in g else 'OutputPort'
         kind=next(('lv2:'+k for k in ['AudioPort','CVPort','ControlPort'] if (p,RDF.type,LV[k]) in g),'atom:AtomPort')
         props='atom:bufferType atom:Sequence ; atom:supports midi:MidiEvent ; ' if kind=='atom:AtomPort' else ''
+        if sym=='view':
+            props='atom:bufferType atom:Sequence ; atom:supports <http://lv2plug.in/ns/ext/patch#Message> ; '
         if sym in initial:
             assert float(g.value(p,LV.minimum))<=initial[sym]<=float(g.value(p,LV.maximum))
             props+=f'ingen:value {initial[sym]} ; '

@@ -9,11 +9,14 @@ const rampSamples=rate*.006;
 let helmOn=true, mixPosition=rampSamples;
 function processChunk(n, monitor, raw) {
   const peakAt=pos, left=new Float32Array(n), right=new Float32Array(n);
-  let note=0, pulse=false, peak=0, env=0, morph=-1, meters;
+  const display=monitor && mDisplay ? new Float32Array(engine.frameSize*Math.ceil(n/256)) : null;
+  const meters=monitor?[]:null, lockEdges=monitor?[]:null;
+  let note=0, pulse=false, peak=0, env=0, morph=-1, locked=false;
   for(let i=0;i<n;i+=256) {
     const size=Math.min(n-i,256);
     if(release)engine.update({12:1});
     const v=engine.run(clip,pos+i,size,!monitor&&!helmOn);
+    if(display)engine.observe(display,engine.frameSize*(i/256));
     if(release){engine.update({12:0});release=false;}
     for(let k=0;k<size;k++){
       const index=i+k, cursor=pos+index;
@@ -29,6 +32,10 @@ function processChunk(n, monitor, raw) {
       if(!Number.isFinite(l+r))throw Error('Invalid audio sample. Choose another preset.');
       left[index]=l;right[index]=r;
       if(!monitor)continue;
+      // Pitch Lock in JT Live uses the same strict threshold. Store only
+      // transitions within this packet, including a held lock at index 0.
+      const valid=v[3][k]>.1;
+      if(valid!==locked){lockEdges.push(index);locked=valid}
       raw[index]=clip[cursor]*g;
       peak=Math.max(peak,Math.abs(l),Math.abs(r));
       if(v[4][k]>1&&!trigHigh)pulse=true;
@@ -37,24 +44,26 @@ function processChunk(n, monitor, raw) {
     }
     note=v[3][size-1]*12;
     morph=v[6][0];
-    if(monitor&&i+size===n)meters=[v[8][0],v[9][0],v[10][0],v[11][0],v[12][0],morph];
+    if(monitor)meters.push([v[8][0],v[9][0],v[10][0],v[12][0],morph]);
   }
   pos+=n;fresh+=n;
-  return {left,right,raw,at:peakAt,note,pulse,peak,env,morph,meters};
+  return {left,right,raw,display,at:peakAt,note,pulse,peak,env,morph,meters,lockEdges};
 }
+let mDisplay=false;
 function begin(m){
   id=m.id;pos=m.pos;a=m.a;b=m.b;loop=m.loop;params=m.params;
-  if(!clip||a<0||b>clip.length||a>=b||pos<a||pos>=b)throw Error('Valitse toistoalue uudelleen.');
+  if(!clip||a<0||b>clip.length||a>=b||pos<a||pos>=b)throw Error('Select the playback region again.');
   fresh=0;trigHigh=false;release=false;
   helmOn=m.helmEnabled!==false;mixPosition=helmOn?rampSamples:0;
-  engine.start(params);
+  mDisplay=m.type==='start' && !!m.graphs;
+  engine.start(params,mDisplay);
 }
 function pull(){
   if(pos>=b) { if(!loop)return;pos=a; }
   const n=Math.min(batch,b-pos), start=performance.now();
   const part=processChunk(n,true,new Float32Array(n));
   const usage=(performance.now()-start)*rate/(10*n);
-  postMessage({type:'part',id,...part,usage,last:!loop&&pos===b},[part.left.buffer,part.right.buffer,part.raw.buffer]);
+  postMessage({type:'part',id,...part,usage,last:!loop&&pos===b},[part.left.buffer,part.right.buffer,part.raw.buffer,...(part.display?[part.display.buffer]:[])]);
 }
 function render(){
   const frames=b-a, count=frames*6;
@@ -90,6 +99,9 @@ onmessage=({data:m})=>{
       case 'pull':if(m.id===id)pull();break;
       case 'loop':if(m.id===id)loop=m.loop;break;
       case 'helm':if(m.id===id)helmOn=m.enabled;break;
+      case 'graphs':
+        if(m.id===id && mDisplay!==m.enabled){mDisplay=m.enabled;engine.setMonitor(mDisplay)}
+        break;
       case 'controls':if(m.id===id)engine.update(m.values);break;
       case 'release':if(m.id===id)release=true;break;
     }

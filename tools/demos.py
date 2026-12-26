@@ -50,7 +50,7 @@ def values(patch, morph=0, crossfade=True):
     rows=(meta/"presets.ttl").read_text().split(" a pset:Preset ;")[1:]
     row,=[r for r in rows if f'rdfs:label "{patch}"' in r]
     settings=dict(re.findall(r'lv2:symbol "([^"]+)" ; pset:value ([-+\d.eE]+)',row))
-    assert len(settings)==179 and float(settings["mode"])==3 and len(ports)==191
+    assert len(settings)==179 and float(settings["mode"])==3 and len(ports)==192
     jt[29]=int(crossfade)
     if not crossfade:
         settings.update(fade=0,blend=0)

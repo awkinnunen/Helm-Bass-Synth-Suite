@@ -24,6 +24,7 @@ class BassMorph {
   bool enabled() const { return settings_.mode != Off; }
   void prepare(const float* input, const float* env, unsigned n, float pitch);
   float position() const { return captured_ ? position_*100.f : -1.f; }
+  float progress() const { return progress_; }
   bool playing() const { return active_; }
 
   // At extreme transpositions let Helm's band-limited wave take over before

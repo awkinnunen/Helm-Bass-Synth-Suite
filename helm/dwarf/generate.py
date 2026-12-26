@@ -135,12 +135,18 @@ clock_source = choice('clock_source','Clock Source',['Internal','Host'])
 host_bpm = ('host_bpm','Host Tempo',0,300,0)
 clock_monitor = ('clock_monitor','Available Host Tempo',0,300,0)
 ordered = legacy+[fade_cv]+motion+matrix+[clock_source,host_bpm,clock_monitor]+delay_clock+morph+[morph_monitor]
+view=('view','Live Graphs',0,0,0)
+ordered.append(view)
 names=[p[0] for p in ports+ordered]
 assert len(controls)==179, len(controls)
 assert len(set(names))==len(names)
 out=[]
 for i,p in enumerate(ports+ordered):
     sym,name=p[:2]
+    if p is view:
+        assert i==191
+        out.append('[ a lv2:OutputPort, atom:AtomPort ; lv2:index 191 ; lv2:symbol "view" ; lv2:name "Live Graphs" ; atom:bufferType atom:Sequence ; atom:supports <http://lv2plug.in/ns/ext/patch#Message> ; lv2:designation lv2:control ; lv2:portProperty lv2:connectionOptional ; <http://lv2plug.in/ns/ext/resize-port#minimumSize> 1024 ]')
+        continue
     if p is fade_cv:
         out.append('[ a lv2:InputPort, lv2:CVPort, mod:CVPort ; lv2:index 70 ; lv2:symbol "synth_fade" ; lv2:name "Synth Fade CV" ; lv2:portProperty lv2:connectionOptional ; lv2:minimum 0.0 ; lv2:maximum 10.0 ]')
         continue
@@ -166,13 +172,15 @@ metadata=Path('metadata')
 metadata.mkdir(exist_ok=True)
 manifest=ns+f'<{uri}> a lv2:Plugin ; lv2:binary <helm_bass.so> ; rdfs:seeAlso <helm.ttl> .\n'
 (metadata/'helm.ttl').write_text(ns+f"""
+<{uri}#graphs> a lv2:Parameter ; rdfs:label "Live Graphs" ; rdfs:range atom:Vector .
 <{uri}> a lv2:Plugin, lv2:InstrumentPlugin, doap:Project ;
   doap:homepage <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ;
   doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ] ;
   doap:name "Helm Bass" ; mod:brand "awkinnunen" ; mod:label "Helm Bass" ;
   doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
   rdfs:comment "Bass synth adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Waveform and 32-partial Harmonic morphing use Bass In to shape Osc 1 in JT Live. Modes 0 to 2 retain the standalone synth." ;
-  lv2:requiredFeature urid:map ; lv2:minorVersion 2 ; lv2:microVersion 2 ;
+  lv2:requiredFeature urid:map ; lv2:minorVersion 4 ; lv2:microVersion 0 ;
+  <http://lv2plug.in/ns/ext/patch#readable> <{uri}#graphs> ;
   lv2:port """+',\n  '.join(out)+' .\n')
 sounds=[
  ('Live Round',dict(mode=3,attack=0,env_amp=.50,env_cut=15,cut=78,fade=10,release=45)),
@@ -204,7 +212,7 @@ for j,(name,settings,group,author) in enumerate(sounds):
     presets+=f'\n{ref} a pset:Preset ; lv2:appliesTo <{uri}> ; pset:bank {banks[group]} ; {credits}rdfs:label "{name}" ;\n  lv2:port '+',\n  '.join(
         f'[ lv2:symbol "{p[0]}" ; pset:value {float(settings.get(p[0],p[4]))} ]' for p in controls)+' .\n'
 (metadata/'manifest.ttl').write_text(manifest + f'<{uri}#default> a pset:Preset ; lv2:appliesTo <{uri}> ; rdfs:label "Default" ; rdfs:seeAlso <default.ttl> .\n')
-default_ports = [p for p in ordered if p is not fade_cv and p is not clock_monitor and p is not morph_monitor]
+default_ports = [p for p in ordered if p is not fade_cv and p is not clock_monitor and p is not morph_monitor and p is not view]
 (metadata/'default.ttl').write_text(ns+f'<{uri}#default> a pset:Preset ; lv2:appliesTo <{uri}> ; pset:bank {banks["Live + MIDI / CV"]} ; lv2:port '+',\n  '.join(
     f'[ lv2:symbol "{p[0]}" ; pset:value {p[4]} ]' for p in default_ports)+' .\n')
 (metadata/'presets.ttl').write_text(presets)

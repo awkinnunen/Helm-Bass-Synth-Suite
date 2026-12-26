@@ -4,7 +4,7 @@
 
 [Play in your browser](https://awkinnunen.github.io/audio-plugins/helm.html) · [Download the USB installer](downloads/Helm-Bass-Synth-Suite.zip) · [Listen to the demos](#listen) · [Set up your Dwarf](#install-on-mod-dwarf) · [CV or MIDI?](#choose-an-input-mode) · [Morph](#morph) · [Control guide](docs/CONTROLS.md) · [Build from source](docs/BUILD.md)
 
-**Version 1.1.0 · JT Bass MIDI CV and Helm Bass LV2 2.2 · [Test status](#test-results-and-limitations)**
+**Version 1.2.0 · JT Bass MIDI CV 2.4 · Helm Bass 4.0 · [Test status](#test-results-and-limitations)**
 
 The suite includes two LV2 plug-ins, 48 sounds and a Default preset for each plug-in. The tracker follows one bass note at a time. You can also play Helm with a MIDI keyboard or use JT to control another instrument.
 
@@ -16,6 +16,12 @@ The suite includes two LV2 plug-ins, 48 sounds and a Default preset for each plu
 ## Try a bass track in your browser
 
 Start the [web player](https://awkinnunen.github.io/audio-plugins/helm.html) with the included bass riff, or open a clean bass track. Audio processing stays on your device. Drag to loop a passage, then press A and B to compare. Try the **Morph** tab or choose a sound from **Presets**. Hover over any control, or turn on **i** to inspect controls by touch. [Offline use and source](web/README.md)
+
+## Live graphs
+
+Play a note on **Synth**. The solid traces show the last complete oscillator cycles and an estimate of the filter response at its current cutoff and resonance. Dashed lines show the underlying settings. Dots follow the envelopes, LFOs and Morph position. **Matrix** shows modulation polarity and **Steps** highlights the current step.
+
+Look beside **Output** for the left waveform, stereo levels and peak in dB. On MOD they follow the synth outputs. In the web player they follow A/B and monitor volume. These meters remain in view in full screen. Toggle **Live graphs** in the meter on MOD or under the pedals on the web. It starts off when your system requests reduced motion. Switching it off pauses the moving curves and keeps the level meters.
 
 ## Listen
 

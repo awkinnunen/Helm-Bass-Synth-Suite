@@ -152,6 +152,13 @@ const root=resolve(__dirname,'..'),file=resolve(process.argv[2]||join(root,'buil
        }
        buttons[0].click();
      }
+     const output=$('outputPanel').getBoundingClientRect(),strip=one('#helm .hb-strip').getBoundingClientRect();
+     const bars=$('meter').getBoundingClientRect();
+     if(output.width<100||bars.width<80||!$('scope').clientWidth||output.right>strip.right+1||output.bottom>strip.bottom+1)bad.push(['monitor',output.width,bars.width]);
+     for(const el of document.querySelectorAll('#helm .hb-strip .hb-dial,#helm .hb-strip .hb-guide,#helm .hb-clip')){
+       const box=el.getBoundingClientRect();
+       if(box.right>output.left+1&&box.bottom>output.top+1&&box.top<output.bottom-1)bad.push(['monitor overlap',el.className]);
+     }
      for(const btn of document.querySelectorAll('#top button,#deck button')){
        if(btn.scrollWidth>btn.clientWidth+2)bad.push([btn.id,btn.scrollWidth,btn.clientWidth]);
      }

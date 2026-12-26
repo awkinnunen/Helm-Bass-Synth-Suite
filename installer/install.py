@@ -16,9 +16,9 @@ from zipfile import ZipFile, BadZipFile
 HOST = "192.168.51.1"
 PLUGINS = {
     "jt": ("JT Bass MIDI CV", "JTBAssMIDI-CV.tar.gz",
-           "urn:jt-bassmidi-cv:mod-dwarf-fast", (2, 2), "@JT_SHA256@"),
+           "urn:jt-bassmidi-cv:mod-dwarf-fast", (2, 4), "@JT_SHA256@"),
     "helm": ("Helm Bass", "Helm-Synth-for-bass.tar.gz",
-             "urn:helm-bass:mod-dwarf:live-fast", (2, 2), "@HELM_SHA256@"),
+             "urn:helm-bass:mod-dwarf:live-fast", (4, 0), "@HELM_SHA256@"),
 }
 
 

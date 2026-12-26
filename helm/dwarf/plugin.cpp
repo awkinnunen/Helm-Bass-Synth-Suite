@@ -12,6 +12,10 @@
 #include <cmath>
 #include <cstring>
 
+#ifndef HELM_BASS_WEB
+#include "display.hpp"
+#endif
+
 namespace hb {
 static float bounded(float v, float low, float high, float fallback = 0) {
     return std::isfinite(v) ? std::max(low, std::min(v, high)) : fallback;
@@ -19,6 +23,9 @@ static float bounded(float v, float low, float high, float fallback = 0) {
 
 struct Synth {
     void* ports[count]{};
+#ifndef HELM_BASS_WEB
+    DisplayOutput meter;
+#endif
     const double rate;
     LV2_URID midi_type, atomObject, atomBlank, atomFloat, atomDouble, timePosition, timeBpm;
     float positionBpm=0.f;
@@ -96,6 +103,10 @@ struct Synth {
         }
         delaySync->set(0);
         engine.updateAllModulationSwitches();
+        engine.liveInput().monitor.bind(engine);
+#ifndef HELM_BASS_WEB
+        meter.prepare(ids,rate);
+#endif
         // Initialize the DSP graph outside the audio callback.
         // Bind the static graph and precompute control smoothing once.
         block.prepare(int(hz));
@@ -474,6 +485,10 @@ struct Synth {
         }
     }
     void run(uint32_t frames) {
+#ifndef HELM_BASS_WEB
+        auto& live=engine.liveInput();
+        live.monitor.enabled=meter.begin(ports[view]);
+#endif
         configure();
         auto* seq=static_cast<const LV2_Atom_Sequence*>(ports[midi]);
         uint32_t pos=0;
@@ -505,11 +520,27 @@ struct Synth {
             }
         }
         render(pos,frames);
+#ifndef HELM_BASS_WEB
+        if(live.monitor.enabled && frames && ports[left] && ports[right])
+            meter.finish(frames, engine, static_cast<const float*>(ports[left]),
+                         static_cast<const float*>(ports[right]), cv(env,frames-1));
+#endif
         if (ports[morph_monitor])
             *static_cast<float*>(ports[morph_monitor])=engine.liveInput().morph.position();
         if (ports[clock_monitor]) *static_cast<float*>(ports[clock_monitor])=hostTempo();
     }
 };
+
+#ifdef HELM_BASS_WEB
+extern "C" float* helm_display(LV2_Handle handle, bool enable) {
+    auto& engine=static_cast<Synth*>(handle)->engine;
+    auto& live=engine.liveInput();
+    live.monitor.enabled=enable;
+    return enable ? live.monitor.read(engine.getNumActiveVoices(),live.active ? live.mix[0] : 1.f,
+                                    live.morph.position(),live.morph.progress())
+                  : nullptr;
+}
+#endif
 
 static LV2_Handle create(const LV2_Descriptor*,double hz,const char*,const LV2_Feature* const* features) {
     if (!features || !(hz>=22050 && hz<=192000)) return nullptr;
@@ -528,6 +559,9 @@ static void connect(LV2_Handle h,uint32_t port,void* data) {
 }
 static void reset(LV2_Handle h) {
     auto* synth=static_cast<Synth*>(h);
+#ifndef HELM_BASS_WEB
+    synth->meter.reset();
+#endif
     synth->positionBpm=0;
     synth->reset();
 }

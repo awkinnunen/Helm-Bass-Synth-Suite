@@ -12,13 +12,13 @@ files=[
  'NOTICE.md','FACTORY.txt','COPYING','docs/audio/01-input.wav','docs/audio/CC0.txt',
  'jt/tracker.c','jt/fuzz.h','helm/dwarf/plugin.cpp','helm/dwarf/ports.hpp',
  'helm/dwarf/metadata/presets.ttl','helm/dwarf/metadata/default.ttl','web/hints.js','web/panels.js','web/bridge.cpp','web/build.sh','web/wasm.mk',
- 'web/engine.js','web/worker.js','web/app.js','web/style.css','web/index.html',
+ 'web/engine.js','web/worker.js','web/graphs.js','web/app.js','web/style.css','web/index.html',
  'web/pack.py','web/source.py','web/live.json','web/ports.json','web/CREDITS.txt',
- 'web/test.cjs','web/test-engine.cjs','web/README.md'
+ 'web/test.cjs','web/test-engine.cjs','web/test-graphs.cjs','web/README.md'
 ]
 prefix='Helm-Bass-Web/'
 with ZipFile(out,'w',compression=ZIP_DEFLATED,compresslevel=9) as bundle:
-    for folder,parts in [('helm/ui/generated',['panel.js','panel.css','icon.html']),
+    for folder,parts in [('helm/ui/generated',['icon.html']), ('helm/ui',['base.js','base.css']),
                          ('jt/JTBassMIDICVFast.lv2/modgui',['panel.js','style.css','icon.html'])]:
         files.extend(folder+'/'+part for part in parts)
     for name in files:

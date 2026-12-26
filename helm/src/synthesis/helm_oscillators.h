@@ -21,6 +21,7 @@
 #include "mopo.h"
 #include "fixed_point_wave.h"
 #include "bass_morph.h"
+#include "bass_display.h"
 
 namespace mopo {
 
@@ -48,6 +49,7 @@ namespace mopo {
       };
 
       HelmOscillators();
+      void setMonitor(BassDisplay* monitor) { monitor_=monitor; }
       void setMorph(const BassMorph* morph) { morph_ = morph; }
 
       virtual void process();
@@ -57,6 +59,8 @@ namespace mopo {
       Output* getOscillator2Output() { return output(1); }
 
     protected:
+      BassDisplay* monitor_ = nullptr;
+      ScopeCycle scope_[2];
       void reset(int i);
       void loadBasePhaseInc();
       void computeDetuneRatios(int* detune_diffs,

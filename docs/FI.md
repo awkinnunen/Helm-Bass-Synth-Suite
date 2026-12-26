@@ -1,10 +1,16 @@
-# Helm Bass Synth Suite 1.1.0 MOD Dwarfille
+# Helm Bass Synth Suite 1.2.0 MOD Dwarfille
 
 Helm Bass Synth Suite sisältää kaksi plugaria, **JT Bass MIDI CV** ja **Helm Bass**. Kun näppäät kieltä, kuulet ensin basson oman alukkeen. Kun JT saa sävelestä kiinni, se häivyttää basson pois ja tuo synan tilalle. Kumpaakin plugaria voi käyttää myös erikseen.
 
 ## Selainversio
 
 [Avaa soitin](https://awkinnunen.github.io/audio-plugins/helm.html) tai lataa [HTML-tiedosto](../downloads/Helm-Bass-Web.html) ja avaa se selaimella. Kokeile mukana tulevaa bassoriffiä tai avaa oma raita. Ääni käsitellään paikallisesti. Rajaa silmukka vetämällä ja vertaile alkuperäistä ja käsiteltyä ääntä A- ja B-näppäimillä. Englanninkieliset vihjeet näkyvät säätimien päällä ja i-painikkeen avulla myös kosketusnäytöllä.
+
+## Kuvaajat
+
+**Live graphs** näyttää oskillaattorien viimeiset kokonaiset jaksot ja suotimen arvioidun taajuusvasteen. Katkoviiva näyttää lähtöasetuksen. Pisteet seuraavat verhokäyriä, LFO-vaihetta ja Morphia. **Matrix** näyttää modulaation suunnan ja **Steps** korostaa soivan askeleen.
+
+Helmin oikeassa alakulmassa näkyvät vasemman kanavan aaltomuoto, molempien kanavien tasot ja huippuarvo. MODissa mittarit seuraavat Helmin lähtöjä. Selainsoittimessa ne seuraavat A/B-valintaa ja kuunteluvoimakkuutta. Kuvaajat voi pysäyttää MODissa mittarin painikkeella ja selaimessa pedaalien alapuolelta. Tasomittarit jäävät toimintaan.
 
 ## Esimerkkilauta
 

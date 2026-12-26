@@ -2,6 +2,10 @@
 
 Use a clean project directory. The repository and the release kit include both ARM64 bundles in `downloads/`. The standalone `Source.zip` contains source and examples only. Unzip it and enter `Helm-Bass-Synth-Suite/` before running the commands below.
 
+## Panel sources
+
+The MOD and browser builds share `helm/ui/base.js`, `helm/ui/base.css` and `web/graphs.js`. After editing the panel, run `python3 -B tools/live_panel.py` to include the MOD meter adapter. Refresh tooltips with `node tools/hints.cjs`. The generated files are included for builders without Node.
+
 ## Native Linux build
 
 The native build needs GCC, G++, Make, Python 3.10 or later and LV2 headers. On Debian or Ubuntu, install the following packages.
@@ -26,7 +30,7 @@ On Linux x86-64, use Docker and the native dependencies above. The wrapper uses 
 bash tools/dwarf.sh
 ```
 
-The wrapper checks the ELF architecture and required GLIBC versions, then writes two archives in build/. The published Dwarf packages use an AArch64 GCC 6.4 toolchain and require GLIBC 2.17. Both plug-ins are LV2 2.2. Test new binaries on ARM64 before distributing them.
+The wrapper checks the ELF architecture and required GLIBC versions, then writes two archives in build/. The published Dwarf packages use an AArch64 GCC 6.4 toolchain and require GLIBC 2.17. JT Bass MIDI CV is LV2 2.4 and Helm Bass is LV2 4.0. Test new binaries on ARM64 before distributing them.
 
 ## Builder and pedalboard
 
@@ -68,4 +72,4 @@ Replace `/path/to/takes` with your own folder. In the native build directory at 
 
 ## GitHub release
 
-The release workflow runs on a push to main with the exact commit message `Release Helm Bass Synth Suite 1.1.0`. It can also be started manually from main with **Actions → Release Helm Bass Synth Suite → Run workflow**, or by pushing the **v1.1.0** tag. Use one method per release. The workflow tests a fresh x86-64 build and the distributed ARM64 binaries on GitHub-hosted Linux runners. Both checks must pass before the release job attaches the eight prepared files. The release step needs write access to contents via the repository workflow token.
+The release workflow runs on a push to main with the exact commit message `Release Helm Bass Synth Suite 1.2.0`. It can also be started manually from main with **Actions → Release Helm Bass Synth Suite → Run workflow**, or by pushing the **v1.2.0** tag. Use one method per release. The workflow tests a fresh x86-64 build and the distributed ARM64 binaries on GitHub-hosted Linux runners. Both checks must pass before the release job attaches the eight prepared files. The release step needs write access to contents via the repository workflow token.

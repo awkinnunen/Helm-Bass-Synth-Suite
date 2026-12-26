@@ -13,6 +13,9 @@ for obj in graph.objects(uri, lv2.port):
     if (obj, RDF.type, lv2.ControlPort) in graph:
         symbol = str(graph.value(obj, lv2.symbol))
         controls[symbol] = tuple(float(graph.value(obj, lv2[p])) for p in ("index","minimum","maximum"))
+view,=[p for p in graph.objects(uri,lv2.port) if str(graph.value(p,lv2.symbol))=='view']
+assert int(graph.value(view,lv2['index']))==191 and (view,RDF.type,lv2.OutputPort) in graph
+assert (view,lv2.portProperty,lv2.connectionOptional) in graph
 assert len(controls) == 183
 assert controls.pop("clock_source")[0] == 171
 assert controls.pop("host_bpm")[0] == 172

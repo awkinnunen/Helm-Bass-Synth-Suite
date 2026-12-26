@@ -140,15 +140,15 @@ with patch("http.client.HTTPConnection",Device), patch("time.sleep"):
     install(data)
     install(data)
     assert Device.posted==["jt","helm"]
-    Device.versions.update(jt=(2,4),helm=(0,18))
+    Device.versions.update(jt=(2,6),helm=(0,18))
     install(data)
-    assert Device.versions=={"jt":(2,4),"helm":(2,2)}
-    Device.versions.update(jt=(2,0),helm=(4,0))
+    assert Device.versions=={"jt":(2,6),"helm":(4,0)}
+    Device.versions.update(jt=(2,0),helm=(6,0))
     install(data)
-    assert Device.versions=={"jt":(2,2),"helm":(4,0)}
+    assert Device.versions=={"jt":(2,4),"helm":(6,0)}
     Device.versions.clear()
     install({"helm":data["helm"]})
-    assert Device.versions=={"helm":(2,2)}
+    assert Device.versions=={"helm":(4,0)}
     install({"jt":data["jt"]})
     assert Device.posted==["jt","helm","helm","jt","helm","jt"]
     Device.missing=True

@@ -33,8 +33,8 @@ int main(int argc, char **argv) {
         auto h = d->instantiate(d,48000,"./",features);
         if (!h) return 2;
         for (int id=1; id<hb::count; ++id) {
-            d->connect_port(h,id,p[id]);
-            if (id>=mode && id!=synth_fade && id!=morph_monitor && (id<clock_source || id>=delay_sync)
+            if (id!=view) d->connect_port(h,id,p[id]);
+            if (id>=mode && id!=view && id!=synth_fade && id!=morph_monitor && (id<clock_source || id>=delay_sync)
                          && !(std::cin >> p[id][0])) return 3;
         }
         d->connect_port(h,midi,&msg.seq);

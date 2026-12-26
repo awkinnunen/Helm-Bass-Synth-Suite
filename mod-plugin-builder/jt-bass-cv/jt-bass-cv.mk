@@ -1,5 +1,5 @@
 # Helm Bass Synth Suite · JTBassMIDICVFast
-JT_BASS_CV_VERSION = v1.1.0
+JT_BASS_CV_VERSION = v1.2.0
 JT_BASS_CV_SITE = $(call github,awkinnunen,Helm-Bass-Synth-Suite,$(JT_BASS_CV_VERSION))
 JT_BASS_CV_LICENSE = GPL-3.0+
 JT_BASS_CV_LICENSE_FILES = COPYING NOTICE.md

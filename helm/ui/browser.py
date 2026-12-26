@@ -103,6 +103,61 @@ with sync_playwright() as pw:
         pedal.screenshot(path=str(file))
         pedal.screenshot(path=str(output / (tab+".jpg")), type="jpeg", quality=92)
         print("Rendered",tab,Image.open(file).size)
+    if len(sys.argv)>2:
+        # Run tests/pair with HELM_METER=1 and HELM_FRAMES set to this file.
+        # Pass actual patch:Set packets through MOD's decoder and JS callback.
+        frames=Path(sys.argv[2]).read_text().splitlines()
+        assert len(frames)>10
+        page.click('[data-tab="synth"]')
+        page.evaluate("""frames => {
+            window.trace=frames.filter(f=>Number(f.split(':')[18])>0);
+            window.feed=f=>gui.setReadableParameterValue('urn:helm-bass:mod-dwarf:live-fast#graphs','v','137-i-'+f);
+            window.snap=id=>document.querySelector('[data-plot="'+id+'"]').toDataURL();
+            window.before=events.length;
+        }""",frames)
+        def changes(charts):
+            return page.evaluate("""ids=>{
+                const still=ids.map(snap), seen=new Set();
+                for(const packet of trace){
+                    feed(packet);
+                    ids.forEach((key,i)=>{if(snap(key)!==still[i])seen.add(key)});
+                    if(seen.size===ids.length)break;
+                }
+                return [...seen].sort();
+            }""",charts)
+        plots=['wave1','wave2','amp','fil','filter']
+        assert changes(plots)==sorted(plots)
+        assert page.evaluate("""() => {
+            const c=document.querySelector('.hbm-scope');
+            const ctx=c.getContext('2d');
+            return ctx.getImageData(0,0,c.width,c.height).data.some(x=>x) &&
+                [...document.querySelectorAll('.hbm-meter i')].every(b=>b.offsetWidth>0) &&
+                !document.querySelector('.hbm-peak').textContent.includes('∞');
+        }""")
+        page.evaluate("feed(trace.find(f=>Number(f.split(':')[3])>2000) || trace[4])")
+        pedal.screenshot(path=str(output/'playing.jpg'),type='jpeg',quality=95)
+        page.click('.hbm-toggle')
+        assert not changes(plots)
+        page.click('.hbm-toggle')
+        page.click('[data-tab="motion"]')
+        plots=['mono_lfo_1','mono_lfo_2','poly_lfo','mod']
+        assert changes(plots)==sorted(plots)
+        page.click('[data-tab="steps"]')
+        assert changes(['pattern'])==['pattern']
+        assert pedal.locator('.hb-playing').count()==1
+        page.click('[data-tab="matrix"]')
+        assert page.evaluate("""() => {
+            for(const f of trace){
+                feed(f);
+                if([...document.querySelectorAll('.hb-matrix-titles b')].some(b=>parseFloat(b.style.getPropertyValue('--amount'))>0))return true;
+            }
+        }""")
+        page.evaluate("feed(Array(137).fill(0).join(':'))")
+        assert '∞' in pedal.locator('.hbm-peak').inner_text()
+        assert page.evaluate('events.length===before')
+        assert not errors,errors
+        print("PASS MOD live meter frames, toggling, both channels, graph tabs and no parameter writes")
+        page.click('[data-tab="presets"]')
     def browse(group):
         page.click(f'[data-folder="{group}"]')
         return pedal.locator(".hb-items button")

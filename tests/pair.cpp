@@ -4,10 +4,12 @@
 #include <lv2/core/lv2.h>
 #include <lv2/urid/urid.h>
 #include <lv2/atom/atom.h>
+#include <lv2/atom/util.h>
+#include <lv2/patch/patch.h>
 #include <dlfcn.h>
 #include <algorithm>
 #include <chrono>
-#ifdef DWARF_PROFILE
+#if defined(DWARF_PROFILE) || defined(CPU_PROFILE)
 #include <sched.h>
 #include <time.h>
 struct ThreadClock {
@@ -67,18 +69,30 @@ int main(int argc,char** argv){
     check(settings,"settings");
     for(int i=0;i<33;++i) check(std::fscanf(settings,"%f",cv[i])==1,"JT value");
     for(int i=1;i<hb::count;++i) {
-        helm.port(i,p[i]);
+        if(i!=hb::view)helm.port(i,p[i]);
         check(std::fscanf(settings,"%f",p[i])==1,"Helm value");
     }
     std::fclose(settings);
     helm.port(hb::audio_in,cv[1]);helm.port(hb::pitch,cv[14]);helm.port(hb::env,cv[15]);
     helm.port(hb::trig,cv[16]);helm.port(hb::synth_fade,cv[32]);
+    alignas(8) unsigned char storage[4096]{};
+    auto* out=reinterpret_cast<LV2_Atom_Sequence*>(storage);
+    const bool live=std::getenv("HELM_METER");
+    const char* dump=std::getenv("HELM_FRAMES");
+    FILE* frames=dump?std::fopen(dump,"w"):nullptr;
+    check(!dump||frames,"open frame log");
+    if(live)helm.port(hb::view,out);
+    int packets=0,cycles=0;
+    std::vector<double> times;
     jt.start();helm.start();
 #ifdef DWARF_PROFILE
     using Clock=ThreadClock;
     cpu_set_t cpu; CPU_ZERO(&cpu); CPU_SET(3,&cpu);
     check(sched_setaffinity(0,sizeof(cpu),&cpu)==0,"test CPU affinity");
     helm.port(0,seq); // Include the optional MIDI connection on the example board.
+#elif defined(CPU_PROFILE)
+    using Clock=ThreadClock;
+    helm.port(0,seq);
 #else
     using Clock=std::chrono::steady_clock;
 #endif
@@ -88,6 +102,7 @@ int main(int argc,char** argv){
     bool locked=false, faded=false, heard=false, captured=false;
     while(std::fread(cv[0],sizeof(float),n,stdin)==n) {
         seq->atom.size=sizeof(memory)-sizeof(LV2_Atom);
+        out->atom.size=sizeof(storage)-sizeof(LV2_Atom);
         auto a=Clock::now();
         jt.run(n);
         auto b=Clock::now();
@@ -96,6 +111,27 @@ int main(int argc,char** argv){
         tracker+=std::chrono::duration<double>(b-a).count();
         synth+=std::chrono::duration<double>(c-b).count();
         ++blocks;
+        times.push_back(std::chrono::duration<double>(c-a).count());
+        if(live){
+            auto id=[](const char* uri){return mapURI(nullptr,uri);};
+            check(out->atom.type==id(LV2_ATOM__Sequence) && out->atom.size<=sizeof(storage)-8,"sequence");
+            LV2_ATOM_SEQUENCE_FOREACH(out,event){
+                check(event->time.frames>=0 && event->time.frames<n,"packet time");
+                const auto* obj=reinterpret_cast<const LV2_Atom_Object*>(&event->body);
+                check(obj->atom.type==id(LV2_ATOM__Object) && obj->body.otype==id(LV2_PATCH__Set),"patch set");
+                const LV2_Atom *prop=nullptr,*val=nullptr;
+                lv2_atom_object_get(obj,id(LV2_PATCH__property),&prop,id(LV2_PATCH__value),&val,0);
+                check(prop && prop->type==id(LV2_ATOM__URID) &&
+                    reinterpret_cast<const LV2_Atom_URID*>(prop)->body==id("urn:helm-bass:mod-dwarf:live-fast#graphs"),"display key");
+                auto* vec=reinterpret_cast<const LV2_Atom_Vector*>(val);
+                check(val && val->type==id(LV2_ATOM__Vector) && val->size==8+4*137 &&
+                    vec->body.child_type==id(LV2_ATOM__Int) && vec->body.child_size==4,"meter vector");
+                const auto* data=reinterpret_cast<const int32_t*>(vec+1);
+                ++packets;
+                if(data[18] && data[19])++cycles;
+                if(frames)for(int j=0;j<137;++j)std::fprintf(frames,"%d%c",data[j],j==136?'\n':':');
+            }
+        }
         captured |= p[hb::morph_monitor][0]>=0;
         float trace[n][7];
         for(int i=0;i<n;++i) {
@@ -113,6 +149,14 @@ int main(int argc,char** argv){
     }
     check(locked && heard && (!externalFade || faded),"audible tracked synth and completed fade");
     check(captured==morph,"Morph capture status");
+    if(frames)std::fclose(frames);
+    if(live) check(cycles>0 && packets<=2+blocks*n/3000,"missing oscillator cycles or excess frames");
     double pct=100.*48000/(blocks*n);
+#if defined(CPU_PROFILE) || defined(DWARF_PROFILE)
+    std::sort(times.begin(),times.end());
+    std::fprintf(stderr,"%.5f %.5f %.5f %.5f %d\n",tracker*pct,synth*pct,
+        times[times.size()*99/100]*pct*blocks,times.back()*pct*blocks,packets);
+#else
     std::fprintf(stderr,"%.5f %.5f\n",tracker*pct,synth*pct);
+#endif
 }

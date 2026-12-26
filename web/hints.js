@@ -162,9 +162,9 @@ const tabHints={
  presets:'Browse factory sounds and saved patches. Opening a folder keeps the current sound. Choose a preset to hear it.'
 };
 const graphHints={
- wave1:'The selected wave of oscillator 1. Morph moves towards this wave at 100%. The captured bass can change what you hear.',
- wave2:'The basic wave of oscillator 2 before filtering. Use Level 2 on Synth to bring it into the mix.',
- filter:'A sketch of the filter response, from low frequencies on the left to high on the right. The peak shows the resonance.',
+ wave1:'The last complete cycle of oscillator 1, including unison. The dashed line shows the selected waveform before modulation.',
+ wave2:'The last complete cycle of oscillator 2 before its level control. Compare it with the dashed reference or raise Level 2 to hear it.',
+ filter:'Estimated response from bass to treble. The dot tracks cutoff and the dashed line shows the unmodulated setting. Drive can change the sound.',
  amp:'Volume over time. The rise is Attack, the fall is Decay and the plateau is Sustain. The final slope shows Release.',
  fil:'Filter movement over the note. Sweep sets the depth and direction. At zero this envelope leaves the filter alone.',
  mod:'This envelope starts with the note. Use the Mod env column in the Matrix to route it to pitch or filter cutoff.',
@@ -176,7 +176,7 @@ const graphHints={
  verb:'A sketch of the reverb tail. Feedback sets its length and Damping softens the high frequencies.',
  morphPath:'The programmed path between the bass and oscillator 1. Env can move the actual blend as the string fades.',
  partials:'The bars run from low to high harmonics. Teal keeps the captured bass levels, orange shows the harmonics that change and gray marks inactive ones.',
- pattern:'Shows the active steps in order. Length limits the number of steps and Smooth softens the transitions.',
+ pattern:'The highlighted step is playing now. Length limits the pattern and Smooth softens the transitions.',
  repeat:'A slice repeats until Resample captures a new one. Use a shorter interval for Repeat than for Resample.',
  clock:'Quarter notes follow the current tempo. This clock drives the Beat, Dotted and Triplet settings.',
  mono_lfo_1:helmHints.mono_lfo_1_waveform,mono_lfo_2:helmHints.mono_lfo_2_waveform,poly_lfo:helmHints.poly_lfo_waveform
@@ -209,7 +209,8 @@ function contextHint(key){
  if(k==='filter_shelf'&&v('filter_style')!==2)return 'Set the filter style to Shelf.';
  if(k==='filter_blend'&&v('filter_style')===2)return 'Set the filter style to 12 dB or 24 dB.';
  if(/^(cut|res|sweep|decay|fil_.*|filter_(?!on).*|keytrack|env_cut|mx_(cut|res)_.*)$/.test(k)&&!v('filter_on'))return 'Turn on the filter on the Synth tab.';
- if((k.startsWith('fil_')||k==='decay')&&!v('sweep'))return 'Move Sweep away from zero.';
+ if(k==='filter_lock'&&jt('sync'))return 'With JT Sync on, the trigger already arrives at pitch lock. Turn Sync off to hear a separate filter restart.';
+ if((k.startsWith('fil_')||k==='decay'||k==='filter_lock')&&!v('sweep'))return 'Move Sweep away from zero.';
  for(const prefix of ['arp','stutter','delay','distortion']){
    if(k.startsWith(prefix+'_')&&k!==prefix+'_on'&&!v(prefix+'_on'))return 'Turn on '+({arp:'Arpeggiator',stutter:'Stutter',delay:'Delay',distortion:'Distortion'})[prefix]+' first.';
  }
@@ -230,6 +231,7 @@ function contextHint(key){
 const interfaceHints={
  '#save':['Save preset','Save both pedals in this browser or export their settings as JSON. You can also open a saved file here.'],
  '#revert':['Revert preset','Undo changes made since you loaded this preset. An orange line under the preset indicates unsaved changes.'],
+ '#outputPanel':['Playback monitor','The name shows which signal you hear. The peak readout holds the louder channel briefly. Adjust the monitor volume to change listening level without changing WAV export.'],
  '#meter':['Playback meters','The top row shows the left channel and the bottom row shows the right. Reduce the monitor level if the meters reach red.'],
  '.volume':['Monitor volume','Sets the listening level for both original and processed sound. Use the pedal outputs to change the WAV level.'],
  '#export':['Export WAV','Render the selection once as 24-bit stereo. Pedal bypass settings are included. Monitor volume and the A/B switch affect playback only.'],
@@ -238,6 +240,8 @@ const interfaceHints={
  '#help':['Help','Open keyboard shortcuts and instructions for files, presets and WAV export. Credits and licenses are here too.'],
  '#play':['Play or pause','Start at the playhead or pause in place. The space bar does the same.'],
  '#stop':['Stop','Return to the start of the selection. Tracking and effect tails reset for the next pass.'],
+ '#scope':['Monitor waveform','A 40 ms view of the left channel after monitor volume. Switch between Original and Synth to compare their shapes. The scale adapts to louder signals.'],
+ '#graphs':['Live graphs','Follow the sound inside Helm as the track plays. Turn this off to keep the graphs still and reduce CPU use. This only changes the display.'],
  '#loop':['Loop','Repeat the selection while you adjust the sound. Press L to switch looping on or off.'],
  '.time':['Playback position','The top number shows your position in the file. The bottom number shows its total length.'],
  '.clipwrap':['Audio track','Choose a demo or the most recent file you opened. Changing tracks stops playback and clears the selection.'],
@@ -308,8 +312,20 @@ function installHints(){
  for(const el of document.querySelectorAll('[data-tab]')){
    describe(el,el.textContent,tabHints[(el.closest('#jt')?'jt.':'')+el.dataset.tab]);
  }
+ const liveHints={
+   wave1:'The bright line shows one cycle after Morph, unison and cross modulation, before Level 1. The dashed line is the selected wave.',
+   wave2:'The bright line follows one cycle before Level 2. Compare it with the dashed line as you turn up unison or cross modulation.',
+   filter:'The dashed curve shows your settings. The bright curve estimates the response at the current cutoff and resonance. The dot marks the cutoff frequency.',
+   pattern:'The lit dial is the current step. The dot shows the smoothed value sent to the Matrix.',
+   morphPath:'The dot follows the actual blend, including any movement from Env.',
+   env:'The dot follows the envelope supplied by JT.',
+   fade:'The marker at the right shows how much bass remains, including any external crossfade.'
+ };
+ for(const k of ['amp','fil','mod'])liveHints[k]='The dot follows the envelope stage and level. The vertical guides separate attack, decay, sustain and release.';
+ for(const k of ['mono_lfo_1','mono_lfo_2','poly_lfo'])liveHints[k]='The dot follows the rate and depth of one cycle. Random shapes show a short history of real values.';
  for(const el of document.querySelectorAll('[data-plot]')){
-   describe(el,el.getAttribute('aria-label'),graphHints[el.dataset.plot]);
+   const k=el.dataset.plot;
+   describe(el,el.getAttribute('aria-label'),graphHints[k]+(liveHints[k]?' '+liveHints[k]:''));
  }
  for(const el of document.querySelectorAll('[data-folder]')){
    const name=el.dataset.folder;

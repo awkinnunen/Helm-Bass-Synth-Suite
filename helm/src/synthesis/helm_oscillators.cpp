@@ -261,6 +261,22 @@ namespace mopo {
     for (int j = 0; j < buffer_size_; ++j)
       tickOut(j, dest, amp1, amp2, oscillator1_totals, oscillator2_totals, scale1, scale2);
 
+    if (monitor_ && monitor_->enabled) {
+      int first=0;
+      if (input(kReset)->source->triggered) {
+        first=utils::iclamp(input(kReset)->source->trigger_offset,0,buffer_size_);
+        scope_[0].reset(true);
+        scope_[1].reset(true);
+      }
+      scope_[0].capture(oscillator1_phases_[0], oscillator1_phase_diffs_+first,
+                        oscillator1_totals+first, scale1, buffer_size_-first);
+      scope_[1].capture(oscillator2_phases_[0], oscillator2_phase_diffs_+first,
+                        oscillator2_totals+first, scale2, buffer_size_-first);
+      monitor_->oscillators = scope_;
+    } else {
+      scope_[0].reset();
+      scope_[1].reset();
+    }
     oscillator1_cross_mods_[0] = oscillator1_cross_mods_[buffer_size_];
     oscillator2_cross_mods_[0] = oscillator2_cross_mods_[buffer_size_];
 

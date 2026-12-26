@@ -17,7 +17,7 @@
     <button id="save" aria-label="My presets"><i data-icon="save"></i><span>Save preset</span></button>
     <button id="revert" class="icon" aria-label="Revert preset"><i data-icon="reset"></i></button>
   </div>
-  <div class="monitor"><span id="meter" aria-hidden="true"><i></i><i></i></span>
+  <div class="monitor">
     <label class="volume" title="Monitor volume only affects playback"><i data-icon="sound"></i><input id="volume" type="range" min="-48" max="12" value="0" step="1" aria-label="Monitor volume"><output id="voltext">0 dB</output></label>
   </div>
   <button class="primary" id="export" aria-label="Export WAV" title="Save processed selection as stereo WAV"><i data-icon="download"></i>Export WAV</button>
@@ -56,11 +56,16 @@
     <button class="link" id="expandWave" aria-pressed="false" aria-label="Expand waveform"><i data-icon="expand"></i></button>
   </div>
 </section>
+<div id="outputPanel" role="group" aria-label="Playback monitor">
+  <div class="monitorHead"><span id="monitorSource">Synth</span><span id="monitorPeak">−∞ dB</span></div>
+  <canvas id="scope" width="510" height="120" role="img" aria-label="Monitor waveform"></canvas>
+  <div class="stereo"><span aria-hidden="true">L<br>R</span><span id="meter" role="img" aria-label="Stereo monitor levels"><i></i><i></i></span></div>
+</div>
 <div class="rack">
   <section id="jt" aria-label="JT Bass MIDI CV">@@jt@@</section>
   <section id="helm" aria-label="Helm Bass">@@helm@@</section>
 </div>
-<footer><span id="tip">Drag up or down to adjust · Double-click to reset</span><span class="status"><i></i><span id="state">Starting…</span></span></footer>
+<footer><button id="graphs" type="button" aria-pressed="true"><i data-icon="sine"></i>Live graphs</button><span id="tip">Drag up or down to adjust · Double-click to reset</span><span class="status"><i></i><span id="state">Starting…</span></span></footer>
 </main>
 <div class="overlay" id="drop" hidden>Drop a bass track here</div>
 <div role="status" id="toast" hidden></div>
@@ -80,6 +85,7 @@
   <p>Choose the demo or open a bass track. A clean recording with one note at a time works best. Stereo input is mixed down to mono.</p>
   <p>Press <b>Space</b> to play or pause, <b>A / B</b> to compare the original and processed sound, and <b>L</b> to toggle looping. Drag on the waveform to select a passage. Fine-tune the edges with the handles or double-click to clear the selection.</p>
   <p>The JT strip shows one pass from the start of the selection. Orange marks show triggers. Note names are rounded to the nearest semitone. Starting playback in the middle of a note may give different results.</p>
+  <p>With <b>Live graphs</b> on, the scope in the lower right of Helm shows the left channel. The bars below it show both channels after the monitor volume. These follow the Original/Synth switch even in full screen. Try Synth to see the last complete oscillator cycle and the moving filter cutoff. The faint dashed line shows the original setting. Envelope dots follow the current stage and level. Motion shows LFO phase, and Steps highlights the step that is playing. Switch Live graphs off for a still view. It starts off if your system prefers reduced motion.</p>
   <p>Hover over a control or press Tab to read a <b>tooltip</b>. Turn on <b>i</b> and tap any control for help without changing its value. Press the button again or use Esc to resume editing.</p>
   <p>Open <b>Presets</b> in Helm for six factory folders and My presets. Opening a folder keeps the current sound. Choose Live Blend · Morph in My presets to restore the starting sound on both pedals. Save your changes with the disk button.</p>
   <p>The <b>Helm power button</b> switches between the synth and the output of JT before the crossfade. Bypass affects WAV export and stays active when you switch presets.</p>
@@ -95,5 +101,6 @@
 <script>@@hints.js@@</script>
 <script>@@mod.js@@</script>
 <script>@@panels.js@@</script>
+<script>@@graphs.js@@</script>
 <script>@@app.js@@</script>
 </body></html>

@@ -48,12 +48,12 @@ if __name__=='__main__':
     for key,markup in [('jt',tracker),('helm',synth)]:
         assert '{{' not in markup
         template=template.replace('@@'+key+'@@',markup)
-    css=(jt/'style.css').read_text()+'\n'+(helm/'panel.css').read_text()
+    css=(jt/'style.css').read_text()+'\n'+(helm.parent/'base.css').read_text()
     # Each script is the original, anonymous MOD GUI callback.
-    scripts='const startJT='+ (jt/'panel.js').read_text()+';\nconst startHelm='+(helm/'panel.js').read_text()+';'
+    scripts='const startJT='+ (jt/'panel.js').read_text()+';\nconst startHelm='+(helm.parent/'base.js').read_text()+';'
     assert '</script' not in scripts
     template=template.replace('@@mod.css@@',css).replace('@@mod.js@@',scripts)
-    for name in ['style.css','worker.js','hints.js','panels.js','app.js']:
+    for name in ['style.css','worker.js','hints.js','panels.js','graphs.js','app.js']:
         text=(web/name).read_text()
         if name=='worker.js':text=(web/'engine.js').read_text()+'\n'+text
         assert '</script' not in text

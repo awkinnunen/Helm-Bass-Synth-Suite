@@ -295,6 +295,7 @@ namespace mopo {
     // Oscillator 1.
     HelmOscillators* oscillators = new HelmOscillators();
     oscillators->setMorph(&live.morph);
+    oscillators->setMonitor(&live.monitor);
     Output* oscillator1_waveform = createPolyModControl("osc_1_waveform", true);
     Output* oscillator1_transpose = createPolyModControl("osc_1_transpose", true);
     Output* oscillator1_tune = createPolyModControl("osc_1_tune", true);
@@ -583,6 +584,9 @@ namespace mopo {
                                 matrix_->output(BassMatrix::Resonance),0,1);
     addProcessor(q);
     Output* resonance = q->output();
+    // Read after processing the last voice, as with the three envelope outputs.
+    live.monitor.hz = frequency_cutoff->output();
+    live.monitor.resonance = resonance;
     cr::ResonanceScale* scaled_resonance = new cr::ResonanceScale();
     scaled_resonance->plug(resonance);
 

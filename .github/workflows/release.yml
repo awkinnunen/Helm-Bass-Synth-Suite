@@ -2,8 +2,8 @@ name: Release Helm Bass Synth Suite
 "on":
   workflow_dispatch:
   push:
-    branches: [main]
-    tags: ["v1.1.0"]
+    branches: [main, verify-1.2.0]
+    tags: ["v1.2.0"]
 
 permissions:
   contents: read
@@ -15,9 +15,10 @@ concurrency:
 jobs:
   checks:
     if: >-
-      github.ref == 'refs/tags/v1.1.0' ||
+      github.ref == 'refs/heads/verify-1.2.0' ||
+      github.ref == 'refs/tags/v1.2.0' ||
       (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
-      github.event.head_commit.message == 'Release Helm Bass Synth Suite 1.1.0'))
+      github.event.head_commit.message == 'Release Helm Bass Synth Suite 1.2.0'))
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
@@ -33,6 +34,7 @@ jobs:
       - name: Verify the release and test the installer offline
         run: |
           bash tools/pack_check.sh
+          python3 -B tools/live_panel.py --check
           node tools/hints.cjs --check
           node web/test-engine.cjs downloads/Helm-Bass-Web.html
       - name: Test a fresh build on x86-64 or the shipped binaries on ARM64
@@ -49,7 +51,19 @@ jobs:
           fi
           bash tools/native.sh
 
+      - uses: actions/checkout@v4
+        if: runner.arch == 'ARM64'
+        with:
+          ref: 122e3e0b2b6368824c9f7aaac2f4bc1c1412fa64
+          path: build/previous
+          sparse-checkout: downloads
+          persist-credentials: false
+      - name: Compare ARM64 audio, CV, mean and p99 CPU with 1.1.0
+        if: runner.arch == 'ARM64'
+        run: PATH="/usr/bin:$PATH" python3 -B tests/arm_performance.py build/previous/downloads
+
   publish:
+    if: github.ref != 'refs/heads/verify-1.2.0'
     needs: checks
     runs-on: ubuntu-24.04
     permissions:
@@ -63,7 +77,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd downloads && sha256sum -c SHA256SUMS)
-          gh release create v1.1.0 --target "$GITHUB_SHA" --title "Helm Bass Synth Suite 1.1.0" \
+          gh release create v1.2.0 --target "$GITHUB_SHA" --title "Helm Bass Synth Suite 1.2.0" \
             --notes-file RELEASE.md downloads/Helm-Bass-Synth-Suite.zip downloads/Helm-Synth-for-bass.tar.gz \
             downloads/JTBAssMIDI-CV.tar.gz downloads/Source.zip downloads/Helm-Bass-Synth-Suite.modpedalboard \
             downloads/Helm-Bass-Web.html downloads/Helm-Bass-Web-Source.zip downloads/SHA256SUMS
