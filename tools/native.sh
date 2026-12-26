@@ -7,11 +7,12 @@ flags=(-std=c++14 -O2 -Ihelm/dwarf)
 if [[ -n "${LV2_INCLUDE:-}" ]]; then flags+=("-I$LV2_INCLUDE"); fi
 mkdir -p build
 lib=build/HelmBassLiveFast.lv2/helm_bass.so
-for test in helm/dwarf/test.cpp tests/{clock,rhythm,render,pair}.cpp; do
+for test in helm/dwarf/test.cpp tests/{clock,rhythm,morph,tracking,render,pair}.cpp; do
     out="build/$(basename "$test" .cpp)"
     "$cxx" "${flags[@]}" "$test" -o "$out" -ldl
     case "$out" in
       build/render|build/pair) ;;
+      build/tracking) "$out" build/JTBassMIDICVFast.lv2/JTBassMIDI.so ;;
       *) "$out" "$lib" ;;
     esac
 done

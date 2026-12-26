@@ -29,12 +29,12 @@ for obj in graph.objects(URIRef(uri), lv2.port):
                          ranges={k:float(graph.value(obj, lv2[k])) for k in ("minimum","maximum","default")},
                          properties=[str(p).split("#")[-1] for p in graph.objects(obj,lv2.portProperty)],
                          units={}, designation=str(graph.value(obj,lv2.designation) or ""), comment="")
-outputs = [ports.pop("clock_monitor")]
+outputs = [ports.pop("clock_monitor"), ports.pop("morph_monitor")]
 host_input = ports.pop("host_bpm")
 groups = {}
 presets = []
 for obj in graph.subjects(lv2.appliesTo, URIRef(uri)):
-    group = "Live + MIDI / CV" if str(obj) == uri+"#default" else graph.value(graph.value(obj, ps.bank), RDFS.label)
+    group = graph.value(graph.value(obj, ps.bank), RDFS.label)
     assert group
     groups[str(obj)] = str(group)
     presets.append(dict(uri=str(obj), label=str(graph.value(obj,RDFS.label)),
@@ -194,6 +194,28 @@ rhythm += grid("1fr 1fr 1fr",
     section("Resample",timing("stutter_resample")+row(("stutter_resample_frequency","Rate Hz")),
             group="sample"))
 
+capture = """<div class="hb-capture">
+  <div><b>Off</b><em></em></div><div class="hb-meter"><i></i></div>
+  <div><small>BASS</small><small>OSC 1</small></div>
+</div>"""
+morph = grid("4fr 6fr",
+    section("Bass capture",capture+'<div class="hb-row">'+
+        choices(("Freeze","morph_freeze"),("JT Oct","morph_octave"))+
+        knob("morph_delay","Delay ms")+'</div>',side=select("morph_mode")),
+    section("Morph path",plot("morphPath","Morph position over time before envelope modulation")+
+        row(("morph_start","Start %"),("morph_amount","Morph %"),("morph_time","Time ms"),
+            ("morph_curve","Curve"),("morph_env","Env %")),"hb-amber",
+        '<small class="hb-path-time"></small>',"path"))
+morph += grid("6fr 4fr",
+    section("Harmonic",plot("partials","Harmonic weights and protected bass harmonics")+
+        row(("morph_split","Split"),("morph_partials","Partials"),
+            ("morph_balance","Odd / Even"),("morph_tilt","Tilt dB/oct")),
+        "hb-partials",'<small><i></i>Keep bass <i></i>Morph</small>',"harmonics"),
+    section("Waveform",plot("wave1","Oscillator 1 target waveform")+
+        '<div class="hb-row">'+knob("morph_phase","Phase °")+
+        '<div class="hb-phase-note">Align the bass cycle<br>with Osc 1. Turn to<br>shift the phase.</div></div>',
+        "hb-amber hb-phase",'<small class="hb-form"></small>',"waveform"))
+
 preferred = ["Synth Bass", "Rhythmic", "Lead Synth", "Pad", "Keys"]
 order = [g for g in preferred if g in groups.values()] + sorted(set(groups.values()) - set(preferred))
 catalog = f"""<div class="hb-part hb-folders">
@@ -207,7 +229,7 @@ catalog = f"""<div class="hb-part hb-folders">
   <div class="hb-items"></div>
 </div>"""
 
-views = (("synth","Synth",synth),("voices","Voices",voices),("live","Live + FX",live),
+views = (("synth","Synth",synth),("voices","Voices",voices),("live","Live + FX",live),("morph","Morph",morph),
          ("motion","Motion",motion),("matrix","Matrix",matrix),("steps","Steps",steps),
          ("rhythm","Rhythm",rhythm),("presets","Presets",catalog))
 
@@ -222,9 +244,9 @@ tabs = "".join(f'<button type="button" data-tab="{key}">{label}</button>'
 preset_options = ('{{#effect.presets}}<option mod-role="enumeration-option" mod-uri="{{uri}}" '
                   'value="{{uri}}">{{label}}</option>{{/effect.presets}}')
 template = f"""<div class="hb-fast" data-view="synth">
-  <div class="hb-shell">
+  <div class="hb-stage"><div class="hb-shell">
     <div class="hb-top">
-      <div mod-role="drag-handle" class="hb-brand" aria-label="Helm Synth for bass"><img class="awk-wave" alt="" width="34" height="24" style="display:block;flex:none;pointer-events:none;margin-right:2px;" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDIgMTAwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjd2F2ZSkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9IndhdmUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iMCIgeDI9IjE0MiI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM3N2ZmZGMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMzEiIHN0b3AtY29sb3I9IiM1NGYzYzEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiM2NWRmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNzIiIHN0b3AtY29sb3I9IiM4ZjliZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTRiN2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8c3R5bGU+cGF0aHttaXgtYmxlbmQtbW9kZTpzY3JlZW59PC9zdHlsZT4KICA8ZyBzdHJva2Utd2lkdGg9IjUuOSI+CiAgICA8cGF0aCBkPSJNMyA1M0M0LjkgNTMuMSA2LjkgNTYuMSA4LjkgNTUuOCAxMC45IDU1LjYgMTMgNTMgMTUuMiA1My4xIDE3LjQgNTMuMSAxOS43IDU1LjggMjIuMiA1OSAyNC43IDYyLjIgMjcuNCA2NS40IDMwLjIgNjQuNiAzMyA2My44IDM2IDU4LjYgMzkuMiA1MS42IDQyLjQgNDQuNSA0NS43IDM1LjggNDkuMiAzMy4zIDUwLjkgMzIuMSA1Mi43IDMyLjUgNTQuNSAzNS41IDU2LjMgMzguNSA1OC4xIDQ0LjIgNTkuOSA1MSA2MS43IDU3LjkgNjMuNiA2NS43IDY1LjQgNjkuMSA2Ny4zIDcyLjQgNjkuMSA3MC41IDcxIDYxLjggNzIuOSA1MyA3NC43IDM3LjcgNzYuNiAyNSA3OC40IDEyLjQgODAuMyAzLjggODIuMSA1LjUgODMuOSA3LjIgODUuNyAxOC44IDg3LjUgMzMuMiA4OS4zIDQ3LjYgOTEuMSA2My43IDkyLjggNzQuNCA5NC41IDg1LjIgOTYuMiA5MC44IDk3LjkgOTIuMiA5OS42IDkzLjUgMTAxLjIgOTEuMiAxMDIuOCA4OCAxMDQuNCA4NC44IDEwNS45IDgwLjkgMTA3LjQgNzcuMyAxMDguOSA3My44IDExMC40IDcwLjUgMTExLjggNjcuNiAxMTQuNiA2MS45IDExNy4zIDU3LjUgMTE5LjggNTUgMTIyLjMgNTIuNSAxMjQuNiA1MiAxMjYuOCA1Mi4yIDEyOSA1Mi40IDEzMS4xIDUzLjEgMTMzLjEgNTMuMiAxMzUuMSA1My4yIDEzNy4xIDUzIDEzOSA1MyIvPgogIDwvZz4KICA8ZyBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLW9wYWNpdHk9IjAuNjciPgogICAgPHBhdGggZD0iTTMgNTNDNC45IDUzLjEgNi45IDU1LjYgOC45IDU2LjIgMTAuOSA1Ni44IDEzIDU2LjEgMTUuMiA1NS4yIDE3LjQgNTQuMiAxOS43IDUzIDIyLjIgNTIuMiAyNC43IDUxLjUgMjcuNCA1MS41IDMwLjIgNTAuNiAzMyA0OS44IDM2IDQ3LjUgMzkuMiA0NC43IDQyLjQgNDEuOSA0NS43IDM5LjYgNDkuMiA0NC40IDUwLjkgNDYuOCA1Mi43IDUxIDU0LjUgNTUuNiA1Ni4zIDYwLjMgNTguMSA2NS4zIDU5LjkgNjcuOCA2MS43IDcwLjIgNjMuNiA2OS44IDY1LjQgNjUuMiA2Ny4zIDYwLjcgNjkuMSA1Mi4xIDcxIDQzLjUgNzIuOSAzNC45IDc0LjcgMjYuOSA3Ni42IDI0LjUgNzguNCAyMi4xIDgwLjMgMjUuNSA4Mi4xIDMzLjUgODMuOSA0MS40IDg1LjcgNTMuNCA4Ny41IDYzLjcgODkuMyA3NCA5MS4xIDgyLjMgOTIuOCA4Ni4zIDk2LjMgOTQuNCA5OS42IDg1LjcgMTAyLjggNzguMSAxMDQuNCA3NC4zIDEwNS45IDcwLjcgMTA3LjQgNjggMTA4LjkgNjUuMiAxMTAuNCA2My4yIDExMS44IDYxLjQgMTE0LjYgNTcuOSAxMTcuMyA1NS4yIDExOS44IDUyLjggMTIyLjMgNTAuMyAxMjQuNiA0OC44IDEyNi44IDQ4LjggMTI5IDQ4LjggMTMxLjEgNTAuMiAxMzMuMSA1MS4yIDEzNS4xIDUyLjIgMTM3LjEgNTMgMTM5IDUzIi8+CiAgICA8cGF0aCBkPSJNMyA1M0M0LjkgNTMuMSA2LjkgNTMuNyA4LjkgNTQuMiAxMC45IDU0LjYgMTMgNTUuMiAxNS4yIDUzLjkgMTcuNCA1Mi42IDE5LjcgNDguOCAyMi4yIDQ0LjQgMjQuNyAzOS45IDI3LjQgMzUuNyAzMC4yIDM3LjUgMzEuNiAzOC4zIDMzLjEgNDAuNiAzNC42IDQ0LjMgMzYuMSA0Ny45IDM3LjYgNTIuOSAzOS4yIDU4LjMgNDIuNCA2OS4xIDQ1LjcgODEuMyA0OS4yIDgzLjEgNTAuOSA4NCA1Mi43IDgyLjMgNTQuNSA3Ny45IDU2LjMgNzMuNSA1OC4xIDY2LjMgNTkuOSA1OC4yIDYxLjcgNTAgNjMuNiA0MS4xIDY1LjQgMzQuMiA2Ny4zIDI3LjQgNjkuMSAyMi45IDcxIDIyLjUgNzIuOSAyMi4yIDc0LjcgMjYgNzYuNiAzMi44IDc4LjQgMzkuNiA4MC4zIDQ5LjIgODIuMSA1OC4yIDgzLjkgNjcuMiA4NS43IDc1LjQgODcuNSA4MC4zIDg5LjMgODUuMiA5MS4xIDg2LjkgOTIuOCA4NS40IDk2LjMgODIuNiA5OS42IDY4LjMgMTAyLjggNTguOSAxMDQuNCA1NC4zIDEwNS45IDUwLjggMTA3LjQgNDguOCAxMDguOSA0Ni44IDExMC40IDQ2LjQgMTExLjggNDYuNyAxMTQuNiA0Ny4zIDExNy4zIDUwLjIgMTE5LjggNTAuOCAxMjIuMyA1MS41IDEyNC42IDUwLjIgMTI2LjggNDkuNyAxMjkgNDkuMSAxMzEuMSA0OS45IDEzMy4xIDUxLjIgMTM0LjEgNTEuOCAxMzUuMSA1Mi40IDEzNi4xIDUyLjggMTM3LjEgNTMuMSAxMzggNTMgMTM5IDUzIi8+CiAgICA8cGF0aCBkPSJNMyA1M0M0LjkgNTMgNi45IDUxLjkgOC45IDUxLjQgMTAuOSA1MC45IDEzIDUxLjIgMTUuMiA1MC4zIDE2LjMgNDkuOCAxNy40IDQ4LjkgMTguNiA0Ny40IDE5LjggNDYgMjEgNDQuMSAyMi4yIDQyLjUgMjMuNSA0MC45IDI0LjggMzkuNyAyNi4xIDQwLjEgMjcuNCA0MC42IDI4LjggNDIuNyAzMC4yIDQ2LjggMzMgNTUgMzYgNzEuNSAzOS4yIDgwLjIgNDAuOCA4NC41IDQyLjQgODYuNyA0NC4xIDg1LjkgNDUuOCA4NS4xIDQ3LjUgODEuMiA0OS4yIDc1LjUgNTIuNyA2My45IDU2LjIgNDUuNCA1OS45IDM0LjggNjEuNyAyOS41IDYzLjYgMjYuMSA2NS40IDI1LjEgNjcuMyAyNC4xIDY5LjEgMjUuNSA3MSAyOC43IDc0LjcgMzUuMSA3OC40IDQ4LjUgODIuMSA1Ny42IDgzLjkgNjIuMiA4NS43IDY1LjYgODcuNSA2Ny4yIDg5LjMgNjguOCA5MS4xIDY4LjQgOTIuOCA2Ni41IDk2LjMgNjIuNyA5OS42IDUyLjUgMTAyLjggNDUuOSAxMDQuNCA0Mi42IDEwNS45IDQwLjIgMTA3LjQgMzkuMSAxMDguOSAzOCAxMTAuNCAzOC4zIDExMS44IDM5LjIgMTE0LjYgNDEuMSAxMTcuMyA0NS40IDExOS44IDQ4LjEgMTIyLjMgNTAuOCAxMjQuNiA1Mi42IDEyNi44IDU0IDEyOSA1NS40IDEzMS4xIDU1LjkgMTMzLjEgNTUuMyAxMzUuMSA1NC43IDEzNy4xIDUzLjEgMTM5IDUzIi8+CiAgICA8cGF0aCBkPSJNMyA1M0M0LjkgNTMgNi45IDUxLjggOC45IDUwLjggMTAuOSA0OS45IDEzIDQ5LjEgMTUuMiA0Ny42IDE2LjMgNDYuOCAxNy40IDQ1LjcgMTguNiA0NC45IDE5LjggNDQuMSAyMSA0My42IDIyLjIgNDUgMjMuNSA0Ni40IDI0LjggNDkuOCAyNi4xIDU1LjQgMjcuNCA2MC45IDI4LjggNjguNSAzMC4yIDc0LjggMzEuNiA4MS4xIDMzLjEgODUuOCAzNC42IDg1LjkgMzYuMSA4NiAzNy42IDgxLjQgMzkuMiA3NC4yIDQwLjggNjcgNDIuNCA1Ny42IDQ0LjEgNDkuOSA0NS44IDQyLjIgNDcuNSAzNi42IDQ5LjIgMzQuMiA1Mi43IDI5LjUgNTYuMiAzNy44IDU5LjkgNDMuNCA2MS43IDQ2LjIgNjMuNiA0OC40IDY1LjQgNDkuMiA2Ny4zIDUwIDY5LjEgNDkuNiA3MSA0OC41IDc0LjcgNDYuNCA3OC40IDQyLjMgODIuMSA0MS4xIDg1LjggMzkuOCA4OS4zIDQxLjIgOTIuOCA0Mi43IDk5LjcgNDUuOCAxMDYuMSA0Ny45IDExMS44IDQ2LjYgMTE0LjYgNDUuOSAxMTcuMyA0NC44IDExOS44IDQ4LjEgMTIyLjMgNTEuNSAxMjQuNiA1OS4yIDEyNi44IDYxLjUgMTI5IDYzLjggMTMxLjEgNjAgMTMzLjEgNTYuOCAxMzQuMSA1NS4yIDEzNS4xIDU0IDEzNi4xIDUzLjQgMTM3LjEgNTIuOCAxMzggNTMgMTM5IDUzIi8+CiAgPC9nPgogIDxnIHN0cm9rZS13aWR0aD0iNS45Ij4KICAgIDxwYXRoIGQ9Ik0zIDUzQzYuOSA1MyAxMC44IDU1LjcgMTUuMiA0OC4yIDE3LjQgNDQuNCAxOS43IDM3LjUgMjIuMiA0Ni4zIDIzLjUgNTAuNiAyNC44IDU5LjUgMjYuMSA2OS40IDI3LjQgNzkuMyAyOC44IDg5LjYgMzAuMiA5MyAzMS42IDk2LjUgMzMuMSA5Mi40IDM0LjYgODIuNCAzNi4xIDcyLjQgMzcuNiA1Ny4zIDM5LjIgNDUuNSA0MC44IDMzLjcgNDIuNCAyNS42IDQ0LjEgMjMuMyA0NS44IDIwLjkgNDcuNSAyMy44IDQ5LjIgMjguNSA1MC45IDMzLjEgNTIuNyAzOS4yIDU0LjUgNDQuMSA1Ni4zIDQ5IDU4LjEgNTIuOSA1OS45IDU1LjEgNjMuNiA1OS41IDY3LjMgNTcuMyA3MSA1Mi4xIDc0LjcgNDYuOSA3OC40IDM5LjEgODIuMSAzNS4xIDg1LjggMzEgODkuMyAzMS4zIDkyLjggMzYgOTYuMyA0MC44IDk5LjYgNTAgMTAyLjggNTYuMiAxMDQuNCA1OS4yIDEwNS45IDYxLjMgMTA3LjQgNjEuNiAxMDguOSA2MS45IDExMC40IDYwLjIgMTExLjggNTcuNyAxMTMuMiA1NS4zIDExNC42IDUyLjMgMTE1LjkgNTEuMyAxMTcuMiA1MC4zIDExOC41IDUxLjcgMTE5LjggNTQuNiAxMjEgNTcuNSAxMjIuMiA2MS41IDEyMy40IDYzLjUgMTI0LjYgNjUuNiAxMjUuNyA2NS41IDEyNi44IDYzLjYgMTI3LjkgNjEuNyAxMjkgNTguNSAxMzAgNTYgMTMxLjEgNTMuNiAxMzIuMSA1MiAxMzMuMSA1MS41IDEzNS4xIDUwLjQgMTM3LjEgNTIuOSAxMzkgNTMiLz4KICA8L2c+Cjwvc3ZnPgo=">Helm <b>Synth</b> <small>for bass</small></div>
+      <div mod-role="drag-handle" class="hb-brand" aria-label="Helm Bass"><img class="awk-wave" alt="" width="34" height="24" style="display:block;flex:none;pointer-events:none;margin-right:2px;" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDIgMTAwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjd2F2ZSkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9IndhdmUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iMCIgeDI9IjE0MiI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM3N2ZmZGMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMzEiIHN0b3AtY29sb3I9IiM1NGYzYzEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiM2NWRmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNzIiIHN0b3AtY29sb3I9IiM4ZjliZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTRiN2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8c3R5bGU+cGF0aHttaXgtYmxlbmQtbW9kZTpzY3JlZW59PC9zdHlsZT4KICA8ZyBzdHJva2Utd2lkdGg9IjUuOSI+CiAgICA8cGF0aCBkPSJNMyA1M0M0LjkgNTMuMSA2LjkgNTYuMSA4LjkgNTUuOCAxMC45IDU1LjYgMTMgNTMgMTUuMiA1My4xIDE3LjQgNTMuMSAxOS43IDU1LjggMjIuMiA1OSAyNC43IDYyLjIgMjcuNCA2NS40IDMwLjIgNjQuNiAzMyA2My44IDM2IDU4LjYgMzkuMiA1MS42IDQyLjQgNDQuNSA0NS43IDM1LjggNDkuMiAzMy4zIDUwLjkgMzIuMSA1Mi43IDMyLjUgNTQuNSAzNS41IDU2LjMgMzguNSA1OC4xIDQ0LjIgNTkuOSA1MSA2MS43IDU3LjkgNjMuNiA2NS43IDY1LjQgNjkuMSA2Ny4zIDcyLjQgNjkuMSA3MC41IDcxIDYxLjggNzIuOSA1MyA3NC43IDM3LjcgNzYuNiAyNSA3OC40IDEyLjQgODAuMyAzLjggODIuMSA1LjUgODMuOSA3LjIgODUuNyAxOC44IDg3LjUgMzMuMiA4OS4zIDQ3LjYgOTEuMSA2My43IDkyLjggNzQuNCA5NC41IDg1LjIgOTYuMiA5MC44IDk3LjkgOTIuMiA5OS42IDkzLjUgMTAxLjIgOTEuMiAxMDIuOCA4OCAxMDQuNCA4NC44IDEwNS45IDgwLjkgMTA3LjQgNzcuMyAxMDguOSA3My44IDExMC40IDcwLjUgMTExLjggNjcuNiAxMTQuNiA2MS45IDExNy4zIDU3LjUgMTE5LjggNTUgMTIyLjMgNTIuNSAxMjQuNiA1MiAxMjYuOCA1Mi4yIDEyOSA1Mi40IDEzMS4xIDUzLjEgMTMzLjEgNTMuMiAxMzUuMSA1My4yIDEzNy4xIDUzIDEzOSA1MyIvPgogIDwvZz4KICA8ZyBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLW9wYWNpdHk9IjAuNjciPgogICAgPHBhdGggZD0iTTMgNTNDNC45IDUzLjEgNi45IDU1LjYgOC45IDU2LjIgMTAuOSA1Ni44IDEzIDU2LjEgMTUuMiA1NS4yIDE3LjQgNTQuMiAxOS43IDUzIDIyLjIgNTIuMiAyNC43IDUxLjUgMjcuNCA1MS41IDMwLjIgNTAuNiAzMyA0OS44IDM2IDQ3LjUgMzkuMiA0NC43IDQyLjQgNDEuOSA0NS43IDM5LjYgNDkuMiA0NC40IDUwLjkgNDYuOCA1Mi43IDUxIDU0LjUgNTUuNiA1Ni4zIDYwLjMgNTguMSA2NS4zIDU5LjkgNjcuOCA2MS43IDcwLjIgNjMuNiA2OS44IDY1LjQgNjUuMiA2Ny4zIDYwLjcgNjkuMSA1Mi4xIDcxIDQzLjUgNzIuOSAzNC45IDc0LjcgMjYuOSA3Ni42IDI0LjUgNzguNCAyMi4xIDgwLjMgMjUuNSA4Mi4xIDMzLjUgODMuOSA0MS40IDg1LjcgNTMuNCA4Ny41IDYzLjcgODkuMyA3NCA5MS4xIDgyLjMgOTIuOCA4Ni4zIDk2LjMgOTQuNCA5OS42IDg1LjcgMTAyLjggNzguMSAxMDQuNCA3NC4zIDEwNS45IDcwLjcgMTA3LjQgNjggMTA4LjkgNjUuMiAxMTAuNCA2My4yIDExMS44IDYxLjQgMTE0LjYgNTcuOSAxMTcuMyA1NS4yIDExOS44IDUyLjggMTIyLjMgNTAuMyAxMjQuNiA0OC44IDEyNi44IDQ4LjggMTI5IDQ4LjggMTMxLjEgNTAuMiAxMzMuMSA1MS4yIDEzNS4xIDUyLjIgMTM3LjEgNTMgMTM5IDUzIi8+CiAgICA8cGF0aCBkPSJNMyA1M0M0LjkgNTMuMSA2LjkgNTMuNyA4LjkgNTQuMiAxMC45IDU0LjYgMTMgNTUuMiAxNS4yIDUzLjkgMTcuNCA1Mi42IDE5LjcgNDguOCAyMi4yIDQ0LjQgMjQuNyAzOS45IDI3LjQgMzUuNyAzMC4yIDM3LjUgMzEuNiAzOC4zIDMzLjEgNDAuNiAzNC42IDQ0LjMgMzYuMSA0Ny45IDM3LjYgNTIuOSAzOS4yIDU4LjMgNDIuNCA2OS4xIDQ1LjcgODEuMyA0OS4yIDgzLjEgNTAuOSA4NCA1Mi43IDgyLjMgNTQuNSA3Ny45IDU2LjMgNzMuNSA1OC4xIDY2LjMgNTkuOSA1OC4yIDYxLjcgNTAgNjMuNiA0MS4xIDY1LjQgMzQuMiA2Ny4zIDI3LjQgNjkuMSAyMi45IDcxIDIyLjUgNzIuOSAyMi4yIDc0LjcgMjYgNzYuNiAzMi44IDc4LjQgMzkuNiA4MC4zIDQ5LjIgODIuMSA1OC4yIDgzLjkgNjcuMiA4NS43IDc1LjQgODcuNSA4MC4zIDg5LjMgODUuMiA5MS4xIDg2LjkgOTIuOCA4NS40IDk2LjMgODIuNiA5OS42IDY4LjMgMTAyLjggNTguOSAxMDQuNCA1NC4zIDEwNS45IDUwLjggMTA3LjQgNDguOCAxMDguOSA0Ni44IDExMC40IDQ2LjQgMTExLjggNDYuNyAxMTQuNiA0Ny4zIDExNy4zIDUwLjIgMTE5LjggNTAuOCAxMjIuMyA1MS41IDEyNC42IDUwLjIgMTI2LjggNDkuNyAxMjkgNDkuMSAxMzEuMSA0OS45IDEzMy4xIDUxLjIgMTM0LjEgNTEuOCAxMzUuMSA1Mi40IDEzNi4xIDUyLjggMTM3LjEgNTMuMSAxMzggNTMgMTM5IDUzIi8+CiAgICA8cGF0aCBkPSJNMyA1M0M0LjkgNTMgNi45IDUxLjkgOC45IDUxLjQgMTAuOSA1MC45IDEzIDUxLjIgMTUuMiA1MC4zIDE2LjMgNDkuOCAxNy40IDQ4LjkgMTguNiA0Ny40IDE5LjggNDYgMjEgNDQuMSAyMi4yIDQyLjUgMjMuNSA0MC45IDI0LjggMzkuNyAyNi4xIDQwLjEgMjcuNCA0MC42IDI4LjggNDIuNyAzMC4yIDQ2LjggMzMgNTUgMzYgNzEuNSAzOS4yIDgwLjIgNDAuOCA4NC41IDQyLjQgODYuNyA0NC4xIDg1LjkgNDUuOCA4NS4xIDQ3LjUgODEuMiA0OS4yIDc1LjUgNTIuNyA2My45IDU2LjIgNDUuNCA1OS45IDM0LjggNjEuNyAyOS41IDYzLjYgMjYuMSA2NS40IDI1LjEgNjcuMyAyNC4xIDY5LjEgMjUuNSA3MSAyOC43IDc0LjcgMzUuMSA3OC40IDQ4LjUgODIuMSA1Ny42IDgzLjkgNjIuMiA4NS43IDY1LjYgODcuNSA2Ny4yIDg5LjMgNjguOCA5MS4xIDY4LjQgOTIuOCA2Ni41IDk2LjMgNjIuNyA5OS42IDUyLjUgMTAyLjggNDUuOSAxMDQuNCA0Mi42IDEwNS45IDQwLjIgMTA3LjQgMzkuMSAxMDguOSAzOCAxMTAuNCAzOC4zIDExMS44IDM5LjIgMTE0LjYgNDEuMSAxMTcuMyA0NS40IDExOS44IDQ4LjEgMTIyLjMgNTAuOCAxMjQuNiA1Mi42IDEyNi44IDU0IDEyOSA1NS40IDEzMS4xIDU1LjkgMTMzLjEgNTUuMyAxMzUuMSA1NC43IDEzNy4xIDUzLjEgMTM5IDUzIi8+CiAgICA8cGF0aCBkPSJNMyA1M0M0LjkgNTMgNi45IDUxLjggOC45IDUwLjggMTAuOSA0OS45IDEzIDQ5LjEgMTUuMiA0Ny42IDE2LjMgNDYuOCAxNy40IDQ1LjcgMTguNiA0NC45IDE5LjggNDQuMSAyMSA0My42IDIyLjIgNDUgMjMuNSA0Ni40IDI0LjggNDkuOCAyNi4xIDU1LjQgMjcuNCA2MC45IDI4LjggNjguNSAzMC4yIDc0LjggMzEuNiA4MS4xIDMzLjEgODUuOCAzNC42IDg1LjkgMzYuMSA4NiAzNy42IDgxLjQgMzkuMiA3NC4yIDQwLjggNjcgNDIuNCA1Ny42IDQ0LjEgNDkuOSA0NS44IDQyLjIgNDcuNSAzNi42IDQ5LjIgMzQuMiA1Mi43IDI5LjUgNTYuMiAzNy44IDU5LjkgNDMuNCA2MS43IDQ2LjIgNjMuNiA0OC40IDY1LjQgNDkuMiA2Ny4zIDUwIDY5LjEgNDkuNiA3MSA0OC41IDc0LjcgNDYuNCA3OC40IDQyLjMgODIuMSA0MS4xIDg1LjggMzkuOCA4OS4zIDQxLjIgOTIuOCA0Mi43IDk5LjcgNDUuOCAxMDYuMSA0Ny45IDExMS44IDQ2LjYgMTE0LjYgNDUuOSAxMTcuMyA0NC44IDExOS44IDQ4LjEgMTIyLjMgNTEuNSAxMjQuNiA1OS4yIDEyNi44IDYxLjUgMTI5IDYzLjggMTMxLjEgNjAgMTMzLjEgNTYuOCAxMzQuMSA1NS4yIDEzNS4xIDU0IDEzNi4xIDUzLjQgMTM3LjEgNTIuOCAxMzggNTMgMTM5IDUzIi8+CiAgPC9nPgogIDxnIHN0cm9rZS13aWR0aD0iNS45Ij4KICAgIDxwYXRoIGQ9Ik0zIDUzQzYuOSA1MyAxMC44IDU1LjcgMTUuMiA0OC4yIDE3LjQgNDQuNCAxOS43IDM3LjUgMjIuMiA0Ni4zIDIzLjUgNTAuNiAyNC44IDU5LjUgMjYuMSA2OS40IDI3LjQgNzkuMyAyOC44IDg5LjYgMzAuMiA5MyAzMS42IDk2LjUgMzMuMSA5Mi40IDM0LjYgODIuNCAzNi4xIDcyLjQgMzcuNiA1Ny4zIDM5LjIgNDUuNSA0MC44IDMzLjcgNDIuNCAyNS42IDQ0LjEgMjMuMyA0NS44IDIwLjkgNDcuNSAyMy44IDQ5LjIgMjguNSA1MC45IDMzLjEgNTIuNyAzOS4yIDU0LjUgNDQuMSA1Ni4zIDQ5IDU4LjEgNTIuOSA1OS45IDU1LjEgNjMuNiA1OS41IDY3LjMgNTcuMyA3MSA1Mi4xIDc0LjcgNDYuOSA3OC40IDM5LjEgODIuMSAzNS4xIDg1LjggMzEgODkuMyAzMS4zIDkyLjggMzYgOTYuMyA0MC44IDk5LjYgNTAgMTAyLjggNTYuMiAxMDQuNCA1OS4yIDEwNS45IDYxLjMgMTA3LjQgNjEuNiAxMDguOSA2MS45IDExMC40IDYwLjIgMTExLjggNTcuNyAxMTMuMiA1NS4zIDExNC42IDUyLjMgMTE1LjkgNTEuMyAxMTcuMiA1MC4zIDExOC41IDUxLjcgMTE5LjggNTQuNiAxMjEgNTcuNSAxMjIuMiA2MS41IDEyMy40IDYzLjUgMTI0LjYgNjUuNiAxMjUuNyA2NS41IDEyNi44IDYzLjYgMTI3LjkgNjEuNyAxMjkgNTguNSAxMzAgNTYgMTMxLjEgNTMuNiAxMzIuMSA1MiAxMzMuMSA1MS41IDEzNS4xIDUwLjQgMTM3LjEgNTIuOSAxMzkgNTMiLz4KICA8L2c+Cjwvc3ZnPgo=">Helm <b>Bass</b></div>
       <div class="hb-bank">
         <button type="button" data-step="-1" aria-label="Previous preset">‹</button>
         <select mod-role="presets" mod-widget="select" aria-label="Preset">
@@ -233,6 +255,13 @@ template = f"""<div class="hb-fast" data-view="synth">
         <button type="button" data-step="1" aria-label="Next preset">›</button>
       </div>
       {pair("Input","mode")}
+      <button type="button" class="hb-fullscreen" aria-pressed="false" aria-label="Full screen" title="Full screen">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7V3h4 M13 3h4v4 M17 13v4h-4 M7 17H3v-4"/>
+          <path d="M7 3v4H3 M17 7h-4V3 M13 17v-4h4 M3 13h4v4"/>
+        </svg>
+      </button>
       <div mod-role="bypass" title="Bypass" class="hb-power"><i mod-role="bypass-light"></i></div>
     </div>
     <div class="hb-nav">{tabs}<div mod-role="drag-handle"></div>
@@ -243,7 +272,7 @@ template = f"""<div class="hb-fast" data-view="synth">
       <div class="hb-clip">{pair("Type","distortion_type")}</div>
       {row(("distortion_drive","Drive dB"),("distortion_mix","Dist mix"),("space","Reverb"),("level","Output"))}
     </div>
-  </div>
+  </div></div>
   <div class="mod-pedal-input">{inputs}</div>
   <div class="mod-pedal-output">
     <div mod-role="output-audio-port" mod-port-symbol="left"></div>
@@ -262,14 +291,14 @@ port_list = ",\n      ".join(
 (bundle / "modgui.ttl").write_text(f"""@prefix modgui: <http://moddevices.com/ns/modgui#> .
 @prefix lv2: <http://lv2plug.in/ns/lv2core#> .
 <{uri}> modgui:gui [
+    modgui:brand "awkinnunen" ; modgui:label "Helm Bass" ;
     modgui:resourcesDirectory <modgui> ;
     modgui:iconTemplate <modgui/icon.html> ;
     modgui:stylesheet <modgui/panel.css> ;
     modgui:javascript <modgui/panel.js> ;
     modgui:screenshot <modgui/screenshot.png> ;
     modgui:thumbnail <modgui/thumbnail.png> ;
-    modgui:monitoredOutputs [ lv2:symbol "clock_monitor" ] ;
-    modgui:brand "awkinnunen" ; modgui:label "Helm Synth for bass" ;
+    modgui:monitoredOutputs [ lv2:symbol "clock_monitor" ], [ lv2:symbol "morph_monitor" ] ;
     modgui:port {port_list}
 ] .
 """)

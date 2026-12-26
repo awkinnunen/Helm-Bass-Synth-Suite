@@ -2,7 +2,7 @@
 #pragma once
 namespace hb {
 constexpr char uri[] = "urn:helm-bass:mod-dwarf:live-fast";
-enum Port { midi, pitch, env, trig, left, right, audio_in, mode, shift, length, env_amp, env_cut, voices, bend, velocity, wave1, wave2, osc2, tune, octave, sub, cross, cut, res, sweep, decay, attack, release, space, level, fade, direct, blend, osc_1_volume, osc_1_transpose, osc_1_tune, osc_1_unison_voices, osc_1_unison_detune, unison_1_harmonize, osc_2_offset, osc_2_unison_voices, osc_2_unison_detune, unison_2_harmonize, sub_waveform, sub_octave, sub_shuffle, noise_volume, osc_feedback_amount, osc_feedback_transpose, osc_feedback_tune, filter_on, filter_drive, keytrack, fil_attack, fil_sustain, fil_release, amp_decay, amp_sustain, legato, portamento_type, portamento, distortion_on, distortion_drive, delay_on, delay_frequency, delay_feedback, delay_dry_wet, reverb_feedback, reverb_damping, filter_lock, synth_fade, filter_style, filter_shelf, filter_blend, distortion_type, distortion_mix, beats_per_minute, arp_on, arp_pattern, arp_octaves, arp_gate, arp_sync, arp_tempo, arp_frequency, stutter_on, stutter_softness, stutter_sync, stutter_tempo, stutter_frequency, stutter_resample_sync, stutter_resample_tempo, stutter_resample_frequency, mod_attack, mod_decay, mod_sustain, mod_release, mono_lfo_1_waveform, mono_lfo_1_amplitude, mono_lfo_1_sync, mono_lfo_1_tempo, mono_lfo_1_frequency, mono_lfo_1_retrigger, mono_lfo_2_waveform, mono_lfo_2_amplitude, mono_lfo_2_sync, mono_lfo_2_tempo, mono_lfo_2_frequency, mono_lfo_2_retrigger, poly_lfo_waveform, poly_lfo_amplitude, poly_lfo_sync, poly_lfo_tempo, poly_lfo_frequency, num_steps, step_smoothing, step_sequencer_retrigger, step_sequencer_sync, step_sequencer_tempo, step_frequency, step_seq_00, step_seq_01, step_seq_02, step_seq_03, step_seq_04, step_seq_05, step_seq_06, step_seq_07, step_seq_08, step_seq_09, step_seq_10, step_seq_11, step_seq_12, step_seq_13, step_seq_14, step_seq_15, step_seq_16, step_seq_17, step_seq_18, step_seq_19, step_seq_20, step_seq_21, step_seq_22, step_seq_23, step_seq_24, step_seq_25, step_seq_26, step_seq_27, step_seq_28, step_seq_29, step_seq_30, step_seq_31, mx_cut_lfo1, mx_cut_lfo2, mx_cut_poly, mx_cut_mod, mx_cut_steps, mx_res_lfo1, mx_res_lfo2, mx_res_poly, mx_res_mod, mx_res_steps, mx_pitch_lfo1, mx_pitch_lfo2, mx_pitch_poly, mx_pitch_mod, mx_pitch_steps, mx_cross_lfo1, mx_cross_lfo2, mx_cross_poly, mx_cross_mod, mx_cross_steps, clock_source, host_bpm, clock_monitor, delay_sync, delay_tempo, count };
+enum Port { midi, pitch, env, trig, left, right, audio_in, mode, shift, length, env_amp, env_cut, voices, bend, velocity, wave1, wave2, osc2, tune, octave, sub, cross, cut, res, sweep, decay, attack, release, space, level, fade, direct, blend, osc_1_volume, osc_1_transpose, osc_1_tune, osc_1_unison_voices, osc_1_unison_detune, unison_1_harmonize, osc_2_offset, osc_2_unison_voices, osc_2_unison_detune, unison_2_harmonize, sub_waveform, sub_octave, sub_shuffle, noise_volume, osc_feedback_amount, osc_feedback_transpose, osc_feedback_tune, filter_on, filter_drive, keytrack, fil_attack, fil_sustain, fil_release, amp_decay, amp_sustain, legato, portamento_type, portamento, distortion_on, distortion_drive, delay_on, delay_frequency, delay_feedback, delay_dry_wet, reverb_feedback, reverb_damping, filter_lock, synth_fade, filter_style, filter_shelf, filter_blend, distortion_type, distortion_mix, beats_per_minute, arp_on, arp_pattern, arp_octaves, arp_gate, arp_sync, arp_tempo, arp_frequency, stutter_on, stutter_softness, stutter_sync, stutter_tempo, stutter_frequency, stutter_resample_sync, stutter_resample_tempo, stutter_resample_frequency, mod_attack, mod_decay, mod_sustain, mod_release, mono_lfo_1_waveform, mono_lfo_1_amplitude, mono_lfo_1_sync, mono_lfo_1_tempo, mono_lfo_1_frequency, mono_lfo_1_retrigger, mono_lfo_2_waveform, mono_lfo_2_amplitude, mono_lfo_2_sync, mono_lfo_2_tempo, mono_lfo_2_frequency, mono_lfo_2_retrigger, poly_lfo_waveform, poly_lfo_amplitude, poly_lfo_sync, poly_lfo_tempo, poly_lfo_frequency, num_steps, step_smoothing, step_sequencer_retrigger, step_sequencer_sync, step_sequencer_tempo, step_frequency, step_seq_00, step_seq_01, step_seq_02, step_seq_03, step_seq_04, step_seq_05, step_seq_06, step_seq_07, step_seq_08, step_seq_09, step_seq_10, step_seq_11, step_seq_12, step_seq_13, step_seq_14, step_seq_15, step_seq_16, step_seq_17, step_seq_18, step_seq_19, step_seq_20, step_seq_21, step_seq_22, step_seq_23, step_seq_24, step_seq_25, step_seq_26, step_seq_27, step_seq_28, step_seq_29, step_seq_30, step_seq_31, mx_cut_lfo1, mx_cut_lfo2, mx_cut_poly, mx_cut_mod, mx_cut_steps, mx_res_lfo1, mx_res_lfo2, mx_res_poly, mx_res_mod, mx_res_steps, mx_pitch_lfo1, mx_pitch_lfo2, mx_pitch_poly, mx_pitch_mod, mx_pitch_steps, mx_cross_lfo1, mx_cross_lfo2, mx_cross_poly, mx_cross_mod, mx_cross_steps, clock_source, host_bpm, clock_monitor, delay_sync, delay_tempo, morph_mode, morph_freeze, morph_octave, morph_delay, morph_start, morph_amount, morph_time, morph_curve, morph_env, morph_phase, morph_split, morph_partials, morph_balance, morph_tilt, morph_monitor, count };
 struct Range { float lo, hi, def; };
 constexpr Range ranges[] = {
     {0, 3, 3}, // mode
@@ -28,7 +28,7 @@ constexpr Range ranges[] = {
     {0, 4000, 110}, // release
     {0, 0.7, 0}, // space
     {0, 1, 0.42}, // level
-    {2, 60, 10}, // fade
+    {0, 60, 10}, // fade
     {0, 3, 1}, // direct
     {0, 1, 0}, // blend
     {0, 1, 0.5477225575}, // osc_1_volume
@@ -174,6 +174,21 @@ constexpr Range ranges[] = {
     {0, 300, 0}, // clock_monitor
     {0, 3, 0}, // delay_sync
     {0, 11, 9}, // delay_tempo
+    {0, 2, 0}, // morph_mode
+    {0, 1, 0}, // morph_freeze
+    {0, 3, 1}, // morph_octave
+    {0, 120, 0}, // morph_delay
+    {0, 100, 0}, // morph_start
+    {0, 100, 70}, // morph_amount
+    {0, 2000, 150}, // morph_time
+    {-1, 1, 0}, // morph_curve
+    {-100, 100, 0}, // morph_env
+    {-180, 180, 0}, // morph_phase
+    {0, 32, 3}, // morph_split
+    {1, 32, 32}, // morph_partials
+    {-1, 1, 0}, // morph_balance
+    {-3, 3, 0}, // morph_tilt
+    {-1, 100, -1}, // morph_monitor
 };
 }
 

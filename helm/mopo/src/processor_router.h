@@ -80,6 +80,12 @@ namespace mopo {
 
       std::vector<const Processor*>* global_order_;
       std::vector<Processor*> local_order_;
+      // Dense schedule for the bound LV2 graph. The original order still
+      // owns all processors and supports edits in unbound graphs.
+      std::vector<Processor*> active_order_;
+      int planned_changes_ = -1;
+      unsigned planned_switches_ = 0;
+      void refreshSchedule(const RenderBlock& block);
       std::map<const Processor*, Processor*> processors_;
       std::vector<Processor*> idle_processors_;
 

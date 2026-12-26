@@ -3,7 +3,7 @@ name: Release Helm Bass Synth Suite
   workflow_dispatch:
   push:
     branches: [main]
-    tags: ["v1.0.0-mod.1"]
+    tags: ["v1.1.0"]
 
 permissions:
   contents: read
@@ -15,9 +15,9 @@ concurrency:
 jobs:
   checks:
     if: >-
-      github.ref == 'refs/tags/v1.0.0-mod.1' ||
+      github.ref == 'refs/tags/v1.1.0' ||
       (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
-      github.event.head_commit.message == 'Release Helm Bass Synth Suite 1.0.0 MOD update'))
+      github.event.head_commit.message == 'Release Helm Bass Synth Suite 1.1.0'))
     runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
@@ -31,7 +31,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends build-essential lv2-dev python3-rdflib
       - name: Verify the release and test the installer offline
-        run: bash tools/pack_check.sh
+        run: |
+          bash tools/pack_check.sh
+          node tools/hints.cjs --check
+          node web/test-engine.cjs downloads/Helm-Bass-Web.html
       - name: Test a fresh build on x86-64 or the shipped binaries on ARM64
         run: |
           export PATH="/usr/bin:$PATH"
@@ -60,8 +63,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd downloads && sha256sum -c SHA256SUMS)
-          gh release create v1.0.0-mod.1 --target "$GITHUB_SHA" --title "Helm Bass Synth Suite 1.0.0 · JT 0.14 and Helm 0.18" \
+          gh release create v1.1.0 --target "$GITHUB_SHA" --title "Helm Bass Synth Suite 1.1.0" \
             --notes-file RELEASE.md downloads/Helm-Bass-Synth-Suite.zip downloads/Helm-Synth-for-bass.tar.gz \
-            downloads/JTBAssMIDI-CV.tar.gz downloads/Source.zip downloads/SHA256SUMS
-          gh release download v1.0.0-mod.1 --dir verified
-          (cd verified && sha256sum --check ../downloads/SHA256SUMS)
+            downloads/JTBAssMIDI-CV.tar.gz downloads/Source.zip downloads/Helm-Bass-Synth-Suite.modpedalboard \
+            downloads/Helm-Bass-Web.html downloads/Helm-Bass-Web-Source.zip downloads/SHA256SUMS

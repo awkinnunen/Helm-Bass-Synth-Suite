@@ -96,6 +96,24 @@ namespace mopo {
     };
   } // namespace
 
+  // The host updates two values per MIDI channel. Read the selected pair
+  // once per segment instead of running 32 Value processors. The readouts
+  // can be cleared on idle without clearing the stored wheel positions.
+  class ChannelWheels final : public Processor {
+   public:
+    ChannelWheels(const mopo_float* pitch, const mopo_float* mod)
+        : Processor(1, 2, true), pitch_(pitch), mod_(mod) {}
+    Processor* clone() const override { return new ChannelWheels(*this); }
+    void process() override {
+      const int channel = utils::iclamp(static_cast<int>(input()->at(0)), 0, NUM_MIDI_CHANNELS - 1);
+      output(0)->buffer[0] = pitch_[channel];
+      output(1)->buffer[0] = mod_[channel];
+    }
+   private:
+    const mopo_float* pitch_;
+    const mopo_float* mod_;
+  };
+
   // One dot product per destination per control block. Poly LFO and
   // envelope signals are read here inside each voice, never from a GUI tap.
   class BassMatrix final : public Processor {
@@ -186,17 +204,27 @@ namespace mopo {
   // Inject the attack into the actual voice path, ahead of both Helm filter types.
   class BassSource final : public Processor {
     public:
-      explicit BassSource(const BassFrame* ref) : Processor(1,1), frame(ref) {}
+      explicit BassSource(const BassFrame* ref) : Processor(2,1), frame(ref) {}
       Processor* clone() const override { return new BassSource(*this); }
       void process() override {
+        if (input(1)->source->triggered) {
+          length = frame->active && frame->repeated ?
+              std::max(1,int(sample_rate_ * 0.001500)) : 0;
+          remaining = length;
+        }
         for(int i=0;i<getBufferSize();++i) {
           const auto osc = getInputSample(0,i);
           output()->buffer[i] = frame->active && i<64 ?
             frame->audio[i] + frame->mix[i]*osc : osc;
+          if (remaining > 0) {
+            const float p = 1.f - float(--remaining)/length;
+            output()->buffer[i] *= p*p*(3.f-2.f*p);
+          }
         }
       }
     private:
       const BassFrame* frame;
+      int length=0, remaining=0;
   };
 
   HelmVoiceHandler::HelmVoiceHandler(Output* beats_per_second) :
@@ -207,29 +235,11 @@ namespace mopo {
   }
 
   void HelmVoiceHandler::init() {
-    // Create modulation and pitch wheels per channel.
-    choose_pitch_wheel_ = new Gate();
-    choose_pitch_wheel_->plug(channel(), Gate::kChoice);
-
-    Gate* choose_mod_wheel = new Gate();
-    choose_mod_wheel->plug(channel(), Gate::kChoice);
-
-    for (int i = 0; i < mopo::NUM_MIDI_CHANNELS; ++i) {
-      pitch_wheel_amounts_[i] = new cr::Value(0);
-      choose_pitch_wheel_->plugNext(pitch_wheel_amounts_[i]);
-
-      mod_wheel_amounts_[i] = new cr::Value(0);
-      choose_mod_wheel->plugNext(mod_wheel_amounts_[i]);
-
-      addGlobalProcessor(pitch_wheel_amounts_[i]);
-      addGlobalProcessor(mod_wheel_amounts_[i]);
-    }
-
-    getMonoRouter()->addProcessor(choose_pitch_wheel_);
-    getMonoRouter()->addProcessor(choose_mod_wheel);
-
-    mod_sources_["pitch_wheel"] = choose_pitch_wheel_->output();
-    mod_sources_["mod_wheel"] = choose_mod_wheel->output();
+    auto* wheels = new ChannelWheels(pitch_wheel_amounts_, mod_wheel_amounts_);
+    wheels->plug(channel());
+    getMonoRouter()->addProcessor(wheels);
+    mod_sources_["pitch_wheel"] = wheels->output(0);
+    mod_sources_["mod_wheel"] = wheels->output(1);
 
     // Create all synthesizer voice components.
     createArticulation(note(), last_note(), velocity(), voice_event());
@@ -245,6 +255,7 @@ namespace mopo {
                       amplitude_envelope_->output(Envelope::kFinished));
     auto* bass_source = new BassSource(&live);
     bass_source->plug(osc_feedback_->output(0), 0);
+    bass_source->plug(amplitude_envelope_->output(Envelope::kFinished), 1);
     addProcessor(bass_source);
     createFilter(bass_source->output(0), note_from_center_->output(),
                  amplitude_envelope_->output(Envelope::kFinished));
@@ -270,7 +281,7 @@ namespace mopo {
     // Pitch bend.
     Output* pitch_bend_range = createPolyModControl("pitch_bend_range", true);
     cr::Multiply* pitch_bend = new cr::Multiply();
-    pitch_bend->plug(choose_pitch_wheel_, 0);
+    pitch_bend->plug(mod_sources_.at("pitch_wheel"), 0);
     pitch_bend->plug(pitch_bend_range, 1);
     auto* vibrato = new BassModulated(midi, matrix_->output(BassMatrix::Pitch), -24, 151);
     addProcessor(vibrato);
@@ -283,6 +294,7 @@ namespace mopo {
 
     // Oscillator 1.
     HelmOscillators* oscillators = new HelmOscillators();
+    oscillators->setMorph(&live.morph);
     Output* oscillator1_waveform = createPolyModControl("osc_1_waveform", true);
     Output* oscillator1_transpose = createPolyModControl("osc_1_transpose", true);
     Output* oscillator1_tune = createPolyModControl("osc_1_tune", true);
@@ -913,12 +925,12 @@ namespace mopo {
 
   void HelmVoiceHandler::setModWheel(mopo_float value, int channel) {
     MOPO_ASSERT(channel >= 1 && channel <= mopo::NUM_MIDI_CHANNELS);
-    mod_wheel_amounts_[channel - 1]->set(value);
+    mod_wheel_amounts_[channel - 1] = value;
   }
 
   void HelmVoiceHandler::setPitchWheel(mopo_float value, int channel) {
     MOPO_ASSERT(channel >= 1 && channel <= mopo::NUM_MIDI_CHANNELS);
-    pitch_wheel_amounts_[channel - 1]->set(value);
+    pitch_wheel_amounts_[channel - 1] = value;
   }
 
   output_map& HelmVoiceHandler::getPolyModulations() {

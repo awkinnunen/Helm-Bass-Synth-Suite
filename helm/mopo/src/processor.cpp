@@ -155,6 +155,7 @@ namespace mopo {
   }
 
   void Processor::registerInput(Input* input) {
+    if (inputs_->size() < 2) first_inputs_[inputs_->size()] = input;
     inputs_->push_back(input);
 
     if (router_ && input->source != &Processor::null_source_)
@@ -162,6 +163,7 @@ namespace mopo {
   }
 
   Output* Processor::registerOutput(Output* output) {
+    if (outputs_->empty()) first_output_ = output;
     outputs_->push_back(output);
     return output;
   }
@@ -170,6 +172,7 @@ namespace mopo {
     while (inputs_->size() <= index)
       inputs_->push_back(0);
 
+    if (index < 2) first_inputs_[index] = input;
     inputs_->at(index) = input;
 
     if (router_ && input->source != &Processor::null_source_)
@@ -180,6 +183,7 @@ namespace mopo {
     while (outputs_->size() <= index)
       outputs_->push_back(0);
 
+    if (index == 0) first_output_ = output;
     outputs_->at(index) = output;
     return output;
   }

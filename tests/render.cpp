@@ -34,7 +34,7 @@ int main(int argc, char **argv) {
         if (!h) return 2;
         for (int id=1; id<hb::count; ++id) {
             d->connect_port(h,id,p[id]);
-            if (id>=mode && id!=synth_fade && (id<clock_source || id>=delay_sync)
+            if (id>=mode && id!=synth_fade && id!=morph_monitor && (id<clock_source || id>=delay_sync)
                          && !(std::cin >> p[id][0])) return 3;
         }
         d->connect_port(h,midi,&msg.seq);

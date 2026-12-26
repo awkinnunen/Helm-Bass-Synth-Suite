@@ -3,7 +3,7 @@
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import hashlib
-import sys
+import shutil
 
 root=Path(__file__).resolve().parents[1]
 out=root/"downloads"
@@ -23,14 +23,14 @@ def digest(path):
 
 
 def source_files():
-    for top in ("jt","helm","tools","tests","docs","installer",".github"):
+    for top in ("jt","helm","tools","tests","docs","installer",".github","example","mod-plugin-builder","web"):
         for path in sorted((root/top).rglob("*")):
             rel=path.relative_to(root)
             if set(rel.parts)&{"build","__pycache__",".git"} or path.is_dir():
                 continue
             if path.is_symlink() or path.suffix not in {
                 ".cpp",".c",".h",".hpp",".py",".sh",".md",".txt",".png",".jpg",".wav",
-                ".yml",".ttl",".js",".cjs",".css",".html",".helm",".svg",".am",".json"} and path.name not in {"Makefile","LICENSE"}:
+                ".mk",".patch",".yml",".ttl",".js",".cjs",".css",".html",".helm",".svg",".am",".json"} and path.name not in {"Makefile","LICENSE"}:
                 raise ValueError(f"Unreviewed source file {rel}")
             yield rel,path.read_bytes()
     for path in ("README.md","COPYING","FACTORY.txt","NOTICE.md","RELEASE.md",".gitignore"):
@@ -56,8 +56,11 @@ def main():
         for path in sorted((root/"docs").rglob("*")):
             if path.is_file() and "audio" not in path.parts:
                 add(z,path.relative_to(root),path.read_bytes())
+    browser=[out/"Helm-Bass-Web.html",out/"Helm-Bass-Web-Source.zip"]
+    for path in browser:
+        shutil.copyfile(root/"build/web"/path.name,path)
     with (out/"SHA256SUMS").open("w") as f:
-        for path in [bundle,*(out/file for file in files.values()),source]:
+        for path in [out/(name+".modpedalboard"),bundle,*(out/file for file in files.values()),source,*browser]:
             print(digest(path), " "+path.name,file=f)
 
 

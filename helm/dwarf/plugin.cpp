@@ -70,6 +70,7 @@ struct Synth {
     int anchor = -1;
     uint32_t remaining = 0;
     float fadePos = 0.f;
+    float levelStart = 0.f, levelPhase = 0.f;
     bool valid = false, pendingLock = false;
     uint32_t quiet = 0;
     explicit Synth(double hz, LV2_URID_Map& ids) : rate(hz) {
@@ -119,11 +120,12 @@ struct Synth {
         anchor=-1;
         remaining=quiet=0;
         valid=false;
-        fadePos=0;
+        fadePos=levelStart=levelPhase=0;
         pendingLock=false;
         ++engine.liveInput().stutterEpoch;
         engine.liveInput().filterLock=false;
         engine.liveInput().active=false;
+        engine.liveInput().morph.reset();
     }
     void configureExtra() {
         for (int index=firstExtra; index<filter_lock; ++index) {
@@ -247,6 +249,26 @@ struct Synth {
         arpEnabled=playArp;
         configureMotion();
         engine.liveInput().active=(source==3);
+        auto& morph=engine.liveInput().morph;
+        mopo::BassMorph::Settings m{};
+        if (source==3) m.mode=std::lround(param(morph_mode));
+        if (m.mode) {
+            m.wave=std::lround(param(wave1));
+            m.octave=std::lround(param(morph_octave))-1;
+            m.freeze=param(morph_freeze)>=.5f;
+            m.delay=param(morph_delay);
+            m.start=param(morph_start)*.01f;
+            m.end=param(morph_amount)*.01f;
+            m.duration=param(morph_time);
+            m.curve=param(morph_curve);
+            m.envelope=param(morph_env)*.01f;
+            m.phase=param(morph_phase);
+            m.split=std::lround(param(morph_split));
+            m.partials=std::lround(param(morph_partials));
+            m.balance=param(morph_balance);
+            m.tilt=param(morph_tilt);
+        }
+        morph.configure(m,rate);
         poly->set(source ? 1 : std::round(param(voices)));
         range->set(source ? 48 : std::round(param(bend)));
         vel->set(param(velocity));
@@ -319,12 +341,14 @@ struct Synth {
         const bool wake=rising || (anchor<0 && (valid ||
             (envV>.045f && (high || !triggerAhead(i,end)))));
         if(wake) {
+            lf.repeated = anchor>=0;
             if(anchor>=0)engine.noteOff(anchor);
             // The note starts the envelopes immediately. Zero CV mutes the oscillators.
             anchor=40;
             trackedKey=40.f;
             engine.setPitchWheel(0,1);
             ++lf.attackId;
+            if (lf.morph.enabled()) lf.morph.pluck();
             engine.noteOn(anchor,1,0,0);
             pendingLock=!valid;
             quiet=0;
@@ -366,6 +390,7 @@ struct Synth {
     }
     void render(uint32_t start, uint32_t end) {
         const float amount=param(env_amp), filter=param(env_cut);
+        const float fadeOutStep=float(1000.0/(rate*8.0));
         for (uint32_t i=start; i<end;) {
             if(source==3) liveEvent(i,end);
             else if(source) cvEvent(i);
@@ -394,7 +419,13 @@ struct Synth {
             if(source==3){
                 auto& frame=engine.liveInput();
                 const auto* in=static_cast<const float*>(ports[audio_in]);
-                const float speed=1000.f/(rate*param(fade));
+                if (frame.morph.enabled()) {
+                    auto* envelope=static_cast<const float*>(ports[env]);
+                    frame.morph.prepare(in ? in+i : nullptr, envelope ? envelope+i : nullptr,
+                                        n, cv(pitch,i));
+                }
+                const float fadeMs=param(fade);
+                const float speed=fadeMs>0.f ? 1000.f/(rate*fadeMs) : 1.f;
                 const float trim=param(direct), amount=1-param(blend);
                 if(!valid && cv(env,i)<=.02f && anchor>=0)quiet+=n;
                 for(uint32_t j=0;j<n;++j) {
@@ -408,7 +439,7 @@ struct Synth {
                         continue;
                     }
                     fadePos = valid ? std::min(1.f,fadePos+speed) :
-                                      std::max(0.f,fadePos-float(1000/rate));
+                                      std::max(0.f,fadePos-fadeOutStep);
                     float v=amount*fadePos*fadePos*(3-2*fadePos);
                     frame.mix[j]=v;
                     frame.audio[j]=(1-v)*trim*(in?bounded(in[i+j],-2,2):0);
@@ -422,6 +453,17 @@ struct Synth {
             engine.process();
             for (uint32_t j=0;j<n;++j) {
                 float fraction=source==3 ? engine.liveInput().mix[j] : 1.f;
+                if(source==3) {
+                    // A retrigger resets the input mix immediately. The filter
+                    // still rings, so return its output gain gradually.
+                    const float tail=levelStart*levelPhase*levelPhase*(3-2*levelPhase);
+                    if(fraction>=tail) {
+                        levelStart=fraction;
+                        levelPhase=1.f;
+                    }
+                    else fraction=tail;
+                    levelPhase=std::max(0.f,levelPhase-fadeOutStep);
+                }
                 float gain=1.f+fraction*amount*(cv(env,i+j)*.1f-1.f);
                 for (unsigned ch=0;ch<2;++ch) {
                     auto* out=static_cast<float*>(ports[left+ch]);
@@ -463,6 +505,8 @@ struct Synth {
             }
         }
         render(pos,frames);
+        if (ports[morph_monitor])
+            *static_cast<float*>(ports[morph_monitor])=engine.liveInput().morph.position();
         if (ports[clock_monitor]) *static_cast<float*>(ports[clock_monitor])=hostTempo();
     }
 };

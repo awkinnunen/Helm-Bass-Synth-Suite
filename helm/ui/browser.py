@@ -33,7 +33,7 @@ function loadPanel(input) {
         }
     });
     gui.jsCallback = eval('(' + input.script + ')');
-    gui.render('/graph/helm', function(icon, settings) {
+    gui.render(input.instance || '/graph/helm', function(icon, settings) {
         $('body').append(icon);
         window.ready = true;
     });
@@ -54,18 +54,18 @@ with sync_playwright() as pw:
                 "lib/jquery.ba-resize.min.js","lib/mustache.js","lib/sprintf-0.6.js","modgui.js"):
         page.add_script_tag(path=str(mod/"js"/src))
     page.add_script_tag(content=stage)
-    page.evaluate("d => loadPanel(d)",dict(data,html=(gui/"icon.html").read_text(),
-                                            script=(gui/"panel.js").read_text()))
+    fixture = dict(data,html=(gui/"icon.html").read_text(),script=(gui/"panel.js").read_text())
+    page.evaluate("d => loadPanel(d)",fixture)
     page.wait_for_function("window.ready && !!gui.jsCallback")
     pedal = page.locator(".hb-fast")
-    assert pedal.locator(".hb-brand").get_attribute("aria-label") == "Helm Synth for bass"
+    assert pedal.locator(".hb-brand").get_attribute("aria-label") == "Helm Bass"
     assert pedal.evaluate("""root => {
         let a = root.querySelector(".hb-brand").getBoundingClientRect();
         let b = root.querySelector(".hb-bank").getBoundingClientRect();
         return a.right < b.left && a.height < 50;
     }""")
-    assert pedal.locator('[mod-role="input-control-port"]').count() == len(data["ports"]) - 1 == 166
-    assert pedal.locator('[mod-role="presets"] option').count() == 49
+    assert pedal.locator('[mod-role="input-control-port"]').count() == len(data["ports"]) - 1 == 180
+    assert pedal.locator('[mod-role="presets"] option').count() == 50
     assert pedal.locator('[mod-role$="-port"]:not([mod-role="input-control-port"])').count()==8
     for patch in data["presets"]:
         page.select_option('[mod-role="presets"]',value=patch["uri"])
@@ -76,9 +76,16 @@ with sync_playwright() as pw:
     assert page.evaluate("window.loaded")==data["presets"][-1]["label"]
     page.select_option('[mod-role="presets"]',label="MT Filtered Bass 1")
     page.wait_for_function('document.querySelector(".hb-guide span").textContent.includes("Bass In")')
-    for tab in ("synth","voices","live","motion","matrix","steps","rhythm","presets"):
+    for tab in ("synth","voices","live","morph","motion","matrix","steps","rhythm","presets"):
         page.click(f'[data-tab="{tab}"]')
         assert pedal.get_attribute("data-view")==tab
+        if tab=="morph":
+            page.select_option('select[mod-port-symbol="morph_mode"]',value="1")
+            assert page.evaluate('gui.controls.morph_mode.value')==1
+            page.select_option('select[mod-port-symbol="morph_mode"]',value="2")
+            page.evaluate('gui.setOutputPortValue("morph_monitor", 37)')
+            page.wait_for_function('document.querySelector(".hb-capture em").textContent==="37%"')
+            assert page.evaluate('gui.controls.morph_mode.value')==2
         if tab=="rhythm":
             page.select_option('select[mod-port-symbol="clock_source"]',value="1")
             page.wait_for_function('document.querySelector(".hb-clock-readout em").textContent==="FALLBACK"')
@@ -108,7 +115,7 @@ with sync_playwright() as pw:
     assert not pedal.locator(".hb-categories").is_visible()
     page.click(".hb-branch")
     for group,n in (("Synth Bass",18),("Lead Synth",7),("Pad",3),("Keys",6),
-                    ("Live + MIDI / CV",8),("Rhythmic",6)):
+                    ("Live + MIDI / CV",9),("Rhythmic",6)):
         assert browse(group).count()==n,group
     assert page.evaluate("window.loaded")=="MT Filtered Bass 1"
     pedal.locator('.hb-items button[title="CM Kleer Arp"]').click()
@@ -140,7 +147,7 @@ with sync_playwright() as pw:
     page.evaluate('userItem.text("My second name")')
     assert current()=="My second name"
     page.evaluate('gui.selectPreset("");userItem.remove()')
-    assert pedal.locator('[mod-role="presets"] option').count()==49
+    assert pedal.locator('[mod-role="presets"] option').count()==50
     assert browse("My presets").count()==0
     page.select_option('[mod-role="presets"]',label="MT Filtered Bass 1")
     assert current()=="MT Filtered Bass 1"
@@ -156,7 +163,7 @@ with sync_playwright() as pw:
         page.click(f'[data-tab="{tab}"]')
         page.select_option(f'select[mod-port-symbol="{sym}"]',value=str(val))
         assert page.evaluate(f'gui.controls.{sym}.value')==val, sym
-    for tab,sym in [('steps','step_seq_31'),('matrix','mx_cut_steps')]:
+    for tab,sym in [('steps','step_seq_31'),('matrix','mx_cut_steps'),('morph','morph_amount')]:
         page.click(f'[data-tab="{tab}"]')
         dial=pedal.locator(f'.hb-pot[mod-port-symbol="{sym}"]')
         box=dial.bounding_box()
@@ -179,9 +186,85 @@ with sync_playwright() as pw:
     assert page.evaluate("gui.controls.cut.value") > initial
     page.click('[mod-role="bypass"]')
     assert page.evaluate('gui.controls[":bypass"].value') == 1
+
+    # Simulate the board's scaled canvas. Only the controls should expand,
+    # with the original ports and selection still present on return.
+    page.click('[mod-role="bypass"]')
+    page.set_viewport_size({"width":1440, "height":900})
+    pedal.evaluate("n => n.parentElement.style.transform='scale(0.75)'")
+    bounds = pedal.bounding_box()
+    full = pedal.locator(".hb-fullscreen")
+    active = ".hb-fullscreen[aria-pressed=true]"
+    closed = ".hb-fullscreen[aria-pressed=false]"
+    panel = pedal.locator(".hb-shell")
+    fits = """() => {
+        const r = document.querySelector('.hb-shell').getBoundingClientRect();
+        return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+            Math.abs(r.width/744 - r.height/562) < .001 &&
+            Math.min(r.left, r.top) < 10;
+    }"""
+    page.click('[data-tab="voices"]')
+    preset = page.locator('[mod-role="presets"]').input_value()
+    event_count = page.evaluate("events.length")
+    full.click()
+    page.wait_for_selector(active)
+    assert page.evaluate("document.fullscreenElement === document.querySelector('.hb-stage')")
+    page.wait_for_function(fits)
+    assert panel.bounding_box()['width'] > 1100
+    assert pedal.get_attribute("data-view") == "voices"
+    assert page.evaluate("events.length") == event_count
+    page.mouse.move(1,1)
+    page.screenshot(path=str(output/"fullscreen.png"))
+    page.click('[data-tab="synth"]')
+    page.select_option('select[mod-port-symbol="wave1"]',value="2")
+    assert page.evaluate("gui.controls.wave1.value")==2
+    box = knob.bounding_box()
+    initial = page.evaluate("gui.controls.cut.value")
+    x,y = box["x"]+box["width"]/2, box["y"]+box["height"]/2
+    page.mouse.move(x,y)
+    page.mouse.down()
+    page.mouse.move(x,y+30,steps=6)
+    page.mouse.up()
+    assert page.evaluate("gui.controls.cut.value") < initial
+    page.set_viewport_size({"width":650, "height":880})
+    page.wait_for_function(fits)
+    assert panel.bounding_box()['width'] < 650
+    full.click()
+    page.wait_for_selector(closed)
+    assert not page.evaluate("document.fullscreenElement")
+    page.set_viewport_size({"width":1440, "height":900})
+    assert pedal.bounding_box() == bounds
+    assert pedal.get_attribute("data-view") == "synth"
+    assert page.locator('[mod-role="presets"]').input_value() == preset
+    assert page.evaluate("gui.controls.wave1.value")==2
+    full.click()
+    page.wait_for_selector(active)
+    page.evaluate("document.exitFullscreen()")
+    page.wait_for_selector(closed)
+    # Embedding policies can reject the request despite API availability.
+    pedal.locator(".hb-stage").evaluate("n => n.requestFullscreen=() => Promise.reject(new Error('blocked'))")
+    full.click()
+    page.wait_for_selector(active)
+    page.wait_for_function(fits)
+    page.keyboard.press("Escape")
+    page.wait_for_selector(closed)
+    assert pedal.bounding_box() == bounds
+    assert page.evaluate('gui.controls[":bypass"].value') == 0
+    page.evaluate("d => loadPanel(d)",dict(fixture,instance="/graph/helm_2"))
+    second = pedal.nth(1)
+    second.evaluate("n => n.style.left='400px'")
+    second.locator(".hb-fullscreen").click()
+    second.locator(active).wait_for()
+    second.locator('[data-tab="voices"]').click()
+    assert pedal.first.get_attribute("data-view") == "synth"
+    assert pedal.first.locator(closed).is_visible()
+    second.locator(".hb-fullscreen").click()
+    second.locator(closed).wait_for()
+    assert pedal.first.bounding_box() == bounds
+    print("PASS full screen, resize, state, host exit, popover fallback and two instances")
     assert not errors, errors[:4]
     assert page.evaluate('!!gui.jsCallback')
-    print("PASS MOD GUI: 166 controls, 8 jacks, 8 pages, 48 presets, user bank, host clock, arrows, knob drag, waveform and bypass")
+    print("PASS MOD GUI: 180 controls, 8 jacks, 9 pages, 49 presets, user bank, host clock, arrows, knob drag, waveform and bypass")
     browser.close()
 
 shutil.copyfile(output/"synth.png",gui/"screenshot.png")

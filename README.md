@@ -1,21 +1,21 @@
 # Helm Bass Synth Suite
 
-**Play a synthesizer with your bass guitar on MOD Dwarf.** You hear the pluck through Helm’s filter while JT finds the pitch. Once JT locks onto the note, the synth fades in as the string fades out. You can set the two fade times independently.
+**Play a synthesizer with your bass guitar on MOD, or use a recording in a browser.** You hear the pluck through Helm’s filter while JT finds the pitch. Once JT locks onto the note, the synth fades in as the string fades out. You can set the two fade times independently.
 
-[Download the USB installer](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/download/v1.0.0-mod.1/Helm-Bass-Synth-Suite.zip) · [Listen to the demos](#listen) · [Set up your Dwarf](#install-on-mod-dwarf) · [CV or MIDI?](#choose-an-input-mode) · [Control guide](docs/CONTROLS.md) · [Build from source](docs/BUILD.md)
+[Play in your browser](https://awkinnunen.github.io/audio-plugins/helm.html) · [Download the USB installer](downloads/Helm-Bass-Synth-Suite.zip) · [Listen to the demos](#listen) · [Set up your Dwarf](#install-on-mod-dwarf) · [CV or MIDI?](#choose-an-input-mode) · [Morph](#morph) · [Control guide](docs/CONTROLS.md) · [Build from source](docs/BUILD.md)
 
-**Version 1.0.0 · JT 0.14 and Helm 0.18 · [Test results](#test-results-and-limitations)**
+**Version 1.1.0 · JT Bass MIDI CV and Helm Bass LV2 2.2 · [Test status](#test-results-and-limitations)**
 
-[Install JT](https://builder.mod.audio/install/2i1o6eb9) · [Install Helm](https://builder.mod.audio/install/7pr7_j2z)
+The suite includes two LV2 plug-ins, 48 sounds and a Default preset for each plug-in. The tracker follows one bass note at a time. You can also play Helm with a MIDI keyboard or use JT to control another instrument.
 
-For MOD Cloud Builder, save your board and turn down the volume. Connect the device over USB and install both plug-ins. The Dwarf USB installer below includes the same two Dwarf builds.
-
-The suite includes two LV2 plug-ins and 48 presets. The tracker follows one bass note at a time. You can also play Helm with a MIDI keyboard or use JT to control another instrument.
-
-| JT Bass MIDI CV | Helm Synth for bass |
+| JT Bass MIDI CV | Helm Bass |
 | --- | --- |
 | ![JT Live panel with pitch lock, input level and fade controls](docs/images/jt-live.png) | ![Helm Synth panel with oscillators, filters and envelopes](docs/images/synth.jpg) |
-| Tracks pitch, playing dynamics and the start of each note. Sends audio, MIDI and control voltage (CV) signals. | Shapes your sound with two oscillators, a sub oscillator, filters, modulation, an arpeggiator, stutter, delay and reverb. |
+| Tracks pitch, playing dynamics and the start of each note. Sends audio, MIDI and control voltage (CV) signals. | Shapes your sound with two oscillators, bass morphing, a sub oscillator, filters, modulation, an arpeggiator, stutter, delay and reverb. |
+
+## Try a bass track in your browser
+
+Start the [web player](https://awkinnunen.github.io/audio-plugins/helm.html) with the included bass riff, or open a clean bass track. Audio processing stays on your device. Drag to loop a passage, then press A and B to compare. Try the **Morph** tab or choose a sound from **Presets**. Hover over any control, or turn on **i** to inspect controls by touch. [Offline use and source](web/README.md)
 
 ## Listen
 
@@ -40,9 +40,17 @@ You need a Linux computer with Python 3.8 or later, `iproute2` and a USB connect
    python3 -B Helm-Bass-Synth-Suite.zip
    ```
 
-4. Once the installer confirms both plug-ins, reload the editor with **Ctrl+Shift+R**. Add **JT Bass MIDI CV** and **Helm Synth for bass** to the board.
+4. Once the installer confirms both plug-ins, reload the editor with **Ctrl+Shift+R**. Add **JT Bass MIDI CV** and **Helm Bass** to the board.
 
 To check the download offline, add `--check` to the command. To preview the installation on a connected Dwarf, add `--dry-run`. To install just one plug-in, use `--only jt` or `--only helm`.
+
+## Example pedalboard
+
+[Download the board](downloads/Helm-Bass-Synth-Suite.modpedalboard) · [Using the snapshots](example/README.md) · [MOD Plugin Builder](mod-plugin-builder/README.md)
+
+![Helm Bass Synth Suite wiring on Dwarf](docs/images/board.png)
+
+Install both plug-ins first. On firmware with file import, open the board in the Pedalboards Library. Input 1 feeds the tracker and the synth goes to both outputs. Select MT Filtered Bass 1, CM Kleer Arp or SF Brass Soft Stutter. On older firmware you can wire the same setup manually. The board uses lighter versions of the sounds. Earlier snapshot tests recorded XRUNs. The final pass recorded no additional XRUNs. See [measurements and limitations](docs/TESTS.md).
 
 ## Connect the plug-ins
 
@@ -69,6 +77,18 @@ Connect the board’s bass input to **JT In**. Route **Helm Left** and **Right**
 With the default fade times, **Synth In** brings the synth up over 10 ms and **Bass Out** fades the string out over 120 ms. Both start when the pitch locks. If JT cannot find a pitch, the bass stays audible.
 
 For a more distinct string attack, lengthen **Bass Out**. If the note gets too loud when both sounds overlap, shorten **Bass Out** or lower JT’s **Gain**. Pluck again after switching **Crossfade** to hear the change.
+
+## Morph
+
+Turn a plucked note into the waveform of **Osc 1**. Try this with **MT Filtered Bass 1** in **JT Live**.
+
+1. Keep **Bass In**, **Pitch**, **Envelope** and **Trigger** connected. On JT, turn **Crossfade** and **Sync** off. Use **Thru FX → Clean** with Thru up. The FAD cable can stay connected.
+2. On Helm, raise **Synth → Level 1**. Turn down **Level 2** and **Sub** while comparing the two sounds. For an immediate handover at pitch lock, set **Live + FX → Fade ms** and **Keep bass** to zero. A short fade can soften a click.
+3. Choose **Morph → Waveform**, pluck a note and let it ring. Helm captures one cycle and moves from its shape toward the selected Osc 1 wave. Try **Start 0%**, **Morph 70%** and **Time 150 ms**.
+4. Choose **Harmonic** and pluck again. **Partials 32** and **Split 3** keep the fundamental and the next two harmonics from the bass while the upper harmonics move toward the synth. Try **Split 0** for a full transition.
+5. Turn **Freeze** on when you like the captured tone. New notes keep that tone and follow your pitch. Turn Freeze off and pluck again to replace it.
+
+If JT transposes the pitch, match **JT Oct** on Morph to **OCT** on JT. The 48 factory sounds and Default start with Morph off. The web player opens on Live Blend · Morph. See the [Morph controls](docs/CONTROLS.md#morph) for phase, envelope, timing and harmonic shaping.
 
 ## Choose an input mode
 
@@ -97,7 +117,7 @@ For single-note MIDI playing, turn **Hold** off and match JT’s **Bend Range** 
 
 ![Helm factory banks and user presets](docs/images/presets.jpg)
 
-The **Factory** browser groups the 48 presets into Synth Bass (18), Rhythmic (6), Lead Synth (7), Pad (3), Keys (6) and Live + MIDI / CV (8). Save a sound in the MOD settings to find it under **My presets**.
+The **Factory** browser groups the 48 sounds and Default into Synth Bass (18), Rhythmic (6), Lead Synth (7), Pad (3), Keys (6) and Live + MIDI / CV (9 including Default). Save a sound in the MOD settings to find it under **My presets**.
 
 Try **Rhythmic → CM Kleer Arp**. Hold one bass note, choose **Rhythm → Clock → Host** and change the Dwarf tempo. The arpeggiator and delay follow the tempo. JT’s **Sync** controls when a note starts, so you can leave it off while using the host clock.
 
@@ -118,13 +138,13 @@ On ARM64, the [tracker](jt/tracker.c) uses NEON to check several possible period
 
 ## Test results and limitations
 
-**On MOD Dwarf**, both plug-ins worked together in a playing test. CPU load varied by patch and stayed manageable with the sounds tested. Check the Dwarf’s CPU meter with your own pedalboard, especially when using unison, long releases or reverb.
+**On MOD Dwarf**, development builds of the pair were tested with a bass guitar. The release packages have separate offline tests. CPU load varies by patch. Check the Dwarf’s CPU meter with your own pedalboard, especially when using unison, long releases or reverb.
 
-**In a desktop test** with 24 recorded bass notes, the first pitch CV appeared **31–83 ms after the JT trigger**, with a median of **44 ms**. You can hear the string during this interval. One low B recording showed a brief pitch error of about one semitone.
+**In an earlier desktop test** with 24 recorded bass notes, the first pitch CV appeared **31–83 ms after the JT trigger**, with a median of **44 ms**. You can hear the string during this interval. One low B recording showed a brief pitch error of about one semitone.
 
-In a separate [repeated-note test at 120 BPM](docs/measurements/jt-arm64.txt), JT detected **46 of 48 plucks** within 100 ms of each expected beat. With **Crossfade** on, the bass signal returned to full level for every detected pluck.
+In an earlier [repeated-note test at 120 BPM](docs/measurements/jt-arm64.txt), JT detected **46 of 48 plucks** within 100 ms of each expected beat. With **Crossfade** on, the bass signal returned to full level for every detected pluck.
 
-The plug-ins also passed ARM64 tests, and the installer passed tests against a simulated device. We have no measured CPU percentages or end-to-end latency figures for the Dwarf. See [measurements and test methods](docs/TESTS.md).
+The plug-ins also passed ARM64 tests, and the installer passed tests against a simulated device. The [offline CPU measurements](docs/TESTS.md) describe the two processing calls on Dwarf. End-to-end playing latency is unmeasured. See [measurements and test methods](docs/TESTS.md).
 
 ## Downloads and documentation
 
@@ -135,8 +155,11 @@ The files below include the documentation from this branch. If you downloaded th
 | [Helm-Bass-Synth-Suite.zip](downloads/Helm-Bass-Synth-Suite.zip) | USB installer for both plug-ins |
 | [JTBAssMIDI-CV.tar.gz](downloads/JTBAssMIDI-CV.tar.gz) | Tracker and MOD panel |
 | [Helm-Synth-for-bass.tar.gz](downloads/Helm-Synth-for-bass.tar.gz) | Synth, MOD panel and 48 presets |
+| [Helm-Bass-Synth-Suite.modpedalboard](downloads/Helm-Bass-Synth-Suite.modpedalboard) | Example board with three snapshots |
+| [Helm-Bass-Web.html](downloads/Helm-Bass-Web.html) | Standalone offline web player |
+| [Helm-Bass-Web-Source.zip](downloads/Helm-Bass-Web-Source.zip) | Web player source, headers and build instructions |
 | [Source.zip](downloads/Source.zip) | Source code, build scripts, documentation and audio demos |
-| [SHA256SUMS](downloads/SHA256SUMS) | Checksums for all four downloads |
+| [SHA256SUMS](downloads/SHA256SUMS) | Checksums for all seven downloads |
 
 [Playing and control guide](docs/CONTROLS.md) · [Build and test instructions](docs/BUILD.md) · [User guide in Finnish](docs/FI.md) · [Release notes](RELEASE.md)
 

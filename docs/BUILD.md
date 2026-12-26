@@ -12,9 +12,9 @@ bash tools/build.sh
 bash tools/native.sh
 ```
 
-The build produces `build/JTBassMIDICVFast.lv2` and `build/HelmBassLiveFast.lv2` for the local machine. The bundle directories and LV2 URIs are stable internal identifiers. The MOD editor displays **JT Bass MIDI CV** and **Helm Synth for bass**. Set `LV2_INCLUDE` to a directory containing `lv2/core/lv2.h` if the headers are outside the system include path. Set `JOBS` to limit parallel compiler jobs.
+The build produces `build/JTBassMIDICVFast.lv2` and `build/HelmBassLiveFast.lv2` for the local machine. The bundle directories and LV2 URIs are stable internal identifiers. The MOD editor displays **JT Bass MIDI CV** and **Helm Bass**. Set `LV2_INCLUDE` to a directory containing `lv2/core/lv2.h` if the headers are outside the system include path. Set `JOBS` to limit parallel compiler jobs.
 
-The native tests use an LV2 host built from the included C++ sources. They check the engine, clock, rhythm, preset audio at two gate lengths and both plug-ins processing the bundled WAV. With rdflib installed, the tests also parse the bank definitions and check preset ranges. The fallback parser reads the preset generator's format for render tests only.
+The native tests use an LV2 host built from the included C++ sources. They check the engine, clock, rhythm, both Morph modes at 44.1, 48 and 96 kHz, preset audio at two gate lengths and both plug-ins processing the bundled WAV with JT Crossfade on and off. With rdflib installed, the tests also parse the bank definitions and check preset ranges. The fallback parser reads the preset generator's format for render tests only.
 
 The build runs `helm/dwarf/generate.py` from its own directory to rebuild the port IDs and preset metadata from the included patches. The MOD panels are checked in. Edit the JT panel directly in its LV2 directory. To regenerate the Helm panel after a layout change, use `python3 -B helm/ui/panel.py build/HelmBassLiveFast.lv2` with rdflib. Review the generated icon and MOD metadata. Copy the updated icon into `helm/ui/generated/` and the MOD metadata into `helm/ui/modgui.ttl` before rebuilding. Edit the panel CSS and JavaScript in `helm/ui/`.
 
@@ -26,7 +26,15 @@ On Linux x86-64, use Docker and the native dependencies above. The wrapper uses 
 bash tools/dwarf.sh
 ```
 
-The wrapper checks the ELF architecture and required GLIBC versions, then writes the two individual `.tar.gz` files in `build/`. The distributed Dwarf archives are the output of the published MOD Cloud Builder recipes for [JT](https://github.com/awkinnunen/audio-plugins/blob/72e99a4d08c5eb2c20693a8682e0fb06603686f6/docs/mod-builder/jt-bass-cv.mk) and [Helm](https://github.com/awkinnunen/audio-plugins/blob/72e99a4d08c5eb2c20693a8682e0fb06603686f6/docs/mod-builder/helm-bass.mk). These recipes fetch the earlier wave logo release and apply the changes now present in this tree. The component archives retain that release’s original credit files. See the updated NOTICE.md in this suite for the current LV2 versions. This combined Docker wrapper still needs a clean run with Docker. Test replacement binaries on ARM64 before distributing them.
+The wrapper checks the ELF architecture and required GLIBC versions, then writes two archives in build/. The published Dwarf packages use an AArch64 GCC 6.4 toolchain and require GLIBC 2.17. Both plug-ins are LV2 2.2. Test new binaries on ARM64 before distributing them.
+
+## Builder and pedalboard
+
+See the [builder recipes](../mod-plugin-builder/README.md). For new bundles, run `python3 tools/board.py build build` after building, then follow the [board export instructions](../example/README.md). The packer expects downloads/Helm-Bass-Synth-Suite.modpedalboard to be available.
+
+## Web and panel help
+
+The MOD panels use native titles. After generating the panels or updating web/hints.js, run `node tools/hints.cjs` before building the bundles. Follow [the web instructions](../web/README.md) to create the public HTML and source archive in build/web. Use Node.js 20 or later for the checks.
 
 ## Package the release
 
@@ -60,4 +68,4 @@ Replace `/path/to/takes` with your own folder. In the native build directory at 
 
 ## GitHub release
 
-This release runs on a push to main with the exact commit message `Release Helm Bass Synth Suite 1.0.0 MOD update`. It can also be started manually from main with **Actions → Release Helm Bass Synth Suite → Run workflow**, or by pushing the **v1.0.0-mod.1** tag. Use one method per release. The workflow tests a fresh x86-64 build and the distributed ARM64 binaries on GitHub-hosted Linux runners. Both checks must pass before the release job attaches the five prepared files. The release step needs write access to contents via the repository workflow token.
+The release workflow runs on a push to main with the exact commit message `Release Helm Bass Synth Suite 1.1.0`. It can also be started manually from main with **Actions → Release Helm Bass Synth Suite → Run workflow**, or by pushing the **v1.1.0** tag. Use one method per release. The workflow tests a fresh x86-64 build and the distributed ARM64 binaries on GitHub-hosted Linux runners. Both checks must pass before the release job attaches the eight prepared files. The release step needs write access to contents via the repository workflow token.

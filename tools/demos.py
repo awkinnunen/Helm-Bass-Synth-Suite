@@ -43,21 +43,24 @@ def wav(file, left, right):
         w.writeframes(array("h",(round(x*gain*32767) for pair in zip(left,right) for x in pair)).tobytes())
 
 
-def values(patch):
+def values(patch, morph=0, crossfade=True):
     jt=[0,0,0,1,1,1,0,-48,.7,2,0,-1,0,0,0,0,0,2.5,5,0,1,2,55,0,0,60,0,0,0,1,10,120,0]
     meta=Path("helm/dwarf/metadata")
     ports=re.findall(r'lv2:index (\d+) ; lv2:symbol "([^"]+)"',(meta/"helm.ttl").read_text())
     rows=(meta/"presets.ttl").read_text().split(" a pset:Preset ;")[1:]
     row,=[r for r in rows if f'rdfs:label "{patch}"' in r]
     settings=dict(re.findall(r'lv2:symbol "([^"]+)" ; pset:value ([-+\d.eE]+)',row))
-    assert len(settings)==165 and float(settings["mode"])==3 and len(ports)==176
-    settings.update(clock_source=1, host_bpm=120)
+    assert len(settings)==179 and float(settings["mode"])==3 and len(ports)==191
+    jt[29]=int(crossfade)
+    if not crossfade:
+        settings.update(fade=0,blend=0)
+    settings.update(clock_source=1, host_bpm=120, morph_mode=morph)
     data=jt+[settings.get(k,0) for i,k in sorted(ports,key=lambda t:int(t[0])) if int(i)]
     (out/"params.txt").write_text(" ".join(map(str,data)))
 
 
-def play(patch, source, runs):
-    values(patch)
+def play(patch, source, runs, morph=0, crossfade=True):
+    values(patch, morph, crossfade)
     times = []
     x=array('f',source+[0.]*(-len(source)%block)).tobytes()
     for _ in range(runs):
@@ -68,7 +71,8 @@ def play(patch, source, runs):
             raise RuntimeError(proc.stderr.decode())
         times.append(list(map(float,proc.stderr.split())))
     jt,helm=[statistics.median(c) for c in zip(*times)]
-    print(f"{patch}    JT {jt:.2f}%    Helm {helm:.2f}%    median pair {statistics.median(sum(t) for t in times):.2f}%")
+    name=patch if crossfade else f"{patch} {('Off','Waveform','Harmonic')[morph]}"
+    print(f"{name}    JT {jt:.2f}%    Helm {helm:.2f}%    median pair {statistics.median(sum(t) for t in times):.2f}%")
     trace=array("f",proc.stdout)
     assert len(trace)==len(x)//4*7
     return [trace[i::7] for i in range(7)]
@@ -81,6 +85,11 @@ if len(sys.argv)==2 and sys.argv[1]=="--smoke":
     for patch in ("MT Filtered Bass 1","CM Kleer Arp","SF Brass Soft Stutter"):
         play(patch, riff, 1)
     print("PASS five-cable test using the included bass riff")
+    off,waveform,harmonic=[play("MT Filtered Bass 1",riff,1,kind,False) for kind in (0,1,2)]
+    assert off[2:]==waveform[2:]==harmonic[2:]
+    for a,b in [(off,waveform),(off,harmonic),(waveform,harmonic)]:
+        assert max(abs(x-y) for x,y in zip(a[0],b[0]))>.001
+    print("PASS both Morph methods with JT Crossfade off and identical tracker outputs")
     sys.exit(0)
 
 if len(sys.argv)!=2:

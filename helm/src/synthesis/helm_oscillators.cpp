@@ -185,6 +185,14 @@ namespace mopo {
     int voices1 = utils::iclamp(input(kUnisonVoices1)->source->buffer[0], 1, MAX_UNISON);
     int voices2 = utils::iclamp(input(kUnisonVoices2)->source->buffer[0], 1, MAX_UNISON);
 
+    morph_active_ = morph_ && morph_->playing() && buffer_size_ <= 64;
+    if (morph_active_) {
+      for (int v=0; v<voices1; ++v) {
+        const int64_t inc = int64_t(oscillator1_phase_diffs_[0]) + detune_diffs1_[v];
+        morph_band_[v] = inc>0 && inc<=INT_MAX ? morph_->bandwidth(int(inc)) : 0.f;
+      }
+    }
+
     utils::zeroBuffer(oscillator1_totals_, buffer_size_);
     utils::zeroBuffer(oscillator2_totals_, buffer_size_);
 

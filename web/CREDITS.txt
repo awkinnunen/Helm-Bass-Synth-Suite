@@ -1,0 +1,6 @@
+Helm Bass Web 1.1.0
+File player and WebAssembly adaptation of JT Bass MIDI CV and Helm Bass.
+GPL-3.0-or-later. Source and build instructions are in Helm-Bass-Web-Source.zip.
+Bass riff uses the CC0 demo from the suite. Recordings opened in the player
+remain on your device and retain their original rights.
+See below for the original projects, factory sounds and license.

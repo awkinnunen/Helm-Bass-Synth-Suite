@@ -67,6 +67,15 @@ namespace mopo {
     }
   }
 
+  void ProcessorRouter::refreshSchedule(const RenderBlock& block) {
+    active_order_.clear();
+    for (Processor* processor : local_order_)
+      if (processor->enabled())
+        active_order_.push_back(processor);
+    planned_changes_ = local_changes_;
+    planned_switches_ = block.switch_revision;
+  }
+
   void ProcessorRouter::process() {
     updateAllProcessors();
 
@@ -75,11 +84,19 @@ namespace mopo {
     for (int i = 0; i < num_feedbacks; ++i)
       local_feedback_order_[i]->refreshOutput();
 
-    // Run all the main processors.
-    int num_processors = local_order_.size();
-    for (int i = 0; i < num_processors; ++i) {
-      if (local_order_[i]->enabled())
-        local_order_[i]->process();
+    // Controls switch processors between renders. Avoid chasing all the
+    // disabled modulation paths in each voice on every CV segment.
+    const RenderBlock* block = samples_to_process_.block;
+    if (block && local_order_.size() <= active_order_.capacity()) {
+      if (planned_changes_ != local_changes_ || planned_switches_ != block->switch_revision)
+        refreshSchedule(*block);
+      for (Processor* processor : active_order_)
+        processor->process();
+    }
+    else {
+      for (Processor* processor : local_order_)
+        if (processor->enabled())
+          processor->process();
     }
 
     // Store the outputs into the Feedback objects for next time.
@@ -88,7 +105,7 @@ namespace mopo {
         local_feedback_order_[i]->process();
     }
 
-    MOPO_ASSERT(num_processors != 0);
+    MOPO_ASSERT(!local_order_.empty());
   }
 
   void ProcessorRouter::destroy() {
@@ -125,6 +142,11 @@ namespace mopo {
     int num_feedbacks = local_feedback_order_.size();
     for (int i = 0; i < num_feedbacks; ++i)
       local_feedback_order_[i]->setBufferSize(buffer_size, block);
+
+    if (block) {
+      active_order_.reserve(local_order_.size());
+      refreshSchedule(*block);
+    }
   }
 
   void ProcessorRouter::addProcessor(Processor* processor) {

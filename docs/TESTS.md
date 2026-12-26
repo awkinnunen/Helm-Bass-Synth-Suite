@@ -2,7 +2,39 @@
 
 ## Playing on MOD Dwarf
 
-JTBAssMIDI CV and Helm Synth for bass worked together on a physical MOD Dwarf. CPU load varied by patch and was manageable during the playing test. Per-patch CPU percentages and end-to-end latency measurements for the Dwarf are unavailable. The timing and CPU figures below come from a Linux desktop.
+Development builds, including Morph, were played on a physical Dwarf. The historical tests below describe the versions used for each measurement. The release bundles were checked offline, with a simulated installer and with ARM emulation. Extended listening and end-to-end latency measurements remain open.
+
+## Morph tests · 26 December 2026
+
+The [LV2 test](../tests/morph.cpp) passed on Linux and under AArch64 QEMU at 44.1, 48 and 96 kHz. It measures the spectrum of the processed signal, including the 32nd harmonic. It checks capture timing, phase rotation, tilt, odd harmonics, protected partials, freeze and recapture, envelope, sweep direction and curve, JT octave matching, silent input and leaving JT Live. It uses block sizes from 1 to 256 samples.
+
+Both packaged ARM64 libraries also processed the [included recording](audio/01-input.wav) together in QEMU at 48 kHz. With JT Crossfade off, the three Morph modes produced different audio with identical JT signals. With Morph off, the native output for all three board snapshots matched the earlier native build sample for sample, including when a host only connected the original ports.
+
+| Morph mode | Median Helm processing time as a percentage of audio duration on desktop |
+| --- | ---: |
+| Off | 1.113% |
+| Waveform | 1.162% |
+| Harmonic, 32 partials | 1.172% |
+
+The native host timed Helm alone using MT Filtered Bass 1, 48 kHz, 128 frames, JT Crossfade off, Fade ms 0 and Keep bass 0. Each mode had a warm-up and 12 timed renders in rotating order. These figures describe average processing time on the test computer. They do not predict Dwarf load or peak callback time. Harmonic builds one partial per eight samples and reuses the tables during the sweep. At 48 kHz the full table takes about 5.3 ms of audio to prepare after capture. Pitch detection runs separately.
+
+## Dwarf measurements · 16 December 2026
+
+The five-second bass demo ran through the installed DSP libraries in an offline host on Dwarf at 48 kHz with 128-frame buffers. The host timed the processing thread on CPU 3, with audio, four CV connections and MIDI. The two middle columns show CPU time divided by audio duration, expressed as a percentage of one core. Each is a single run. The last column is a separate reading of the whole Dwarf board in the final snapshot recall test at 256 frames. The test did not inject the demo into the live signal path.
+
+| Snapshot | JT | Helm | Live board DSP |
+|---|---:|---:|---:|
+| MT Filtered Bass 1 | 5.19% | 55.05% | 53.6% |
+| CM Kleer Arp | 5.05% | 40.72% | 45.5% |
+| SF Brass Soft Stutter | 5.09% | 50.10% | 52.8% |
+
+Each snapshot uses one unison voice per oscillator, no internal reverb and 80% of the original output control value. The factory presets remain unchanged. Reloading a factory preset restores the original values and may increase CPU use. In the same offline test, the unmodified pairs used 81.8%, 66.1% and 75.7% of a core respectively.
+
+During the initial hardware trials the XRUN counter rose by 15 with the full presets and another 12 during the first lighter-board trial including the return to the previous board. In a repeat without probing JACK connections during each snapshot, the counter stayed at 27. All nine connections and all 189 parameter values in each snapshot matched. The cause of the earlier overruns is unresolved. Allow headroom and test at performance levels before using the board live.
+
+To recreate the offline inputs, build the board and run `python3 tests/board_inputs.py`. Compile tests/pair.cpp with DWARF_PROFILE defined on AArch64. Supply the two libraries and the corresponding settings file, then feed riff.f32 to standard input. The host writes audio traces to standard output and reports the two percentages on standard error.
+
+Both final ARM64 bundles passed the three-sound pairing test under QEMU. The ARM64 synth passed the clock and rhythm tests and all 48 original sounds at both gate lengths without detected clipping. The panel test covered the new Default preset as well.
 
 ## A bass attack and the first pitch estimate
 
@@ -39,10 +71,12 @@ The first line in the [pair log](measurements/pair-linux.txt) covers the longer 
 
 ## MOD panels
 
-Chromium tests with [MOD UI](https://github.com/mod-audio/mod-ui/tree/11f8f52653e69996ad95b30168bb4798a748c6a3) exercised the two JT pages, 21 controls, note and envelope meters, and MIDI release. The Helm test covered eight pages, 166 controls, eight jacks, 48 presets, the user bank, host tempo, waveform selection and bypass. See the [panel test run](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/actions/runs/49380591532).
+Earlier Chromium tests with [MOD UI](https://github.com/mod-audio/mod-ui/tree/11f8f52653e69996ad95b30168bb4798a748c6a3) exercised the two JT pages, 21 controls, note and envelope meters, and MIDI release. The Helm test covered eight pages, 166 controls, eight jacks, 48 presets, the user bank, host tempo, waveform selection and bypass. See the [panel test run](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/actions/runs/49380591532).
+
+For Helm 0.18 the MOD scanner found 181 control inputs including host BPM, two monitored outputs and 49 preset entries. A separate test with a simulated panel DOM exercised all nine tabs, 180 visible controls, the 11 Morph knobs, capture and Freeze status, and 32 harmonic bars. The new browser test still needs a full run. The existing screenshots show the earlier panel.
 
 ## Physical Dwarf checklist
 
-Start with an empty pedalboard and preview the installation with `--dry-run`. After installation, confirm both panels, 48 presets and all five cables. Check a sustained low B, repeated eighth notes and slides. Change host BPM with CM Kleer Arp, then switch to SF Brass Soft Stutter. Check load, audible clicks and dropouts. Save the new board, reload it and verify the connections. Measure input-to-output latency with a recorded reference and the device outputs.
+Start with an empty pedalboard and preview the installation with `--dry-run`. After installation, confirm both panels, 48 presets and all five cables. Check a sustained low B, repeated eighth notes and slides. Change host BPM with CM Kleer Arp, then switch to SF Brass Soft Stutter. Check load, audible clicks and dropouts. Save the new board, reload it and verify the connections. Measure input-to-output latency with a recorded reference and the device outputs. Compare Morph Off, Waveform and Harmonic on the same patch with JT Crossfade off. Check capture, Freeze, Split, low notes, screen layout, peak CPU and dropouts.
 
 See [build and test instructions](BUILD.md) for the automated checks.

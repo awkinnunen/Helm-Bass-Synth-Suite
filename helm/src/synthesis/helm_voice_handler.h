@@ -21,18 +21,21 @@
 #include "mopo.h"
 #include "helm_common.h"
 #include "helm_module.h"
+#include "bass_morph.h"
 
 #include <vector>
 
 namespace mopo {
   // Owned per engine. The LV2 wrapper renders blocks of at most 64 frames in Live mode.
   struct BassFrame {
+    BassMorph morph;
     bool routed = false;
     float depth[20] = {};
     unsigned stutterEpoch = 0;
     bool active = false;
     bool filterLock = false;
     unsigned attackId = 0;
+    bool repeated = false;
     float audio[64] = {}, mix[64] = {};
   };
   class BypassRouter;
@@ -94,9 +97,8 @@ namespace mopo {
       Output* beats_per_second_;
 
       Processor* note_from_center_;
-      Gate* choose_pitch_wheel_;
-      Value* mod_wheel_amounts_[mopo::NUM_MIDI_CHANNELS];
-      Value* pitch_wheel_amounts_[mopo::NUM_MIDI_CHANNELS];
+      mopo_float mod_wheel_amounts_[mopo::NUM_MIDI_CHANNELS]{};
+      mopo_float pitch_wheel_amounts_[mopo::NUM_MIDI_CHANNELS]{};
       Processor* current_frequency_;
       Envelope* amplitude_envelope_;
       Processor* amplitude_;

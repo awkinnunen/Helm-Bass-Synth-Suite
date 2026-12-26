@@ -181,7 +181,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-1> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-live> ; rdfs:label "Live Synth" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -348,7 +362,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-2> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-live> ; rdfs:label "Live Blend" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -515,7 +543,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-3> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-live> ; rdfs:label "Round Bass" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 0.0 ],
@@ -682,7 +724,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-4> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-live> ; rdfs:label "Glass Pluck" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 0.0 ],
@@ -849,7 +905,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-5> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-live> ; rdfs:label "Slow Octave" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -1016,7 +1086,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-6> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-live> ; rdfs:label "CV Gate Bass" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 1.0 ],
@@ -1183,7 +1267,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-7> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-live> ; rdfs:label "CV Pulse" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 2.0 ],
@@ -1350,7 +1448,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-8> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Mikolis, adapted for JT Live and gain-matched." ; rdfs:label "CM Grit Bass" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -1517,7 +1629,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-9> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Mikolis, adapted for JT Live and gain-matched." ; rdfs:label "CM Subsine" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -1684,7 +1810,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-10> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Matt Tytel, adapted for JT Live and gain-matched." ; rdfs:label "MT Filtered Bass 1" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -1851,7 +1991,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-11> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by SF, adapted for JT Live and gain-matched." ; rdfs:label "SF Bass Picked" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -2018,7 +2172,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-12> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by SF, adapted for JT Live and gain-matched." ; rdfs:label "SF Contrabass" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -2185,7 +2353,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-13> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by SF, adapted for JT Live and gain-matched." ; rdfs:label "SF Double Bass" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -2352,7 +2534,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-14> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Hard Bass 1" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -2519,7 +2715,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-15> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Hard Bass 2" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -2686,7 +2896,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-16> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Hard Bass 3" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -2853,7 +3077,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-17> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Hard Bass 4" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -3020,7 +3258,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-18> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Hard Bass 5" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -3187,7 +3439,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-19> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Hard Bass 6" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -3354,7 +3620,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-20> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Terror Bass 1" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -3521,7 +3801,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-21> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Terror Bass 2" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -3688,7 +3982,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-22> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Terror Bass 4" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -3855,7 +4163,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-23> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Timpani Digital Bass" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -4022,7 +4344,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-24> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Mikolis, adapted for JT Live and gain-matched." ; rdfs:label "CM Diddly" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -4189,7 +4525,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-25> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-synth> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Hard Bass 11" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -4356,7 +4706,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-26> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-rhythmic> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Mikolis, adapted for JT Live and gain-matched." ; rdfs:label "CM Kleer Arp" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -4523,7 +4887,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 2.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-27> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-rhythmic> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by SF, adapted for JT Live and gain-matched." ; rdfs:label "SF Arp 1" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -4690,7 +5068,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 7.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 7.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-28> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-rhythmic> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Random Chip Bass" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -4857,7 +5249,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 11.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 11.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-29> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-rhythmic> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Digital Cello Arp" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -5024,7 +5430,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 11.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 11.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-30> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-rhythmic> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by SF, adapted for JT Live and gain-matched." ; rdfs:label "SF Brass Soft Stutter" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -5191,7 +5611,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-31> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-rhythmic> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Terror Bass 3" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -5358,7 +5792,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 0.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 11.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 11.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-32> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-lead> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Mikolis, adapted for JT Live and gain-matched." ; rdfs:label "CM Monstah Lead" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -5525,7 +5973,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 2.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 8.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 8.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-33> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-lead> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Mikolis, adapted for JT Live and gain-matched." ; rdfs:label "CM Supersaw" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -5692,7 +6154,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 8.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 8.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-34> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-lead> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Hard Lead 1" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -5859,7 +6335,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-35> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-lead> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Ones & Zeros, adapted for JT Live and gain-matched." ; rdfs:label "OZ Gold" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -6026,7 +6516,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-36> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-lead> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Ones & Zeros, adapted for JT Live and gain-matched." ; rdfs:label "OZ Platinum" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -6193,7 +6697,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-37> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-lead> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Sf, adapted for JT Live and gain-matched." ; rdfs:label "SF Clarinet" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -6360,7 +6878,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-38> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-lead> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by SF, adapted for JT Live and gain-matched." ; rdfs:label "SF Pizz" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -6527,7 +7059,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-39> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-pad> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Cris Owl Alvarez, adapted for JT Live and gain-matched." ; rdfs:label "COA Crispy Pad Organ" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -6694,7 +7240,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-40> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-pad> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Matt Tytel, adapted for JT Live and gain-matched." ; rdfs:label "MT Stuck in the Basement" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -6861,7 +7421,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-41> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-pad> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by SF, adapted for JT Live and gain-matched." ; rdfs:label "SF OSC 2" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -7028,7 +7602,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-42> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-keys> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Mikolis, adapted for JT Live and gain-matched." ; rdfs:label "CM Bells" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -7195,7 +7783,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 2.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-43> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-keys> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Matt Tytel, adapted for JT Live and gain-matched." ; rdfs:label "MT Toy Piano" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -7362,7 +7964,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-44> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-keys> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Ones & Zeros, adapted for JT Live and gain-matched." ; rdfs:label "OZ Homebase" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -7529,7 +8145,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-45> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-keys> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by Ones & Zeros, adapted for JT Live and gain-matched." ; rdfs:label "OZ Prarie" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -7696,7 +8326,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 7.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 7.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-46> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-keys> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by SF, adapted for JT Live and gain-matched." ; rdfs:label "SF Brass Soft" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -7863,7 +8507,21 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .
 
 <urn:helm-bass:mod-dwarf:live-fast:preset-47> a pset:Preset ; lv2:appliesTo <urn:helm-bass:mod-dwarf:live-fast> ; pset:bank <urn:helm-bass:mod-dwarf:live-fast:bank-keys> ; doap:license <https://creativecommons.org/licenses/by/4.0/> ; rdfs:comment "Helm factory patch by SF, adapted for JT Live and gain-matched." ; rdfs:label "SF Celesta" ;
   lv2:port [ lv2:symbol "mode" ; pset:value 3.0 ],
@@ -8030,4 +8688,18 @@
   [ lv2:symbol "mx_cross_mod" ; pset:value 0.0 ],
   [ lv2:symbol "mx_cross_steps" ; pset:value 0.0 ],
   [ lv2:symbol "delay_sync" ; pset:value 1.0 ],
-  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ] .
+  [ lv2:symbol "delay_tempo" ; pset:value 9.0 ],
+  [ lv2:symbol "morph_mode" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_freeze" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_octave" ; pset:value 1.0 ],
+  [ lv2:symbol "morph_delay" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_start" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_amount" ; pset:value 70.0 ],
+  [ lv2:symbol "morph_time" ; pset:value 150.0 ],
+  [ lv2:symbol "morph_curve" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_env" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_phase" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_split" ; pset:value 3.0 ],
+  [ lv2:symbol "morph_partials" ; pset:value 32.0 ],
+  [ lv2:symbol "morph_balance" ; pset:value 0.0 ],
+  [ lv2:symbol "morph_tilt" ; pset:value 0.0 ] .

@@ -1,0 +1,3538 @@
+{
+ "jt.enabled": [
+  3,
+  "Enabled",
+  0.0,
+  1.0,
+  1.0,
+  [],
+  true,
+  "",
+  true,
+  ""
+ ],
+ "jt.thru": [
+  4,
+  "Thru",
+  0.0,
+  1.0,
+  1.0,
+  [],
+  false,
+  "",
+  false,
+  "Level of the bass passed through to the audio output."
+ ],
+ "jt.channel": [
+  5,
+  "Channel",
+  1.0,
+  16.0,
+  1.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "jt.octave": [
+  6,
+  "Octave",
+  -1.0,
+  2.0,
+  0.0,
+  [
+   [
+    -1.0,
+    "-1"
+   ],
+   [
+    0.0,
+    "0"
+   ],
+   [
+    1.0,
+    "+1"
+   ],
+   [
+    2.0,
+    "+2"
+   ]
+  ],
+  true,
+  "",
+  false,
+  "Octaves for Pitch CV and MIDI. Audio, Envelope and Trigger are unchanged."
+ ],
+ "jt.sensitivity": [
+  7,
+  "Gate Threshold",
+  -80.0,
+  -10.0,
+  -48.0,
+  [],
+  false,
+  "dB",
+  false,
+  ""
+ ],
+ "jt.dynamics": [
+  8,
+  "Dynamics",
+  0.0,
+  1.0,
+  0.699999988079071,
+  [],
+  false,
+  "",
+  false,
+  "0 sends every note at velocity 100; 1 follows your picking strength fully."
+ ],
+ "jt.bend_range": [
+  9,
+  "Bend Range",
+  0.0,
+  24.0,
+  2.0,
+  [],
+  true,
+  "semi",
+  false,
+  "Set this to the receiving synth's pitch-bend range. 0 turns pitch bend off and quantises to the nearest note."
+ ],
+ "jt.hold": [
+  10,
+  "Hold",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  true,
+  "",
+  true,
+  "Keeps the note sounding after the string stops. Hold Mode sets what ends it: a different note (Normal), only Release (Latch), or Stack, where new notes are added on top until Release."
+ ],
+ "jt.release": [
+  12,
+  "Release",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  true,
+  "",
+  true,
+  "Momentary: ends the sounding note (for example one kept by Hold). The string is ignored until the next pluck."
+ ],
+ "jt.hold_mode": [
+  13,
+  "Hold Mode",
+  0.0,
+  2.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Normal"
+   ],
+   [
+    1.0,
+    "Latch"
+   ],
+   [
+    2.0,
+    "Stack"
+   ]
+  ],
+  true,
+  "",
+  false,
+  "How Hold behaves. Normal: the held note sustains until a different note is played. Latch: the held note sustains until Release; other notes are ignored. Stack: each new note is added on top of the held ones (up to three; the oldest is dropped) until Release, so you can build a chord one note at a time. No pitch bend in Stack."
+ ],
+ "jt.env_gain": [
+  17,
+  "Envelope gain",
+  0.10000000149011612,
+  10.0,
+  2.5,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "jt.pulse_ms": [
+  18,
+  "Pulse length (ms)",
+  1.0,
+  25.0,
+  5.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "jt.sync": [
+  19,
+  "Trigger on pitch lock",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  true,
+  "",
+  true,
+  ""
+ ],
+ "jt.predict": [
+  20,
+  "MIDI confirmation",
+  0.0,
+  1.0,
+  1.0,
+  [],
+  true,
+  "",
+  true,
+  ""
+ ],
+ "jt.slew": [
+  21,
+  "Pitch glide (ms)",
+  0.0,
+  20.0,
+  2.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "jt.repluck": [
+  22,
+  "Repluck sensitivity",
+  0.0,
+  100.0,
+  55.0,
+  [],
+  false,
+  "",
+  false,
+  "Sensitivity to a new pluck over a ringing note. Turn down for fewer double attacks. Zero disables the additional detector."
+ ],
+ "jt.thru_fx": [
+  24,
+  "Thru FX",
+  0.0,
+  2.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Clean"
+   ],
+   [
+    1.0,
+    "Fuzz"
+   ],
+   [
+    2.0,
+    "Fuzz + Env"
+   ]
+  ],
+  true,
+  "",
+  false,
+  "Color the audio out only. Fuzz shares Helm's filter. Fuzz + Env adds a resonant lowpass driven by the clean bass."
+ ],
+ "jt.fuzz_mix": [
+  25,
+  "Fuzz Mix (%)",
+  0.0,
+  100.0,
+  60.0,
+  [],
+  false,
+  "",
+  false,
+  "Blend the selected effect with clean bass before Thru level."
+ ],
+ "jt.out_gain": [
+  28,
+  "Audio Out Gain",
+  -24.0,
+  18.0,
+  0.0,
+  [],
+  false,
+  "dB",
+  false,
+  "Output gain in dB after Thru FX and Thru. Does not change the detector, MIDI or CV levels."
+ ],
+ "jt.crossfade": [
+  29,
+  "Crossfade",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  true,
+  "",
+  true,
+  "Takes effect on the next pluck. Connect Synth Fade CV to Helm Synth for bass."
+ ],
+ "jt.synth_in": [
+  30,
+  "Synth Fade In",
+  0.0,
+  120.0,
+  10.0,
+  [],
+  false,
+  "ms",
+  false,
+  "Synth Fade CV rise from pitch lock. Zero opens immediately."
+ ],
+ "jt.bass_out": [
+  31,
+  "Bass Fade Out",
+  0.0,
+  300.0,
+  120.0,
+  [],
+  false,
+  "ms",
+  false,
+  "Audio out fade after first pitch lock, in ms. Zero closes immediately."
+ ],
+ "helm.mode": [
+  39,
+  "Input",
+  0.0,
+  3.0,
+  3.0,
+  [
+   [
+    0.0,
+    "MIDI"
+   ],
+   [
+    1.0,
+    "CV Gate"
+   ],
+   [
+    2.0,
+    "CV Trigger"
+   ],
+   [
+    3.0,
+    "JT Live"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.shift": [
+  40,
+  "CV Transpose (st)",
+  -24.0,
+  24.0,
+  0.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.length": [
+  41,
+  "Trigger Length (ms)",
+  5.0,
+  3000.0,
+  240.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.env_amp": [
+  42,
+  "Envelope to Level",
+  0.0,
+  1.0,
+  0.5,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.env_cut": [
+  43,
+  "Envelope to Cutoff (st)",
+  -72.0,
+  72.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.voices": [
+  44,
+  "MIDI Voices",
+  1.0,
+  8.0,
+  1.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.bend": [
+  45,
+  "MIDI Bend (st)",
+  1.0,
+  24.0,
+  2.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.velocity": [
+  46,
+  "Velocity",
+  -1.0,
+  1.0,
+  0.6499999761581421,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.wave1": [
+  47,
+  "Osc 1 Wave",
+  0.0,
+  10.0,
+  4.0,
+  [
+   [
+    0.0,
+    "Sine"
+   ],
+   [
+    1.0,
+    "Triangle"
+   ],
+   [
+    2.0,
+    "Square"
+   ],
+   [
+    3.0,
+    "Saw down"
+   ],
+   [
+    4.0,
+    "Saw up"
+   ],
+   [
+    5.0,
+    "3 steps"
+   ],
+   [
+    6.0,
+    "4 steps"
+   ],
+   [
+    7.0,
+    "8 steps"
+   ],
+   [
+    8.0,
+    "3 pyramid"
+   ],
+   [
+    9.0,
+    "5 pyramid"
+   ],
+   [
+    10.0,
+    "9 pyramid"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.wave2": [
+  48,
+  "Osc 2 Wave",
+  0.0,
+  10.0,
+  2.0,
+  [
+   [
+    0.0,
+    "Sine"
+   ],
+   [
+    1.0,
+    "Triangle"
+   ],
+   [
+    2.0,
+    "Square"
+   ],
+   [
+    3.0,
+    "Saw down"
+   ],
+   [
+    4.0,
+    "Saw up"
+   ],
+   [
+    5.0,
+    "3 steps"
+   ],
+   [
+    6.0,
+    "4 steps"
+   ],
+   [
+    7.0,
+    "8 steps"
+   ],
+   [
+    8.0,
+    "3 pyramid"
+   ],
+   [
+    9.0,
+    "5 pyramid"
+   ],
+   [
+    10.0,
+    "9 pyramid"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc2": [
+  49,
+  "Osc 2 Level",
+  0.0,
+  1.0,
+  0.3199999928474426,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.tune": [
+  50,
+  "Osc 2 Detune (ct)",
+  -100.0,
+  100.0,
+  4.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.octave": [
+  51,
+  "Osc 2 Octave",
+  -2.0,
+  2.0,
+  0.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.sub": [
+  52,
+  "Sub Level",
+  0.0,
+  1.0,
+  0.15000000596046448,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.cross": [
+  53,
+  "Cross Mod",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.cut": [
+  54,
+  "Cutoff (MIDI)",
+  28.0,
+  127.0,
+  74.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.res": [
+  55,
+  "Resonance",
+  0.0,
+  1.0,
+  0.23999999463558197,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.sweep": [
+  56,
+  "Filter Sweep (st)",
+  -72.0,
+  72.0,
+  24.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.decay": [
+  57,
+  "Filter Decay (ms)",
+  10.0,
+  4000.0,
+  230.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.attack": [
+  58,
+  "Attack (ms)",
+  0.0,
+  3000.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.release": [
+  59,
+  "Release (ms)",
+  0.0,
+  4000.0,
+  110.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.space": [
+  60,
+  "Reverb Mix",
+  0.0,
+  0.699999988079071,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.level": [
+  61,
+  "Output",
+  0.0,
+  1.0,
+  0.41999998688697815,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.fade": [
+  62,
+  "Fade to synth (ms)",
+  0.0,
+  60.0,
+  10.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.direct": [
+  63,
+  "Attack level",
+  0.0,
+  3.0,
+  1.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.blend": [
+  64,
+  "Keep bass",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_1_volume": [
+  65,
+  "Osc 1 Level",
+  0.0,
+  1.0,
+  0.547722578048706,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_1_transpose": [
+  66,
+  "Osc 1 Transpose (st)",
+  -48.0,
+  48.0,
+  0.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_1_tune": [
+  67,
+  "Osc 1 Tune (ct)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_1_unison_voices": [
+  68,
+  "Osc 1 Unison",
+  1.0,
+  15.0,
+  1.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_1_unison_detune": [
+  69,
+  "Osc 1 Spread (ct)",
+  0.0,
+  100.0,
+  10.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.unison_1_harmonize": [
+  70,
+  "Osc 1 Harmonize",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_2_offset": [
+  71,
+  "Osc 2 Transpose (st)",
+  -24.0,
+  24.0,
+  0.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_2_unison_voices": [
+  72,
+  "Osc 2 Unison",
+  1.0,
+  15.0,
+  1.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_2_unison_detune": [
+  73,
+  "Osc 2 Spread (ct)",
+  0.0,
+  100.0,
+  10.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.unison_2_harmonize": [
+  74,
+  "Osc 2 Harmonize",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.sub_waveform": [
+  75,
+  "Sub Wave",
+  0.0,
+  10.0,
+  2.0,
+  [
+   [
+    0.0,
+    "Sine"
+   ],
+   [
+    1.0,
+    "Triangle"
+   ],
+   [
+    2.0,
+    "Square"
+   ],
+   [
+    3.0,
+    "Saw down"
+   ],
+   [
+    4.0,
+    "Saw up"
+   ],
+   [
+    5.0,
+    "3 steps"
+   ],
+   [
+    6.0,
+    "4 steps"
+   ],
+   [
+    7.0,
+    "8 steps"
+   ],
+   [
+    8.0,
+    "3 pyramid"
+   ],
+   [
+    9.0,
+    "5 pyramid"
+   ],
+   [
+    10.0,
+    "9 pyramid"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.sub_octave": [
+  76,
+  "Low Sub",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.sub_shuffle": [
+  77,
+  "Sub Shuffle",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.noise_volume": [
+  78,
+  "Noise",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_feedback_amount": [
+  79,
+  "Feedback",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_feedback_transpose": [
+  80,
+  "Feedback Transpose (st)",
+  -24.0,
+  24.0,
+  0.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_feedback_tune": [
+  81,
+  "Feedback Tune (ct)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.filter_on": [
+  82,
+  "Filter",
+  0.0,
+  1.0,
+  1.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.filter_drive": [
+  83,
+  "Filter Drive (dB)",
+  -12.0,
+  20.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.keytrack": [
+  84,
+  "Key Tracking",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.fil_attack": [
+  85,
+  "Filter Attack (ms)",
+  0.0,
+  4000.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.fil_sustain": [
+  86,
+  "Filter Sustain",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.fil_release": [
+  87,
+  "Filter Release (ms)",
+  0.0,
+  4000.0,
+  2250.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.amp_decay": [
+  88,
+  "Amp Decay (ms)",
+  0.0,
+  4000.0,
+  2250.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.amp_sustain": [
+  89,
+  "Amp Sustain",
+  0.0,
+  1.0,
+  1.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.legato": [
+  90,
+  "Legato",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.portamento_type": [
+  91,
+  "Glide",
+  0.0,
+  2.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "Auto"
+   ],
+   [
+    2.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.portamento": [
+  92,
+  "Glide (ms/oct)",
+  1.953125,
+  500.0,
+  7.8125,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.distortion_on": [
+  93,
+  "Distortion",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.distortion_drive": [
+  94,
+  "Distortion Drive (dB)",
+  -30.0,
+  30.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.delay_on": [
+  95,
+  "Delay",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.delay_frequency": [
+  96,
+  "Delay Time (ms)",
+  31.25,
+  4000.0,
+  250.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.delay_feedback": [
+  97,
+  "Delay Feedback",
+  -0.9800000190734863,
+  0.9800000190734863,
+  0.4000000059604645,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.delay_dry_wet": [
+  98,
+  "Delay Mix",
+  0.0,
+  1.0,
+  0.5,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.reverb_feedback": [
+  99,
+  "Reverb Feedback",
+  0.800000011920929,
+  0.9990000128746033,
+  0.8999999761581421,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.reverb_damping": [
+  100,
+  "Reverb Damping",
+  0.0,
+  1.0,
+  0.5,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.filter_lock": [
+  101,
+  "Filter Lock",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.filter_style": [
+  103,
+  "Filter Style",
+  0.0,
+  2.0,
+  0.0,
+  [
+   [
+    0.0,
+    "12 dB"
+   ],
+   [
+    1.0,
+    "24 dB"
+   ],
+   [
+    2.0,
+    "Shelf"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.filter_shelf": [
+  104,
+  "Shelf Type",
+  0.0,
+  2.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Low"
+   ],
+   [
+    1.0,
+    "Band"
+   ],
+   [
+    2.0,
+    "High"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.filter_blend": [
+  105,
+  "Filter LP / BP / HP",
+  0.0,
+  2.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.distortion_type": [
+  106,
+  "Distortion Type",
+  0.0,
+  3.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Soft clip"
+   ],
+   [
+    1.0,
+    "Hard clip"
+   ],
+   [
+    2.0,
+    "Linear fold"
+   ],
+   [
+    3.0,
+    "Sine fold"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.distortion_mix": [
+  107,
+  "Distortion Mix",
+  0.0,
+  1.0,
+  1.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.beats_per_minute": [
+  108,
+  "Tempo (BPM)",
+  20.0,
+  300.0,
+  120.0,
+  [],
+  false,
+  "BPM",
+  false,
+  ""
+ ],
+ "helm.arp_on": [
+  109,
+  "Arpeggiator",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.arp_pattern": [
+  110,
+  "Arp Pattern",
+  0.0,
+  4.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Up"
+   ],
+   [
+    1.0,
+    "Down"
+   ],
+   [
+    2.0,
+    "Up-down"
+   ],
+   [
+    3.0,
+    "As played"
+   ],
+   [
+    4.0,
+    "Random"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.arp_octaves": [
+  111,
+  "Arp Octaves",
+  1.0,
+  4.0,
+  2.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.arp_gate": [
+  112,
+  "Arp Gate",
+  0.0,
+  1.0,
+  0.5,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.arp_sync": [
+  113,
+  "Arp Sync",
+  0.0,
+  3.0,
+  1.0,
+  [
+   [
+    0.0,
+    "Hz"
+   ],
+   [
+    1.0,
+    "Beat"
+   ],
+   [
+    2.0,
+    "Dotted"
+   ],
+   [
+    3.0,
+    "Triplet"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.arp_tempo": [
+  114,
+  "Arp Division",
+  0.0,
+  11.0,
+  9.0,
+  [
+   [
+    0.0,
+    "32/1"
+   ],
+   [
+    1.0,
+    "16/1"
+   ],
+   [
+    2.0,
+    "8/1"
+   ],
+   [
+    3.0,
+    "4/1"
+   ],
+   [
+    4.0,
+    "2/1"
+   ],
+   [
+    5.0,
+    "1/1"
+   ],
+   [
+    6.0,
+    "1/2"
+   ],
+   [
+    7.0,
+    "1/4"
+   ],
+   [
+    8.0,
+    "1/8"
+   ],
+   [
+    9.0,
+    "1/16"
+   ],
+   [
+    10.0,
+    "1/32"
+   ],
+   [
+    11.0,
+    "1/64"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.arp_frequency": [
+  115,
+  "Arp Rate (Hz)",
+  0.5,
+  16.0,
+  4.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.stutter_on": [
+  116,
+  "Stutter",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.stutter_softness": [
+  117,
+  "Stutter Softness",
+  0.0,
+  1.0,
+  0.20000000298023224,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.stutter_sync": [
+  118,
+  "Stutter Sync",
+  0.0,
+  3.0,
+  1.0,
+  [
+   [
+    0.0,
+    "Hz"
+   ],
+   [
+    1.0,
+    "Beat"
+   ],
+   [
+    2.0,
+    "Dotted"
+   ],
+   [
+    3.0,
+    "Triplet"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.stutter_tempo": [
+  119,
+  "Stutter Division",
+  0.0,
+  5.0,
+  3.0,
+  [
+   [
+    0.0,
+    "1/2"
+   ],
+   [
+    1.0,
+    "1/4"
+   ],
+   [
+    2.0,
+    "1/8"
+   ],
+   [
+    3.0,
+    "1/16"
+   ],
+   [
+    4.0,
+    "1/32"
+   ],
+   [
+    5.0,
+    "1/64"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.stutter_frequency": [
+  120,
+  "Stutter Rate (Hz)",
+  1.0,
+  128.0,
+  8.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.stutter_resample_sync": [
+  121,
+  "Resample Sync",
+  0.0,
+  3.0,
+  1.0,
+  [
+   [
+    0.0,
+    "Hz"
+   ],
+   [
+    1.0,
+    "Beat"
+   ],
+   [
+    2.0,
+    "Dotted"
+   ],
+   [
+    3.0,
+    "Triplet"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.stutter_resample_tempo": [
+  122,
+  "Resample Division",
+  0.0,
+  11.0,
+  7.0,
+  [
+   [
+    0.0,
+    "32/1"
+   ],
+   [
+    1.0,
+    "16/1"
+   ],
+   [
+    2.0,
+    "8/1"
+   ],
+   [
+    3.0,
+    "4/1"
+   ],
+   [
+    4.0,
+    "2/1"
+   ],
+   [
+    5.0,
+    "1/1"
+   ],
+   [
+    6.0,
+    "1/2"
+   ],
+   [
+    7.0,
+    "1/4"
+   ],
+   [
+    8.0,
+    "1/8"
+   ],
+   [
+    9.0,
+    "1/16"
+   ],
+   [
+    10.0,
+    "1/32"
+   ],
+   [
+    11.0,
+    "1/64"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.stutter_resample_frequency": [
+  123,
+  "Resample Rate (Hz)",
+  0.0078125,
+  16.0,
+  2.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mod_attack": [
+  124,
+  "Mod Attack (ms)",
+  0.0,
+  16000.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mod_decay": [
+  125,
+  "Mod Decay (ms)",
+  0.0,
+  16000.0,
+  2250.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mod_sustain": [
+  126,
+  "Mod Sustain",
+  0.0,
+  1.0,
+  0.5,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mod_release": [
+  127,
+  "Mod Release (ms)",
+  0.0,
+  16000.0,
+  2250.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_1_waveform": [
+  128,
+  "LFO 1 Wave",
+  0.0,
+  12.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Sine"
+   ],
+   [
+    1.0,
+    "Triangle"
+   ],
+   [
+    2.0,
+    "Square"
+   ],
+   [
+    3.0,
+    "Saw down"
+   ],
+   [
+    4.0,
+    "Saw up"
+   ],
+   [
+    5.0,
+    "3 steps"
+   ],
+   [
+    6.0,
+    "4 steps"
+   ],
+   [
+    7.0,
+    "8 steps"
+   ],
+   [
+    8.0,
+    "3 pyramid"
+   ],
+   [
+    9.0,
+    "5 pyramid"
+   ],
+   [
+    10.0,
+    "9 pyramid"
+   ],
+   [
+    11.0,
+    "S&H"
+   ],
+   [
+    12.0,
+    "Glide"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_1_amplitude": [
+  129,
+  "LFO 1 Depth",
+  -1.0,
+  1.0,
+  1.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_1_sync": [
+  130,
+  "LFO 1 Sync",
+  0.0,
+  3.0,
+  1.0,
+  [
+   [
+    0.0,
+    "Hz"
+   ],
+   [
+    1.0,
+    "Beat"
+   ],
+   [
+    2.0,
+    "Dotted"
+   ],
+   [
+    3.0,
+    "Triplet"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_1_tempo": [
+  131,
+  "LFO 1 Division",
+  0.0,
+  11.0,
+  6.0,
+  [
+   [
+    0.0,
+    "32/1"
+   ],
+   [
+    1.0,
+    "16/1"
+   ],
+   [
+    2.0,
+    "8/1"
+   ],
+   [
+    3.0,
+    "4/1"
+   ],
+   [
+    4.0,
+    "2/1"
+   ],
+   [
+    5.0,
+    "1/1"
+   ],
+   [
+    6.0,
+    "1/2"
+   ],
+   [
+    7.0,
+    "1/4"
+   ],
+   [
+    8.0,
+    "1/8"
+   ],
+   [
+    9.0,
+    "1/16"
+   ],
+   [
+    10.0,
+    "1/32"
+   ],
+   [
+    11.0,
+    "1/64"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_1_frequency": [
+  132,
+  "LFO 1 Rate (Hz)",
+  0.0078125,
+  64.0,
+  2.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_1_retrigger": [
+  133,
+  "LFO 1 Reset",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Free"
+   ],
+   [
+    1.0,
+    "Note"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_2_waveform": [
+  134,
+  "LFO 2 Wave",
+  0.0,
+  12.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Sine"
+   ],
+   [
+    1.0,
+    "Triangle"
+   ],
+   [
+    2.0,
+    "Square"
+   ],
+   [
+    3.0,
+    "Saw down"
+   ],
+   [
+    4.0,
+    "Saw up"
+   ],
+   [
+    5.0,
+    "3 steps"
+   ],
+   [
+    6.0,
+    "4 steps"
+   ],
+   [
+    7.0,
+    "8 steps"
+   ],
+   [
+    8.0,
+    "3 pyramid"
+   ],
+   [
+    9.0,
+    "5 pyramid"
+   ],
+   [
+    10.0,
+    "9 pyramid"
+   ],
+   [
+    11.0,
+    "S&H"
+   ],
+   [
+    12.0,
+    "Glide"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_2_amplitude": [
+  135,
+  "LFO 2 Depth",
+  -1.0,
+  1.0,
+  1.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_2_sync": [
+  136,
+  "LFO 2 Sync",
+  0.0,
+  3.0,
+  1.0,
+  [
+   [
+    0.0,
+    "Hz"
+   ],
+   [
+    1.0,
+    "Beat"
+   ],
+   [
+    2.0,
+    "Dotted"
+   ],
+   [
+    3.0,
+    "Triplet"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_2_tempo": [
+  137,
+  "LFO 2 Division",
+  0.0,
+  11.0,
+  7.0,
+  [
+   [
+    0.0,
+    "32/1"
+   ],
+   [
+    1.0,
+    "16/1"
+   ],
+   [
+    2.0,
+    "8/1"
+   ],
+   [
+    3.0,
+    "4/1"
+   ],
+   [
+    4.0,
+    "2/1"
+   ],
+   [
+    5.0,
+    "1/1"
+   ],
+   [
+    6.0,
+    "1/2"
+   ],
+   [
+    7.0,
+    "1/4"
+   ],
+   [
+    8.0,
+    "1/8"
+   ],
+   [
+    9.0,
+    "1/16"
+   ],
+   [
+    10.0,
+    "1/32"
+   ],
+   [
+    11.0,
+    "1/64"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_2_frequency": [
+  138,
+  "LFO 2 Rate (Hz)",
+  0.0078125,
+  64.0,
+  2.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_lfo_2_retrigger": [
+  139,
+  "LFO 2 Reset",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Free"
+   ],
+   [
+    1.0,
+    "Note"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.poly_lfo_waveform": [
+  140,
+  "Poly LFO Wave",
+  0.0,
+  12.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Sine"
+   ],
+   [
+    1.0,
+    "Triangle"
+   ],
+   [
+    2.0,
+    "Square"
+   ],
+   [
+    3.0,
+    "Saw down"
+   ],
+   [
+    4.0,
+    "Saw up"
+   ],
+   [
+    5.0,
+    "3 steps"
+   ],
+   [
+    6.0,
+    "4 steps"
+   ],
+   [
+    7.0,
+    "8 steps"
+   ],
+   [
+    8.0,
+    "3 pyramid"
+   ],
+   [
+    9.0,
+    "5 pyramid"
+   ],
+   [
+    10.0,
+    "9 pyramid"
+   ],
+   [
+    11.0,
+    "S&H"
+   ],
+   [
+    12.0,
+    "Glide"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.poly_lfo_amplitude": [
+  141,
+  "Poly LFO Depth",
+  -1.0,
+  1.0,
+  1.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.poly_lfo_sync": [
+  142,
+  "Poly LFO Sync",
+  0.0,
+  3.0,
+  1.0,
+  [
+   [
+    0.0,
+    "Hz"
+   ],
+   [
+    1.0,
+    "Beat"
+   ],
+   [
+    2.0,
+    "Dotted"
+   ],
+   [
+    3.0,
+    "Triplet"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.poly_lfo_tempo": [
+  143,
+  "Poly LFO Division",
+  0.0,
+  11.0,
+  8.0,
+  [
+   [
+    0.0,
+    "32/1"
+   ],
+   [
+    1.0,
+    "16/1"
+   ],
+   [
+    2.0,
+    "8/1"
+   ],
+   [
+    3.0,
+    "4/1"
+   ],
+   [
+    4.0,
+    "2/1"
+   ],
+   [
+    5.0,
+    "1/1"
+   ],
+   [
+    6.0,
+    "1/2"
+   ],
+   [
+    7.0,
+    "1/4"
+   ],
+   [
+    8.0,
+    "1/8"
+   ],
+   [
+    9.0,
+    "1/16"
+   ],
+   [
+    10.0,
+    "1/32"
+   ],
+   [
+    11.0,
+    "1/64"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.poly_lfo_frequency": [
+  144,
+  "Poly LFO Rate (Hz)",
+  0.0078125,
+  64.0,
+  2.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.num_steps": [
+  145,
+  "Steps",
+  1.0,
+  32.0,
+  8.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_smoothing": [
+  146,
+  "Step Smooth (ms)",
+  0.0,
+  500.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_sequencer_retrigger": [
+  147,
+  "Step Reset",
+  0.0,
+  1.0,
+  1.0,
+  [
+   [
+    0.0,
+    "Free"
+   ],
+   [
+    1.0,
+    "Note"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_sequencer_sync": [
+  148,
+  "Steps Sync",
+  0.0,
+  3.0,
+  1.0,
+  [
+   [
+    0.0,
+    "Hz"
+   ],
+   [
+    1.0,
+    "Beat"
+   ],
+   [
+    2.0,
+    "Dotted"
+   ],
+   [
+    3.0,
+    "Triplet"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_sequencer_tempo": [
+  149,
+  "Steps Division",
+  0.0,
+  11.0,
+  9.0,
+  [
+   [
+    0.0,
+    "32/1"
+   ],
+   [
+    1.0,
+    "16/1"
+   ],
+   [
+    2.0,
+    "8/1"
+   ],
+   [
+    3.0,
+    "4/1"
+   ],
+   [
+    4.0,
+    "2/1"
+   ],
+   [
+    5.0,
+    "1/1"
+   ],
+   [
+    6.0,
+    "1/2"
+   ],
+   [
+    7.0,
+    "1/4"
+   ],
+   [
+    8.0,
+    "1/8"
+   ],
+   [
+    9.0,
+    "1/16"
+   ],
+   [
+    10.0,
+    "1/32"
+   ],
+   [
+    11.0,
+    "1/64"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_frequency": [
+  150,
+  "Steps Rate (Hz)",
+  0.03125,
+  64.0,
+  4.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_00": [
+  151,
+  "Step 1",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_01": [
+  152,
+  "Step 2",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_02": [
+  153,
+  "Step 3",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_03": [
+  154,
+  "Step 4",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_04": [
+  155,
+  "Step 5",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_05": [
+  156,
+  "Step 6",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_06": [
+  157,
+  "Step 7",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_07": [
+  158,
+  "Step 8",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_08": [
+  159,
+  "Step 9",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_09": [
+  160,
+  "Step 10",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_10": [
+  161,
+  "Step 11",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_11": [
+  162,
+  "Step 12",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_12": [
+  163,
+  "Step 13",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_13": [
+  164,
+  "Step 14",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_14": [
+  165,
+  "Step 15",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_15": [
+  166,
+  "Step 16",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_16": [
+  167,
+  "Step 17",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_17": [
+  168,
+  "Step 18",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_18": [
+  169,
+  "Step 19",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_19": [
+  170,
+  "Step 20",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_20": [
+  171,
+  "Step 21",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_21": [
+  172,
+  "Step 22",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_22": [
+  173,
+  "Step 23",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_23": [
+  174,
+  "Step 24",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_24": [
+  175,
+  "Step 25",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_25": [
+  176,
+  "Step 26",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_26": [
+  177,
+  "Step 27",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_27": [
+  178,
+  "Step 28",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_28": [
+  179,
+  "Step 29",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_29": [
+  180,
+  "Step 30",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_30": [
+  181,
+  "Step 31",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.step_seq_31": [
+  182,
+  "Step 32",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_cut_lfo1": [
+  183,
+  "LFO 1 to Cutoff (st)",
+  -60.0,
+  60.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_cut_lfo2": [
+  184,
+  "LFO 2 to Cutoff (st)",
+  -60.0,
+  60.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_cut_poly": [
+  185,
+  "Poly LFO to Cutoff (st)",
+  -60.0,
+  60.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_cut_mod": [
+  186,
+  "Mod Env to Cutoff (st)",
+  -60.0,
+  60.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_cut_steps": [
+  187,
+  "Steps to Cutoff (st)",
+  -60.0,
+  60.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_res_lfo1": [
+  188,
+  "LFO 1 to Resonance",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_res_lfo2": [
+  189,
+  "LFO 2 to Resonance",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_res_poly": [
+  190,
+  "Poly LFO to Resonance",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_res_mod": [
+  191,
+  "Mod Env to Resonance",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_res_steps": [
+  192,
+  "Steps to Resonance",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_pitch_lfo1": [
+  193,
+  "LFO 1 to Pitch (st)",
+  -24.0,
+  24.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_pitch_lfo2": [
+  194,
+  "LFO 2 to Pitch (st)",
+  -24.0,
+  24.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_pitch_poly": [
+  195,
+  "Poly LFO to Pitch (st)",
+  -24.0,
+  24.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_pitch_mod": [
+  196,
+  "Mod Env to Pitch (st)",
+  -24.0,
+  24.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_pitch_steps": [
+  197,
+  "Steps to Pitch (st)",
+  -24.0,
+  24.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_cross_lfo1": [
+  198,
+  "LFO 1 to Cross Mod",
+  -0.5,
+  0.5,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_cross_lfo2": [
+  199,
+  "LFO 2 to Cross Mod",
+  -0.5,
+  0.5,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_cross_poly": [
+  200,
+  "Poly LFO to Cross Mod",
+  -0.5,
+  0.5,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_cross_mod": [
+  201,
+  "Mod Env to Cross Mod",
+  -0.5,
+  0.5,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mx_cross_steps": [
+  202,
+  "Steps to Cross Mod",
+  -0.5,
+  0.5,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.clock_source": [
+  203,
+  "Clock Source",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Internal"
+   ],
+   [
+    1.0,
+    "Host"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.host_bpm": [
+  204,
+  "Host Tempo",
+  0.0,
+  300.0,
+  0.0,
+  [],
+  false,
+  "BPM",
+  false,
+  ""
+ ],
+ "helm.delay_sync": [
+  206,
+  "Delay Sync",
+  0.0,
+  3.0,
+  0.0,
+  [
+   [
+    0.0,
+    "ms"
+   ],
+   [
+    1.0,
+    "Beat"
+   ],
+   [
+    2.0,
+    "Dotted"
+   ],
+   [
+    3.0,
+    "Triplet"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.delay_tempo": [
+  207,
+  "Delay Division",
+  0.0,
+  11.0,
+  9.0,
+  [
+   [
+    0.0,
+    "32/1"
+   ],
+   [
+    1.0,
+    "16/1"
+   ],
+   [
+    2.0,
+    "8/1"
+   ],
+   [
+    3.0,
+    "4/1"
+   ],
+   [
+    4.0,
+    "2/1"
+   ],
+   [
+    5.0,
+    "1/1"
+   ],
+   [
+    6.0,
+    "1/2"
+   ],
+   [
+    7.0,
+    "1/4"
+   ],
+   [
+    8.0,
+    "1/8"
+   ],
+   [
+    9.0,
+    "1/16"
+   ],
+   [
+    10.0,
+    "1/32"
+   ],
+   [
+    11.0,
+    "1/64"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_mode": [
+  208,
+  "Morph Mode",
+  0.0,
+  2.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "Waveform"
+   ],
+   [
+    2.0,
+    "Harmonic"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_freeze": [
+  209,
+  "Freeze Capture",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_octave": [
+  210,
+  "Match JT Octave",
+  0.0,
+  3.0,
+  1.0,
+  [
+   [
+    0.0,
+    "-1"
+   ],
+   [
+    1.0,
+    "0"
+   ],
+   [
+    2.0,
+    "+1"
+   ],
+   [
+    3.0,
+    "+2"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_delay": [
+  211,
+  "Capture Delay (ms)",
+  0.0,
+  120.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_start": [
+  212,
+  "Morph Start (%)",
+  0.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_amount": [
+  213,
+  "Morph Target (%)",
+  0.0,
+  100.0,
+  70.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_time": [
+  214,
+  "Morph Time (ms)",
+  0.0,
+  2000.0,
+  150.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_curve": [
+  215,
+  "Morph Curve",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_env": [
+  216,
+  "Envelope to Morph (%)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_phase": [
+  217,
+  "Waveform Phase (degrees)",
+  -180.0,
+  180.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_split": [
+  218,
+  "Keep Bass Harmonics",
+  0.0,
+  32.0,
+  3.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_partials": [
+  219,
+  "Harmonic Count",
+  1.0,
+  32.0,
+  32.0,
+  [],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_balance": [
+  220,
+  "Odd to Even",
+  -1.0,
+  1.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.morph_tilt": [
+  221,
+  "Harmonic Tilt (dB/oct)",
+  -3.0,
+  3.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ]
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Install Helm Bass Synth Suite 1.0.0 over a direct MOD Dwarf USB link."""
+"""Install Helm Bass Synth Suite over a direct MOD Dwarf USB link."""
 import argparse
 import base64
 import hashlib
@@ -16,9 +16,9 @@ from zipfile import ZipFile, BadZipFile
 HOST = "192.168.51.1"
 PLUGINS = {
     "jt": ("JT Bass MIDI CV", "JTBAssMIDI-CV.tar.gz",
-           "urn:jt-bassmidi-cv:mod-dwarf-fast", (0, 14), "@JT_SHA256@"),
-    "helm": ("Helm Synth for bass", "Helm-Synth-for-bass.tar.gz",
-             "urn:helm-bass:mod-dwarf:live-fast", (0, 18), "@HELM_SHA256@"),
+           "urn:jt-bassmidi-cv:mod-dwarf-fast", (2, 2), "@JT_SHA256@"),
+    "helm": ("Helm Bass", "Helm-Synth-for-bass.tar.gz",
+             "urn:helm-bass:mod-dwarf:live-fast", (2, 2), "@HELM_SHA256@"),
 }
 
 
@@ -106,9 +106,9 @@ def verified(key, meta):
         return (len(inputs)==22 and {"pitch_cv","trigger_cv","envelope_cv","synth_fade"} <= cv
                 and {"repluck","thru_fx","octave","crossfade","out_gain","synth_in","bass_out"} <= names
                 and {"strikes","note","pitch_lock","env_meter"} <= outputs)
-    if not (len(inputs)==167 and {"pitch","env","trig","synth_fade"} <= cv
-            and {"filter_lock","host_bpm","clock_source","delay_sync","delay_tempo"} <= names
-            and "clock_monitor" in outputs):
+    if not (len(inputs)==181 and {"pitch","env","trig","synth_fade"} <= cv
+            and {"filter_lock","host_bpm","clock_source","delay_sync","delay_tempo","morph_mode","morph_partials","morph_freeze"} <= names
+            and {"clock_monitor","morph_monitor"} <= outputs):
         return False
     info = request("/effect/get_non_cached?uri=" + quote(uri, safe=""))
     ids = {p["uri"] for p in info.get("presets",[])}

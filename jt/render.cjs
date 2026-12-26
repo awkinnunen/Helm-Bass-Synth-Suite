@@ -42,7 +42,7 @@ const widget=s=>'[mod-role=input-control-port][mod-port-symbol="'+s+'"]';
       window.jtPanel({type:'start',icon,data,ports});
    },specs);
    const panel=await page.$('.jtf9');
-   assert.equal(await panel.$eval('.j9-brand', n=>n.textContent),'JTBAssMIDI CV');
+   assert.equal(await panel.$eval('.j9-brand', n=>n.textContent),'JT Bass MIDI CV');
    const str=s=>page.$eval(s,e=>e.textContent);
    const val=s=>page.$eval(widget(s),e=>e.value);
    const count=()=>page.evaluate(()=>writes.length);

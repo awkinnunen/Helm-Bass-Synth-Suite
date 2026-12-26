@@ -13,10 +13,10 @@
 <urn:helm-bass:mod-dwarf:live-fast> a lv2:Plugin, lv2:InstrumentPlugin, doap:Project ;
   doap:homepage <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ;
   doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ] ;
-  doap:name "Helm Synth for bass" ; mod:brand "awkinnunen" ; mod:label "Helm Synth for bass" ;
+  doap:name "Helm Bass" ; mod:brand "awkinnunen" ; mod:label "Helm Bass" ;
   doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
-  rdfs:comment "Adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Modes 0 to 2 retain the standalone synth." ;
-  lv2:requiredFeature urid:map ; lv2:minorVersion 0 ; lv2:microVersion 18 ;
+  rdfs:comment "Bass synth adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Waveform and 32-partial Harmonic morphing use Bass In to shape Osc 1 in JT Live. Modes 0 to 2 retain the standalone synth." ;
+  lv2:requiredFeature urid:map ; lv2:minorVersion 2 ; lv2:microVersion 2 ;
   lv2:port [ a lv2:InputPort, atom:AtomPort ; atom:bufferType atom:Sequence ; atom:supports midi:MidiEvent, time:Position ;
     lv2:index 0 ; lv2:symbol "midi" ; lv2:name "MIDI In" ; lv2:portProperty lv2:connectionOptional ],
   [ a lv2:InputPort, lv2:CVPort, mod:CVPort ;
@@ -105,7 +105,7 @@
     lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0.42 ],
   [ a lv2:InputPort, lv2:ControlPort ;
     lv2:index 30 ; lv2:symbol "fade" ; lv2:name "Fade to synth (ms)" ;
-    lv2:minimum 2 ; lv2:maximum 60 ; lv2:default 10 ],
+    lv2:minimum 0 ; lv2:maximum 60 ; lv2:default 10 ],
   [ a lv2:InputPort, lv2:ControlPort ;
     lv2:index 31 ; lv2:symbol "direct" ; lv2:name "Attack level" ;
     lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 1 ],
@@ -577,4 +577,52 @@
   [ a lv2:InputPort, lv2:ControlPort ;
     lv2:index 175 ; lv2:symbol "delay_tempo" ; lv2:name "Delay Division" ;
     lv2:minimum 0 ; lv2:maximum 11 ; lv2:default 9 ; lv2:portProperty lv2:integer, lv2:enumeration ;
-    lv2:scalePoint [ rdfs:label "32/1" ; rdf:value 0 ], [ rdfs:label "16/1" ; rdf:value 1 ], [ rdfs:label "8/1" ; rdf:value 2 ], [ rdfs:label "4/1" ; rdf:value 3 ], [ rdfs:label "2/1" ; rdf:value 4 ], [ rdfs:label "1/1" ; rdf:value 5 ], [ rdfs:label "1/2" ; rdf:value 6 ], [ rdfs:label "1/4" ; rdf:value 7 ], [ rdfs:label "1/8" ; rdf:value 8 ], [ rdfs:label "1/16" ; rdf:value 9 ], [ rdfs:label "1/32" ; rdf:value 10 ], [ rdfs:label "1/64" ; rdf:value 11 ] ] .
+    lv2:scalePoint [ rdfs:label "32/1" ; rdf:value 0 ], [ rdfs:label "16/1" ; rdf:value 1 ], [ rdfs:label "8/1" ; rdf:value 2 ], [ rdfs:label "4/1" ; rdf:value 3 ], [ rdfs:label "2/1" ; rdf:value 4 ], [ rdfs:label "1/1" ; rdf:value 5 ], [ rdfs:label "1/2" ; rdf:value 6 ], [ rdfs:label "1/4" ; rdf:value 7 ], [ rdfs:label "1/8" ; rdf:value 8 ], [ rdfs:label "1/16" ; rdf:value 9 ], [ rdfs:label "1/32" ; rdf:value 10 ], [ rdfs:label "1/64" ; rdf:value 11 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 176 ; lv2:symbol "morph_mode" ; lv2:name "Morph Mode" ;
+    lv2:minimum 0 ; lv2:maximum 2 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "Waveform" ; rdf:value 1 ], [ rdfs:label "Harmonic" ; rdf:value 2 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 177 ; lv2:symbol "morph_freeze" ; lv2:name "Freeze Capture" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ], [ rdfs:label "On" ; rdf:value 1 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 178 ; lv2:symbol "morph_octave" ; lv2:name "Match JT Octave" ;
+    lv2:minimum 0 ; lv2:maximum 3 ; lv2:default 1 ; lv2:portProperty lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "-1" ; rdf:value 0 ], [ rdfs:label "0" ; rdf:value 1 ], [ rdfs:label "+1" ; rdf:value 2 ], [ rdfs:label "+2" ; rdf:value 3 ] ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 179 ; lv2:symbol "morph_delay" ; lv2:name "Capture Delay (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 120 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 180 ; lv2:symbol "morph_start" ; lv2:name "Morph Start (%)" ;
+    lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 181 ; lv2:symbol "morph_amount" ; lv2:name "Morph Target (%)" ;
+    lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 70 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 182 ; lv2:symbol "morph_time" ; lv2:name "Morph Time (ms)" ;
+    lv2:minimum 0 ; lv2:maximum 2000 ; lv2:default 150 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 183 ; lv2:symbol "morph_curve" ; lv2:name "Morph Curve" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 184 ; lv2:symbol "morph_env" ; lv2:name "Envelope to Morph (%)" ;
+    lv2:minimum -100 ; lv2:maximum 100 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 185 ; lv2:symbol "morph_phase" ; lv2:name "Waveform Phase (degrees)" ;
+    lv2:minimum -180 ; lv2:maximum 180 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 186 ; lv2:symbol "morph_split" ; lv2:name "Keep Bass Harmonics" ;
+    lv2:minimum 0 ; lv2:maximum 32 ; lv2:default 3 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 187 ; lv2:symbol "morph_partials" ; lv2:name "Harmonic Count" ;
+    lv2:minimum 1 ; lv2:maximum 32 ; lv2:default 32 ; lv2:portProperty lv2:integer ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 188 ; lv2:symbol "morph_balance" ; lv2:name "Odd to Even" ;
+    lv2:minimum -1 ; lv2:maximum 1 ; lv2:default 0 ],
+  [ a lv2:InputPort, lv2:ControlPort ;
+    lv2:index 189 ; lv2:symbol "morph_tilt" ; lv2:name "Harmonic Tilt (dB/oct)" ;
+    lv2:minimum -3 ; lv2:maximum 3 ; lv2:default 0 ],
+  [ a lv2:OutputPort, lv2:ControlPort ;
+    lv2:index 190 ; lv2:symbol "morph_monitor" ; lv2:name "Morph Position (%)" ; lv2:portProperty lv2:connectionOptional ;
+    lv2:minimum -1 ; lv2:maximum 100 ; lv2:default -1 ] .

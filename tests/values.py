@@ -5,15 +5,15 @@ import re
 
 folder = Path("build/HelmBassLiveFast.lv2")
 ports = re.findall(r'lv2:index (\d+) ; lv2:symbol "([^"]+)"', (folder/"helm.ttl").read_text())
-assert len(ports) == 176
+assert len(ports) == 191
 ports.sort(key=lambda port: int(port[0]))
 patches = (folder/"presets.ttl").read_text().split(" a pset:Preset ;")[1:]
 assert len(patches) == 48
 for patch in patches:
     name = re.search(r'rdfs:label "(.*?)"', patch)[1]
     values = dict(re.findall(r'lv2:symbol "([^"]+)" ; pset:value ([-+\d.eE]+)', patch))
-    assert len(values) == 165
-    assert not values.keys() & {"clock_source", "host_bpm", "clock_monitor"}
+    assert len(values) == 179
+    assert not values.keys() & {"clock_source", "host_bpm", "clock_monitor", "morph_monitor"}
     controls = [values[symbol] for _, symbol in ports if symbol in values]
-    assert len(controls) == 165
+    assert len(controls) == 179
     print(name.replace(" ", "_"), *controls)

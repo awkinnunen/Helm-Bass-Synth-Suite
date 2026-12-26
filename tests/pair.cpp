@@ -7,6 +7,17 @@
 #include <dlfcn.h>
 #include <algorithm>
 #include <chrono>
+#ifdef DWARF_PROFILE
+#include <sched.h>
+#include <time.h>
+struct ThreadClock {
+    static std::chrono::nanoseconds now() {
+        timespec t{};
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t);
+        return std::chrono::seconds(t.tv_sec)+std::chrono::nanoseconds(t.tv_nsec);
+    }
+};
+#endif
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -63,10 +74,18 @@ int main(int argc,char** argv){
     helm.port(hb::audio_in,cv[1]);helm.port(hb::pitch,cv[14]);helm.port(hb::env,cv[15]);
     helm.port(hb::trig,cv[16]);helm.port(hb::synth_fade,cv[32]);
     jt.start();helm.start();
+#ifdef DWARF_PROFILE
+    using Clock=ThreadClock;
+    cpu_set_t cpu; CPU_ZERO(&cpu); CPU_SET(3,&cpu);
+    check(sched_setaffinity(0,sizeof(cpu),&cpu)==0,"test CPU affinity");
+    helm.port(0,seq); // Include the optional MIDI connection on the example board.
+#else
     using Clock=std::chrono::steady_clock;
+#endif
     double tracker=0,synth=0;
     int blocks=0;
-    bool locked=false, faded=false, heard=false;
+    const bool externalFade=cv[29][0]>.5f, morph=p[hb::morph_mode][0]!=0;
+    bool locked=false, faded=false, heard=false, captured=false;
     while(std::fread(cv[0],sizeof(float),n,stdin)==n) {
         seq->atom.size=sizeof(memory)-sizeof(LV2_Atom);
         auto a=Clock::now();
@@ -77,6 +96,7 @@ int main(int argc,char** argv){
         tracker+=std::chrono::duration<double>(b-a).count();
         synth+=std::chrono::duration<double>(c-b).count();
         ++blocks;
+        captured |= p[hb::morph_monitor][0]>=0;
         float trace[n][7];
         for(int i=0;i<n;++i) {
             float frame[]={p[hb::left][i],p[hb::right][i],cv[14][i],cv[15][i],cv[16][i],cv[32][i],cv[1][i]};
@@ -85,12 +105,14 @@ int main(int argc,char** argv){
             check(frame[5]>=0 && frame[5]<=10,"fade voltage");
             locked|=frame[2]>.1;
             faded|=frame[5]>=9.99 && std::abs(frame[6])<.00001;
-            heard|=frame[5]>=9.99 && std::abs(frame[0])>.001;
+            if (!externalFade) check(frame[5]==0,"Crossfade off sends zero FAD");
+            heard|=(externalFade ? frame[5]>=9.99 : frame[2]>.1) && std::abs(frame[0])>.001;
             std::copy_n(frame,7,trace[i]);
         }
         check(std::fwrite(trace,sizeof(trace),1,stdout)==1,"write trace");
     }
-    check(locked && faded && heard,"audible tracked synth and completed fade");
+    check(locked && heard && (!externalFade || faded),"audible tracked synth and completed fade");
+    check(captured==morph,"Morph capture status");
     double pct=100.*48000/(blocks*n);
     std::fprintf(stderr,"%.5f %.5f\n",tracker*pct,synth*pct);
 }

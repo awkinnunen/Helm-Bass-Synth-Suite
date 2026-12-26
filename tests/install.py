@@ -27,12 +27,11 @@ for key, (label, name, uri, target, digest) in plugins.items():
         root={"jt":"JTBassMIDICVFast.lv2","helm":"HelmBassLiveFast.lv2"}[key]
         metadata=tf.extractfile(root+("/JTBassMIDI.ttl" if key=="jt" else "/helm.ttl")).read().decode()
         assert f'doap:name "{label}"' in metadata
-        assert f'lv2:microVersion {target[1]} ' in metadata
         assert b"default.ttl" in tf.extractfile(root+"/manifest.ttl").read()
         assert b"#default>" in tf.extractfile(root+"/default.ttl").read()
-        # The JT panel keeps its existing accessible name in the MOD build.
-        panel_name = "JTBAssMIDI CV" if key=="jt" else label
-        assert f'aria-label="{panel_name}"' in tf.extractfile(root+"/modgui/icon.html").read().decode()
+        assert f'lv2:minorVersion {target[0]} ' in metadata
+        assert f'lv2:microVersion {target[1]} ' in metadata
+        assert f'aria-label="{label}"' in tf.extractfile(root+"/modgui/icon.html").read().decode()
         assert all(m.name.split("/")[0]==root and ".." not in m.name.split("/")
                    and (m.isfile() or m.isdir()) for m in tf)
         assert uri.encode() in tf.extractfile(root+"/manifest.ttl").read()
@@ -98,7 +97,7 @@ class Device:
             if key==self.fail:
                 return answer({"ok":False})
             self.posted.append(key)
-            self.versions[key]=plugins[key][3][1]
+            self.versions[key]=plugins[key][3]
             return answer({"ok":True,"installed":[plugins[key][2]]})
         assert method=="GET"
         if path=="/system/info":
@@ -112,13 +111,13 @@ class Device:
         assert path.startswith("/effect/get?")
         jt=key=="jt"
         cv="pitch_cv envelope_cv trigger_cv synth_fade" if jt else "pitch env trig synth_fade"
-        ins="repluck thru_fx octave crossfade out_gain synth_in bass_out" if jt else "filter_lock host_bpm clock_source delay_sync delay_tempo"
-        outs="strikes note pitch_lock env_meter" if jt else "clock_monitor"
+        ins="repluck thru_fx octave crossfade out_gain synth_in bass_out" if jt else "filter_lock host_bpm clock_source delay_sync delay_tempo morph_mode morph_partials morph_freeze"
+        outs="strikes note pitch_lock env_meter" if jt else "clock_monitor morph_monitor"
         def ports(names):
             return [{"symbol":x} for x in names.split()]
         inputs=ports(ins)
-        inputs += [{}]*((22 if jt else 167)-len(inputs))
-        return answer(dict(microVersion=self.versions[key],gui=dict(iconTemplate=True,javascript=True,stylesheet=True),
+        inputs += [{}]*((22 if jt else 181)-len(inputs))
+        return answer(dict(minorVersion=self.versions[key][0],microVersion=self.versions[key][1],gui=dict(iconTemplate=True,javascript=True,stylesheet=True),
                      ports={"control":{"input":inputs,"output":ports(outs)},"cv":{"output" if jt else "input":ports(cv)}}))
 
     status=200
@@ -141,15 +140,15 @@ with patch("http.client.HTTPConnection",Device), patch("time.sleep"):
     install(data)
     install(data)
     assert Device.posted==["jt","helm"]
-    Device.versions.update(jt=15,helm=14)
+    Device.versions.update(jt=(2,4),helm=(0,18))
     install(data)
-    assert Device.versions=={"jt":15,"helm":18}
-    Device.versions.update(jt=12,helm=19)
+    assert Device.versions=={"jt":(2,4),"helm":(2,2)}
+    Device.versions.update(jt=(2,0),helm=(4,0))
     install(data)
-    assert Device.versions=={"jt":14,"helm":19}
+    assert Device.versions=={"jt":(2,2),"helm":(4,0)}
     Device.versions.clear()
     install({"helm":data["helm"]})
-    assert Device.versions=={"helm":18}
+    assert Device.versions=={"helm":(2,2)}
     install({"jt":data["jt"]})
     assert Device.posted==["jt","helm","helm","jt","helm","jt"]
     Device.missing=True

@@ -20,6 +20,7 @@
 
 #include "mopo.h"
 #include "fixed_point_wave.h"
+#include "bass_morph.h"
 
 namespace mopo {
 
@@ -47,6 +48,7 @@ namespace mopo {
       };
 
       HelmOscillators();
+      void setMorph(const BassMorph* morph) { morph_ = morph; }
 
       virtual void process();
       virtual Processor* clone() const { return new HelmOscillators(*this); }
@@ -84,11 +86,19 @@ namespace mopo {
         dest_cross_mod2[i + 1] = sin2 * cross_mod * INT_MAX;
       }
 
+      const BassMorph* morph_ = nullptr;
+      float morph_band_[MAX_UNISON] = {};
+      bool morph_active_ = false;
+      inline double firstWave(int i, int voice, const mopo_float* table, unsigned phase) const {
+        double basic = FixedPointWave::interpretWave(table, phase);
+        return morph_active_ ? morph_->sample(phase, i, basic, morph_band_[voice]) : basic;
+      }
+
       inline void tickInitialVoices(int i) {
         int phase1 = oscillator2_cross_mods_[i] + oscillator1_phases_[0] + oscillator1_phase_diffs_[i];
         int phase2 = oscillator1_cross_mods_[i] + oscillator2_phases_[0] + oscillator2_phase_diffs_[i];
 
-        oscillator1_totals_[i] += FixedPointWave::interpretWave(wave_buffers1_[0], phase1);
+        oscillator1_totals_[i] += firstWave(i, 0, wave_buffers1_[0], phase1);
         oscillator2_totals_[i] += FixedPointWave::interpretWave(wave_buffers2_[0], phase2);
       }
 
@@ -96,7 +106,7 @@ namespace mopo {
                              unsigned int start_phase, int detune) {
         int phase = oscillator1_cross_mods_[i] + start_phase +
                     i * detune + oscillator1_phase_diffs_[i];
-        oscillator1_totals_[i] += FixedPointWave::interpretWave(wave_buffer, phase);
+        oscillator1_totals_[i] += firstWave(i, voice, wave_buffer, phase);
       }
 
       inline void tickVoice2(int i, int voice, const mopo_float* wave_buffer,

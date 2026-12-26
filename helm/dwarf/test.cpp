@@ -86,6 +86,16 @@ int main(int argc,char** argv) {
     measure("MIDI bend",123.47);
     send(0x80,45,0);
     measure("note off",0);
+    // A bend must survive idle blocks and stay on its MIDI channel.
+    send(0xe1,0,64);process(128);
+    send(0x90,45,125);process(128);
+    measure("MIDI bend after silence",123.47);
+    send(0x80,45,0);
+    measure("MIDI release",0);
+    send(0x91,45,125);process(128);
+    measure("MIDI channel 2",110);
+    send(0x81,45,0);
+    measure("MIDI channel 2 off",0);
     fill(mode,1);fill(pitch,23.f/12);fill(trig,10);fill(env,10);fill(env_amp,1);
     measure("CV low B",30.868);
     fill(pitch,33.f/12);

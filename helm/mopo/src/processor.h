@@ -32,14 +32,14 @@ namespace mopo {
   struct Output {
     Output(int size = MAX_BUFFER_SIZE) {
       owner = 0;
-      buffer = new mopo_float[size];
+      buffer = size == 1 ? &scalar_ : new mopo_float[size];
       buffer_size = size;
       clearBuffer();
       clearTrigger();
     }
 
     virtual ~Output() {
-      delete[] buffer;
+      if (buffer_size != 1) delete[] buffer;
     }
 
     void trigger(mopo_float value, int offset = 0) {
@@ -67,6 +67,7 @@ namespace mopo {
     bool triggered;
     int trigger_offset;
     mopo_float trigger_value;
+    mopo_float scalar_;
   };
 
   // An input port to the Processor. You can plug an Output into one of
@@ -94,6 +95,8 @@ namespace mopo {
   struct RenderBlock {
     int frames = 128;
     int rate = 0;
+    // Shared by all the voices of this instance, just like switch state.
+    mutable unsigned switch_revision = 0;
     mopo_float smoothing[MAX_BUFFER_SIZE + 1]{};
     void prepare(int sample_rate);
   };
@@ -143,7 +146,10 @@ namespace mopo {
       }
 
       inline void enable(bool enable) {
+        if (*enabled_ == enable) return;
         *enabled_ = enable;
+        if (samples_to_process_.block)
+          ++samples_to_process_.block->switch_revision;
       }
 
       int getSampleRate() const {
@@ -215,20 +221,24 @@ namespace mopo {
       inline Input* input(unsigned int index = 0) const {
         MOPO_ASSERT(index < inputs_->size());
 
-        return inputs_->operator[](index);
+        return index < 2 ? first_inputs_[index] : inputs_->operator[](index);
       }
 
       // Returns the Output port corresponding to the passed in index.
       inline Output* output(unsigned int index = 0) const {
         MOPO_ASSERT(index < outputs_->size());
 
-        return outputs_->operator[](index);
+        return index == 0 ? first_output_ : outputs_->operator[](index);
       }
 
     protected:
       Output* addOutput();
       Input* addInput();
     
+      // Fixed port slots copied with the voice. The Input itself and the
+      // source buffer stay live across gate switches and rewiring.
+      Input* first_inputs_[2]{};
+      Output* first_output_ = nullptr;
       int sample_rate_;
       FrameCount buffer_size_;
       FrameCount samples_to_process_;

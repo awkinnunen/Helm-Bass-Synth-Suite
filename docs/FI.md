@@ -1,10 +1,16 @@
-# Helm Bass Synth Suite 1.0.0 MOD Dwarfille
+# Helm Bass Synth Suite 1.1.0 MOD Dwarfille
 
-Helm Bass Synth Suite sisältää kaksi plugaria, **JT Bass MIDI CV** ja **Helm Synth for bass**. Kun näppäät kieltä, kuulet ensin basson oman alukkeen. Kun JT saa sävelestä kiinni, se häivyttää basson pois ja tuo synan tilalle. Kumpaakin plugaria voi käyttää myös erikseen.
+Helm Bass Synth Suite sisältää kaksi plugaria, **JT Bass MIDI CV** ja **Helm Bass**. Kun näppäät kieltä, kuulet ensin basson oman alukkeen. Kun JT saa sävelestä kiinni, se häivyttää basson pois ja tuo synan tilalle. Kumpaakin plugaria voi käyttää myös erikseen.
 
-## Asennus MOD Cloud Builderilla
+## Selainversio
 
-Tallenna lauta ja hiljennä äänenvoimakkuutta. Kytke laite USB-kaapelilla ja asenna molemmat plugarit. [JT Bass MIDI CV 0.14](https://builder.mod.audio/install/2i1o6eb9) ja [Helm Synth for bass 0.18](https://builder.mod.audio/install/7pr7_j2z) sisältävät kumpikin Default-esiasetuksen. Dwarfin ZIP-asennin sisältää samat kaksi Dwarf-pakettia.
+[Avaa soitin](https://awkinnunen.github.io/audio-plugins/helm.html) tai lataa [HTML-tiedosto](../downloads/Helm-Bass-Web.html) ja avaa se selaimella. Kokeile mukana tulevaa bassoriffiä tai avaa oma raita. Ääni käsitellään paikallisesti. Rajaa silmukka vetämällä ja vertaile alkuperäistä ja käsiteltyä ääntä A- ja B-näppäimillä. Englanninkieliset vihjeet näkyvät säätimien päällä ja i-painikkeen avulla myös kosketusnäytöllä.
+
+## Esimerkkilauta
+
+Asenna molemmat plugarit. [Helm Bass Synth Suite](../downloads/Helm-Bass-Synth-Suite.modpedalboard) avautuu tiedostotuontia tukevassa MOD-versiossa. Vanhemmissa versioissa kytke lauta alla olevan ohjeen mukaan. Käytä tuloa 1 ja lähtöjä 1 ja 2. Ristihäivytys on päällä ja tempo 120 BPM. Kolme snapshotia ovat MT Filtered Bass 1, CM Kleer Arp ja SF Brass Soft Stutter.
+
+Laudan versioissa kummallakin oskillaattorilla on yksi unison-ääni. Kaiku on pois ja lähtötason säädin on 80 % alkuperäisestä arvosta. Ensimmäisillä testikierroksilla XRUN-laskuri kasvoi 27:llä. Viimeisellä kierroksella lukema pysyi ennallaan. [Testitulokset](TESTS.md)
 
 ## Asennus Linuxissa
 
@@ -81,13 +87,28 @@ Kuvat näyttävät esimerkkisignaalin Crossfade päällä. Näpäytä välilehde
 | MIDI Confirm | Odottaa epävarmassa alukkeessa lisänäyttöä sävelkorkeudesta ennen MIDI-nuottilähetystä. |
 | Release | Hetkellinen painike sammuttaa soivat MIDI-nuotit. |
 
-## Helm Synth for bass
+## Helm Bass
 
 ### Kokeile ensin
 
 1. Avaa **Presets → Factory → Rhythmic** ja valitse **CM Kleer Arp**. Pidä yhtä bassoääntä soimassa JT Live -tilassa.
 2. Valitse **Rhythm → Clock → Host**. Vaihda Dwarfin tempoa. Arpeggion ja pisteellisen viiveen nopeus seuraa sitä. Kokeile myös **SF Brass Soft Stutter** -presettiä.
 3. Valitse **Internal**, jos haluat käyttää Manual BPM -nuppia. Kun avaat jonkin paketin preseteistä, Clock-valinta säilyy. Manual BPM palautuu presetin arvoon.
+
+## Morph
+
+Morph muuttaa **Osc 1:n** sointiväriä basson yhden värähdysjakson perusteella. Osc 2 ja sub jäävät vapaiksi. Aloita **MT Filtered Bass 1** -presetistä ja valitse **JT Live**. Tehdaspreseteissä Morph on pois päältä.
+
+1. Jätä Bass In, Pitch, Envelope ja Trigger kytketyiksi. Aseta JT:ssä **Crossfade** ja **Sync** pois, **Thru FX** kohtaan **Clean** ja **Thru** auki. FAD-kaapeli saa jäädä paikalleen. Aseta Helmin **JT Oct** samaksi kuin JT:n **OCT**.
+2. Nosta **Synth → Level 1** ja laske kokeilun ajaksi **Level 2** ja **Sub** nollaan. **Live + FX → Fade ms 0** ja **Keep bass 0** vaihtavat basson synaan heti sävelkorkeuden lukituttua. Jos vaihdossa kuuluu napsahdus, kokeile 5–10 ms. Saat pelkän synan laskemalla **Attack level** -säätimen nollaan. Jätä JT:n Thru auki, jotta aallon poiminta toimii.
+3. Valitse **Morph → Waveform**. Näppää yksi kieli ja anna äänen soida. Helm kohdistaa basson ja Osc 1:n perustaajuuksien vaiheet ja muuttaa aaltomuotoa niiden välillä. **Phase** kiertää basson vaihetta ±180°. Kokeile sitä puolivälissä.
+4. Valitse **Harmonic** ja näppää uudelleen. **Partials 32** käyttää 32:ta osaääntä. **Split 3** säilyttää basson perusäänen ja kaksi seuraavaa osaääntä. **Split 0** antaa kaikkien muuttua. **Odd / Even** vaimentaa vasemmalle käännettynä parillisia ja oikealle käännettynä parittomia osaääniä. **Tilt** säätää kirkkautta ±3 dB oktaavia kohden. Nämä säädöt vaikuttavat myös Splitillä säilytettyihin osaääniin.
+
+**Delay ms** viivästyttää poimintaa 0–120 ms sävelkorkeuden lukituksesta. Kokeile 30 ms, jos haluat poimia tasaisemman osan soinnista. **Start** ja **Morph** määräävät lähtö- ja loppuasennot. Nolla tarkoittaa bassoa ja 100 % Osc 1:tä. Aloita siirtymällä 0 → 70 % ajassa **150 ms**. Vaihda arvot keskenään, jos haluat muutoksen toiseen suuntaan. **Time** ulottuu kahteen sekuntiin. **Curve** nopeuttaa muutoksen alkua oikealle käännettynä. **Env** lisää tai vähentää Morph-osuutta näppäilyvoimakkuuden mukaan.
+
+Kun mittarissa näkyy **Captured**, kokeile **Freeze**-valintaa. Se säilyttää poimitun aallon, vaikka soitat uusia säveliä. Vapauta Freeze ja näppää uudelleen, kun haluat vaihtaa sointiväriä. Presettiin tallentuvat säädöt. Aaltomuoto häviää, kun kytket Morphin pois tai poistut JT Live -tilasta. Jos Bass In on mykkä, Helm käyttää tavallista oskillaattoria. Hyvin korkeilla sävelillä Helm palaa asteittain omaan kaistarajoitettuun aaltomuotoonsa.
+
+Morph on testattu tietokoneella sekä ARM64-emulaattorissa. Aiemmat Dwarfin kuormitusmittaukset on tehty ennen Morphin lisäämistä.
 
 ## Clock
 
@@ -110,9 +131,13 @@ Oletuksena on **Internal**. Host-tilassa Helm lukee Dwarfin tempoa myös toiston
 | Lead Synth | 7 | CM Supersaw, OZ Gold, SF Clarinet |
 | Pad | 3 | COA Crispy Pad Organ, MT Stuck in the Basement, SF OSC 2 |
 | Keys | 6 | CM Bells, MT Toy Piano, SF Celesta |
-| Live + MIDI / CV | 8 | Live Round, Glass Pluck, CV Pulse |
+| Live + MIDI / CV | 9 | Live Round, Glass Pluck, CV Pulse |
 
 ## Soittaminen
+
+**Koko näyttö** avautuu Helmin yläpalkin nelikulmaisesta painikkeesta virtakytkimen vierestä. Palaa laudalle samalla painikkeella tai Esc-näppäimellä. Valittu välilehti ja säädöt säilyvät. Jos selain estää koko näytön, paneeli voi täyttää selainikkunan.
+
+**Oskillaattorit.** Synth näyttää kaksi pääoskillaattoria ja niiden aaltomuodot. Säädä kolmannen, matalamman oskillaattorin tasoa **Sub**-säätimellä. Sen aaltomuoto ja oktaavivalinta löytyvät kohdasta **Voices → Sub + noise**. Kummankin pääoskillaattorin **Unison** soittaa 1–15 rinnakkaista ääntä samalla aaltomuodolla. **Spread** säätää niiden välisiä vire-eroja.
 
 Valitse Input-valikosta JT Live. Yhdistä JT Bass MIDI CV -plugarin audiolähtö Bass In -tuloon ja vastaavat Pitch-, Envelope- ja Trigger-lähdöt CV-tuloihin. Vie Left ja Right lähtöihin. Jos JT:n Crossfade on käytössä, kytke myös Synth Fade CV Helmin samannimiseen tuloon. Se ohjaa synan sisäänhäivytystä ja JT huolehtii basson häivytyksestä. Tuodut tehdaspresetit latautuvat JT Live -tilaan. MIDI-koskettimilla vaihda Input asentoon MIDI presetin lataamisen jälkeen.
 

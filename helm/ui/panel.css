@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 .hb-fast {
     position: absolute;
-    width: 744px;
-    height: 562px;
+    --hb-width: 744px;
+    --hb-height: 562px;
+    width: var(--hb-width);
+    height: var(--hb-height);
     border-radius: 12px;
     color: #e7ecee;
     font: 13px/1.1 "DejaVu Sans", Arial, sans-serif;
@@ -14,6 +16,7 @@
     --muted: #a7b3c1;
     --accent: var(--ice);
 }
+.hb-fast .hb-stage { height: 100%; border-radius: inherit; }
 .hb-fast .hb-shell, .hb-fast .hb-shell * { box-sizing: border-box; }
 .hb-fast .hb-shell {
     height: 100%;
@@ -56,6 +59,42 @@
     text-transform: none;
 }
 .hb-fast .hb-shell select:hover,.hb-fast .hb-shell button:hover { color: var(--ice); }
+.hb-fast .hb-shell .hb-fullscreen {
+    padding: 5px;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: #b7c8d6;
+}
+.hb-fast .hb-fullscreen svg { display: block; pointer-events: none; }
+.hb-fast .hb-fullscreen:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.hb-fast .hb-fullscreen[aria-pressed=true] { color: var(--ice); border-color: #48e3ce77; }
+.hb-fast .hb-fullscreen[aria-pressed=false] path:last-child,
+.hb-fast .hb-fullscreen[aria-pressed=true] path:first-child { display: none; }
+/* Only the controls enter the browser's top layer. The jack positions stay on the board. */
+.hb-fast .hb-stage.hb-expanded {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background: #0e1218;
+    color: inherit;
+}
+.hb-fast .hb-expanded .hb-shell {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--hb-width);
+    height: var(--hb-height);
+    border-radius: 12px;
+    transform: translate(-50%, -50%) scale(var(--hb-scale, 1));
+}
+.hb-fast .hb-expanded [mod-role=drag-handle] { cursor: default; }
 .hb-fast .hb-shell label,.hb-fast .hb-wave {
     gap: 7px;
     font: bold 10px/1 Arial,sans-serif;
@@ -82,21 +121,22 @@
 .hb-fast .hb-power i { color: var(--ice); border: 2px solid currentColor; border-radius: 50%; width: 17px; height: 17px; position: relative; }
 .hb-fast .hb-power i::after { position:absolute; content:""; top:-4px; left:5.5px; background:currentColor; width:2px; height:10px; box-shadow:0 0 0 2px #2a323e; }
 .hb-fast .hb-power i.off { color: #84909e; }
-.hb-fast .hb-nav { height: 35px; margin-bottom: 7px; gap: 4px; }
+.hb-fast .hb-nav { height: 35px; margin-bottom: 7px; gap: 2px; }
 .hb-fast .hb-nav button {
     border: 0;
     background: transparent;
     border-radius: 0;
-    padding: 0 6px;
+    padding: 0 5px;
     height: 31px;
     font: bold 12px/1 Arial,sans-serif;
     color: #acb7c5;
     text-transform: uppercase;
-    letter-spacing: .75px;
+    letter-spacing: .32px;
 }
 .hb-fast .hb-nav [mod-role=drag-handle] { flex: 1; height: 26px; }
 .hb-fast .hb-nav label { padding-right: 7px; }
 .hb-fast[data-view=synth] [data-tab=synth],.hb-fast[data-view=live] [data-tab=live],
+.hb-fast[data-view=morph] [data-tab=morph],
 .hb-fast[data-view=motion] [data-tab=motion],
 .hb-fast[data-view=matrix] [data-tab=matrix],
 .hb-fast[data-view=steps] [data-tab=steps],
@@ -104,6 +144,7 @@
 .hb-fast[data-view=voices] [data-tab=voices] { box-shadow: inset 0 -2px var(--ice); color: white; }
 .hb-fast .hb-page { display: none; }
 .hb-fast[data-view=synth] .hb-synth,.hb-fast[data-view=live] .hb-live,
+.hb-fast[data-view=morph] .hb-morph,
 .hb-fast[data-view=motion] .hb-motion,
 .hb-fast[data-view=matrix] .hb-matrix,
 .hb-fast[data-view=steps] .hb-steps,
@@ -277,3 +318,23 @@
 .hb-fast .hb-items button[aria-pressed=true]::before { background:var(--ice); }
 .hb-fast .hb-items button:disabled { opacity:.55; cursor:default; }
 .hb-fast .hb-items p { grid-column:1/-1; margin:0; padding:22px 16px; border-radius:4px; background:#202733; color:#bec9d5; line-height:1.55; }
+
+.hb-fast .hb-morph .hb-head small {
+    font:600 11px/1 Arial,sans-serif; color:#c7d2dd; letter-spacing:.3px;
+}
+.hb-fast .hb-morph .hb-head select { min-width:105px; }
+.hb-fast .hb-morph .hb-choices { flex:2; justify-content:space-around; }
+.hb-fast .hb-morph .hb-choices select { min-width:60px; }
+.hb-fast .hb-capture {
+    height:61px; border-radius:4px; background:#121922; padding:7px 10px;
+    font: bold 12px/1.1 Arial,sans-serif; color:var(--ice);
+}
+.hb-fast .hb-capture > div { display:flex; justify-content:space-between; }
+.hb-fast .hb-capture em { color:var(--warm); font: bold 14px/1 monospace; }
+.hb-fast .hb-capture small { color:#b5c3d2; letter-spacing:1px; font-size:9px; }
+.hb-fast .hb-meter { background:#394555; height:7px; border-radius:3px; margin:7px 0; overflow:hidden; }
+.hb-fast .hb-meter i { background:linear-gradient(90deg,#48e3ce,#ffac63); width:0; }
+.hb-fast .hb-partials small i { display:inline-block; width:8px; height:8px; margin:0 5px 0 12px; background:var(--ice); }
+.hb-fast .hb-partials small i:last-child { background:var(--warm); }
+.hb-fast .hb-phase-note { flex:1.55; font:12px/1.45 Arial,sans-serif; color:#bfcede; }
+.hb-fast .hb-phase.hb-dim .hb-phase-note { opacity:.9; }

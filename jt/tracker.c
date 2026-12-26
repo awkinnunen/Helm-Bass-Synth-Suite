@@ -1,5 +1,5 @@
 /*
- * JTBAssMIDI CV - LV2 plugin for MOD Dwarf, revision 0.12
+ * JT Bass MIDI CV - LV2 plugin for MOD Dwarf, revision 0.14
  * Adapted from JTBassMIDI c0b47b3. Added CV, ADF and delayed MIDI classification.
  *
  * Monophonic bass-to-MIDI converter. It uses the same tracker as
@@ -98,13 +98,17 @@ typedef enum {
 typedef struct {
     // All times inside this state are sample counts at the host rate.
     int age, pulse, next_adf, waiting, stale;
-    bool hard, classified, locked, have_adf, have_yin, premature;
+    bool rounded, hard, classified, locked, have_adf, have_yin, premature;
     float sample1,sample2,peak,energy,rough;
     float hp[YIN_BUF],mean;
     float adf[3], strict[3], y[3], pair[8], late;
     int a_n,s_n,y_n,pairs;
     float first,goal,current,adf_first,yin_first,history[3],jump;
     int hist_n;
+    float previous; // last initial lock on the open gate
+    float upper;    // upper string confirmed above the common period
+    float checked;  // candidate whose power was compared, zero when unset
+    bool confirmed;
     struct { int age; float key; } evidence[96];
     int written;
 } LiveCV;
@@ -113,24 +117,38 @@ typedef struct {
  * the older fundamental keeps the gate open. Compare recent peaks against
  * a separate, older time window, not a single phase of a bass waveform. */
 typedef struct {
+    float input,raw[48];
+    float lp3, lp4, transient, edge[48];
+    int remaining;
     float lp1,lp2,high,body,band[48],level[48],diff[48],rise[48];
     float lag;
     int tick,wr,filled;
 } Repluck;
-static inline bool struck(Repluck* r, float x, float hpK, int step,
+static inline bool struck(Repluck* r, float raw, float x, float hpK, int step,
                           float threshold, float response, bool armed, float pitch,
                           const float* samples, unsigned end, float rate) {
     r->lp1+=hpK*(x-r->lp1);
     float h=x-r->lp1;
     r->lp2+=hpK*(h-r->lp2);
     r->high+=fabsf(h-r->lp2);
+    const float hp2=h-r->lp2;
+    const float edgeK=hpK*(2.f-hpK);
+    r->lp3+=edgeK*(hp2-r->lp3);
+    const float hp3=hp2-r->lp3;
+    r->lp4+=edgeK*(hp3-r->lp4);
+    r->transient+=fabsf(hp3-r->lp4);
     r->body+=fabsf(x);
+    r->input+=fabsf(raw);
     if(++r->tick<step)return false;
     r->tick=0;
     int w=r->wr;
     r->band[w]=r->high/step;
+    r->edge[w]=r->transient/step;
+    r->transient=0;
+    if(r->remaining>0)--r->remaining;
     r->level[w]=r->body/step;
-    r->high=r->body=0;
+    r->raw[w]=r->input/step;
+    r->input=r->high=r->body=0;
     r->wr=(w+1)%48;
     // Compare the new waveform to the previous cycle. The lag is from
     // the established note and is refreshed only once per millisecond.
@@ -157,15 +175,18 @@ static inline bool struck(Repluck* r, float x, float hpK, int step,
 
     // Low strings have much larger normal within-cycle changes.
     // Use a continuous frequency-dependent sensitivity there.
+    const float knob=response;
     float slow=fminf(1.f,fmaxf(0.f,(lag*1000/rate-20.f)/11.f));
     response*=1.f-.56f*slow;
     if(response>.55f)response=.55f+(response-.55f)/3.f;
-    float band=0,body=0,peakErr=0,peakRise=0;
+    float edgePeak=0,rawPeak=0,band=0,body=0,peakErr=0,peakRise=0;
     for(int k=7;k<48;++k){
         int pos=w-k; if(pos<0)pos+=48;
         if(r->rise[pos]>peakRise)peakRise=r->rise[pos];
         if(r->diff[pos]>peakErr)peakErr=r->diff[pos];
         if(r->band[pos]>band)band=r->band[pos];
+        if(r->edge[pos]>edgePeak)edgePeak=r->edge[pos];
+        if(r->raw[pos]>rawPeak)rawPeak=r->raw[pos];
         if(r->level[pos]>body)body=r->level[pos];
     }
     const int z=(w+47)%48,y=(w+46)%48;
@@ -199,6 +220,19 @@ static inline bool struck(Repluck* r, float x, float hpK, int step,
            rise>delta*.42f && recent>band*.22f;
     // A collapsing signal can differ sharply from its previous period.
     // In particular a hard mute should not excite the synth.
+    // On a low-string mute the 28 Hz high-pass can still be building up
+    // while the actual input is disappearing. Compare the raw envelope
+    // over 2 ms and spare an attack that already exceeded the old peak.
+    const float e0=r->edge[w], e1=r->edge[z], e2=r->edge[y];
+    const float edge=e0+e1+e2, second=edge-fmaxf(e0,fmaxf(e1,e2));
+    const float noise=.0006f*body+.035f*threshold;
+    const bool burst=knob>.80f && lag>.020f*rate && lag<.035f*rate &&
+       edge>3.f*(3.250f*edgePeak+noise) && second>edgePeak*1.5f+noise &&
+       level>body*.095f && level>threshold*1.5f && recent>band*.20f;
+    if(burst && r->remaining<=0)r->remaining=68;
+
+    if (r->raw[w] < .45f*rawPeak && r->raw[w] < r->raw[y] &&
+        r->raw[z] < rawPeak) return false;
     return level>threshold*.80f && r->level[w]>body*.085f &&
            r->band[w]>band*.08f && (bright||strong||recover||broken||returning);
 }
@@ -206,6 +240,10 @@ static inline bool struck(Repluck* r, float x, float hpK, int step,
 typedef struct {
 	LiveCV live;
     Repluck pluck;
+    // Fixed by the host sample rate. Reuse 12 ms for both followers.
+    float fast_attack, fast_release, slow_attack, slow_release;
+    float amp_attack, amp_release, thru_step, ref_attack, ref_release, pluck_hp;
+    int classify_at, pluck_step;
     unsigned strikes;
     bool last_trigger;
 	bool sync, predict;
@@ -364,6 +402,18 @@ static LV2_Handle instantiate(const LV2_Descriptor* d, double rate,
 	JTBassMIDI* self = (JTBassMIDI*)calloc(1, sizeof(JTBassMIDI));
 	if (!self) return NULL;
 	self->fs  = rate;
+    self->fast_attack=coef_ms(.3,rate);
+    self->fast_release=coef_ms(12.,rate);
+    self->slow_attack=coef_ms(25.,rate);
+    self->slow_release=coef_ms(250.,rate);
+    self->amp_attack=coef_ms(2.,rate);
+    self->amp_release=coef_ms(70.,rate);
+    self->thru_step=1.f-coef_ms(20.,rate);
+    self->ref_attack=coef_ms(10.,rate);
+    self->ref_release=coef_ms(80.,rate);
+    self->pluck_hp=1.f-(float)exp(-2.*JTBM_PI*850./rate);
+    self->classify_at=(int)lrint(.030*rate);
+    self->pluck_step=clampi((int)lrint(rate*.001),1,512);
 	self->map = map;
 	self->midi_Event = map->map(map->handle, LV2_MIDI__MidiEvent);
 	lv2_atom_forge_init(&self->forge, map);
@@ -940,9 +990,125 @@ static void send_first(JTBassMIDI* s,uint32_t frame,float p) {
     if(s->hold && s->hold_mode==HM_LATCH && s->cur_note>=0)return;
     start_note(s,frame,p,velocity(s,s->peak));
 }
+// Goertzel power for one partial, evaluated only on a possible octave
+// change. Both windows use the same coefficient and number of samples.
+typedef struct { float last,older; } Partial;
+static inline void add_partial(Partial* bin,float coeff,float x){
+    float next=x+coeff*bin->last-bin->older;
+    bin->older=bin->last;
+    bin->last=next;
+}
+static inline float partial_power(Partial bin,float coeff){
+    return bin.last*bin.last+bin.older*bin.older-coeff*bin.last*bin.older;
+}
+
+typedef enum { UNCHANGED, LOWER_STRING, UPPER_STRING } OctaveChange;
+
+// An unmuted lower string can keep YIN at the common period even after
+// the upper string takes over. Split one lower cycle into its two halves.
+// Their difference contains odd partials, their sum the upper octave.
+// 'age' is in decimated samples. The older cycle ends before the attack.
+static OctaveChange octave_change(const JTBassMIDI* s,float lower,int age){
+    int half=(int)lrintf((s->fs_d/880)*exp2f((69-lower)/12));
+    if(half<8 || 2*half>age)return UNCHANGED;
+    int offset=age+(int)(.005*s->fs_d);
+    offset=(offset+2*half-1)/(2*half)*(2*half);
+    if(offset+2*half>YIN_BUF)return UNCHANGED;
+
+    // Require growth of the upper string's third partial too. Its
+    // fundamental alone can be loud on a repeated lower note.
+    float coeff=2.f*cosf((float)(6*JTBM_PI)/half);
+    Partial now={0},past={0};
+    float odd=0,even=0,old_odd=0,old_even=0;
+    for(int k=1;k<=half;k++){
+        unsigned j=s->ywr-k;
+        float a=s->ybuf[j&(YIN_BUF-1)], b=s->ybuf[(j-half)&(YIN_BUF-1)];
+        float x=s->ybuf[(j-offset)&(YIN_BUF-1)], y=s->ybuf[(j-offset-half)&(YIN_BUF-1)];
+        add_partial(&now,coeff,a+b);
+        add_partial(&past,coeff,x+y);
+        odd+=(a-b)*(a-b); even+=(a+b)*(a+b);
+        old_odd+=(x-y)*(x-y); old_even+=(x+y)*(x+y);
+    }
+    if(odd>2.5f*old_odd && odd>.20f*even)return LOWER_STRING;
+    float high=partial_power(now,coeff)*(2.f/half);
+    float old_high=partial_power(past,coeff)*(2.f/half);
+    // A re-articulated low string can bring back the even harmonics
+    // without reducing the still prominent odd partials.
+    bool distinct=even>3.f*odd || high>.60f*odd ||
+                  (odd<.5f*old_odd && even>2.f*odd);
+    if(distinct && odd<2.1f*old_odd && even>1.9f*odd && even>.25f*old_even &&
+       high>.12f*odd && high>.025f*even && high>2.f*old_high)return UPPER_STRING;
+    return UNCHANGED;
+}
+
+// A genuine legato change can lack a trigger. Compare energy at the
+// proposed frequency with the same band 65 ms earlier. Use whole cycles
+// covering the old period so the lower fundamental cancels at its octave.
+static bool new_partial(const JTBassMIDI* s,float period,float jump){
+    int cycles=2;
+    if(jump>21.f)cycles=4;
+    else if(jump>16.f || (jump>0 && jump<9.f))cycles=3;
+    int n=(int)lrintf(period*cycles), offset=(int)(.065*s->fs_d);
+    if(n<8 || n+offset>(int)s->yavail)return false;
+    float coeff=2.f*cosf((float)(2*JTBM_PI)/period);
+    Partial now={0},past={0};
+    float energy=0;
+    for(int k=1;k<=n;k++){
+        unsigned j=s->ywr-k;
+        float a=s->ybuf[j&(YIN_BUF-1)];
+        add_partial(&now,coeff,a);
+        add_partial(&past,coeff,s->ybuf[(j-offset)&(YIN_BUF-1)]);
+        energy+=a*a;
+    }
+    // At least 30% of total power, growing by 3 dB or more.
+    float power=partial_power(now,coeff);
+    return power>.15f*energy*n && power>2.f*partial_power(past,coeff);
+}
+
+// A fading fundamental can leave a near-perfect match at a shorter
+// period. Keep that estimate out of CV, MIDI and the repluck lag alike.
+// Cache the comparison for this run of similar estimates.
+static bool hold_pitch(JTBassMIDI* s,float p,float period,float dip){
+    LiveCV* c=&s->live;
+    float jump=p-c->goal;
+    if(fabsf(jump)<1.5f || c->stale>.012*s->fs)c->checked=0;
+    if(fabsf(jump)<=2.f || fabsf(p-c->upper)<=.8f ||
+       c->age<=(jump<0 ? .145 : .080)*s->fs || s->env_amp>=.65f*s->peak ||
+       s->env_fast>=1.25f*s->env_ref)return false;
+
+    bool late=c->age>.35*s->fs;
+    float tolerance=late?1.8f:.85f;
+    bool harmonic=fabsf(fabsf(jump)-7.02f)<.70f || fabsf(fabsf(jump)-12.f)<tolerance ||
+                  fabsf(jump-19.02f)<tolerance || fabsf(jump-24.f)<tolerance;
+    // A clear remaining partial is still evidence that the note is
+    // ringing. A weak, ambiguous tail must still time out normally.
+    if(s->decaying)return jump>10.f && harmonic && dip<.08f;
+    if(!harmonic && !(late && dip>.04f))return false;
+    if(fabsf(p-c->checked)<=.55f)return !c->confirmed;
+    c->checked=0;
+    bool lower=jump<-10 && dip<YIN_THRESH &&
+               octave_change(s,p,(int)(.045*s->fs_d))==LOWER_STRING;
+    if(!lower && dip>=.035f)return true;
+    c->checked=p;
+    c->confirmed=lower || new_partial(s,period,jump);
+    return !c->confirmed;
+}
+
 static void lock_cv(JTBassMIDI* s,uint32_t frame,float p){
     LiveCV* c=&s->live;
     if(c->locked || !s->gate || s->damped || !s->awaiting || !isfinite(p) || p<20 || p>96)return;
+    if(c->previous && c->age<.110*s->fs){
+        // The last lock can also be the lower string's third partial.
+        float delta=c->previous-p;
+        if((fabsf(delta)<.80f || fabsf(delta-19.02f)<.80f) &&
+           octave_change(s,p,s->yavail)==UPPER_STRING){
+            p+=12.f;
+            c->upper=p;
+        }else if(fabsf(delta+12.f)<.80f &&
+                 octave_change(s,p-12.f,s->yavail)==UPPER_STRING){
+            c->upper=p;
+        }
+    }
     c->locked=true;c->goal=c->current=c->first=p;c->stale=0;
     if(s->sync)c->pulse=s->pulse_len;
     c->premature=c->have_adf && (c->age/s->fs < .016 + exp2((69.-p)/12.)/440.);
@@ -982,7 +1148,21 @@ static void adf_step(JTBassMIDI* s,uint32_t frame){
 }
 static void pitch_frame(JTBassMIDI* s,uint32_t frame,double period,float dip){
     LiveCV* c=&s->live;
-    const float p=period>0?(float)(69+12*log2(s->fs_d/period/440)):0;
+    float p=period>0?(float)(69+12*log2(s->fs_d/period/440)):0;
+    // A break in periodicity can separate two notes without a trigger.
+    // Recheck the common period then, including the return to the low string.
+    if(c->locked && p>0){
+        bool resumed=c->stale>.012*s->fs && dip<=.16f && !s->decaying;
+        if(c->upper && fabsf(p+12.f-c->upper)<.80f){
+            if(resumed && c->age>.120*s->fs &&
+               octave_change(s,p,(int)(.045*s->fs_d))==LOWER_STRING)c->upper=0;
+            else p+=12.f;
+        }else if(!c->upper && !c->waiting && resumed && c->age>.10*s->fs &&
+                 fabsf(p-c->goal)<.7f && octave_change(s,p,(int)(.045*s->fs_d))==UPPER_STRING){
+            p+=12.f;
+            c->upper=p;
+        }
+    }
     if(!c->locked || c->waiting){
         if(!s->awaiting)return;
         if(p>0&&dip<=.15f)remember(c,p);
@@ -1039,12 +1219,20 @@ static void pitch_frame(JTBassMIDI* s,uint32_t frame,double period,float dip){
         return;
     }
     if(p<=0)return;
+    if(hold_pitch(s,p,(float)period,dip)){
+        if(dip<=.16f)c->stale=0;
+        if(s->decaying)s->bq_n=0;
+        s->cand_active=false;
+        return;
+    }
     if(!s->decaying&&dip<=.16f){
         // Do not chase an isolated octave error. Slew only between confirmed estimates.
         c->history[c->hist_n%3]=p;
         if(++c->hist_n==30000)c->hist_n=3;
         float target=c->hist_n>=3?(float)median3(c->history[0],c->history[1],c->history[2]):p;
         if(fabsf(target-c->goal)<1.5f || fabsf(target-c->jump)<.35f)c->goal=target;
+        if(c->upper && fabsf(c->goal-c->upper)>1.5f && fabsf(c->goal+12.f-c->upper)>.80f)
+            c->upper=0;
         c->jump=target;c->stale=0;
     }
     on_estimate(s,p,dip,frame);
@@ -1054,7 +1242,12 @@ static void pitch_frame(JTBassMIDI* s,uint32_t frame,double period,float dip){
  * until the new pitch is confirmed, so legato patches don't gap. */
 static void trigger(JTBassMIDI* self)
 {
-	memset(&self->live,0,sizeof(self->live));
+    // A retry after losing the period still has the ringing string in
+    // the analysis buffer. Only a closed gate breaks that continuity.
+    float previous=self->live.first;
+    memset(&self->live,0,sizeof(self->live));
+    self->live.previous=previous;
+    self->pluck.remaining=0;
     self->live.pulse=self->sync?0:self->pulse_len;
     self->live.next_adf=(int)(lrint(.007*self->fs_d)+ceil(self->fs_d/360)+3);
     self->since_trig = 0.0;
@@ -1071,6 +1264,11 @@ static void trigger(JTBassMIDI* self)
 	self->damped = false;
 	self->off_pending = false; /* a pluck within the grace period keeps the note */
 }
+
+#ifdef HELM_BASS_WEB
+/* One tracker per web worker. The bridge limits each block to 256 samples. */
+float web_jt_thru[256];
+#endif
 
 static void run(LV2_Handle h, uint32_t n)
 {
@@ -1131,6 +1329,9 @@ static void run(LV2_Handle h, uint32_t n)
             thru_init(&self->fx,fs);
 		}
 		if (out != in) memcpy(out, in, n * sizeof(float));
+#ifdef HELM_BASS_WEB
+        memcpy(web_jt_thru, in, n * sizeof(float));
+#endif
         if(pitch_cv)memset(pitch_cv,0,n*sizeof(float));
         if(env_cv)memset(env_cv,0,n*sizeof(float));
         if(trig_cv)memset(trig_cv,0,n*sizeof(float));
@@ -1169,10 +1370,10 @@ static void run(LV2_Handle h, uint32_t n)
 		bend(self, 0, 0.0, true);
 
 	/* envelope coefficients (same as JTBassSynth) */
-	const float fast_a = coef_ms(0.3, fs),  fast_r = coef_ms(12.0, fs);
-	const float slow_a = coef_ms(25.0, fs), slow_r = coef_ms(250.0, fs);
-	const float amp_a  = coef_ms(2.0, fs),  amp_r  = coef_ms(70.0, fs);
-	const float smooth = 1.0f - coef_ms(20.0, fs);
+	const float fast_a = self->fast_attack,  fast_r = self->fast_release;
+	const float slow_a = self->slow_attack, slow_r = self->slow_release;
+	const float amp_a  = self->amp_attack,  amp_r  = self->amp_release;
+	const float smooth = self->thru_step;
 	const float thr_on  = powf(10.0f, self->thr_db / 20.0f);
 	const float thr_off = thr_on * 0.5f;
 	const double holdoff = 0.07 * fs;
@@ -1199,11 +1400,11 @@ static void run(LV2_Handle h, uint32_t n)
     const float fx_mix=fx_mode ? .01f*option(self,P_FUZZ_MIX,60,0,100) : 0.f;
     const bool fx_run=fx_mix>0.f || self->fx.wet>0.f;
     const float response=.01f*option(self,P_REPLUCK,55,0,100);
-    const int bucket=clampi((int)lrint(fs*.001),1,512);
-    const float hpK=1.f-(float)exp(-2.*JTBM_PI*850./fs);
+    const int bucket=self->pluck_step;
+    const float hpK=self->pluck_hp;
 	const int   damp_hold_n = (int)(0.012 * fs);
-	const float damp_r = coef_ms(12.0, fs);
-	const float ref_a  = coef_ms(10.0, fs), ref_r = coef_ms(80.0, fs);
+	const float damp_r = self->fast_release;
+	const float ref_a  = self->ref_attack, ref_r = self->ref_release;
 	const double damp_min_age = 0.1 * fs;
 	const int   damp_grace_n = (int)(0.04 * fs);
 
@@ -1247,18 +1448,24 @@ static void run(LV2_Handle h, uint32_t n)
 
 		/* --- gate & note-onset detection ----------------------------- */
 		self->since_trig += 1.0;
-        bool fresh=struck(&self->pluck,xh,hpK,bucket,thr_on,response,
+        bool fresh=struck(&self->pluck,x,xh,hpK,bucket,thr_on,response,
              self->gate && self->since_trig>holdoff && !self->awaiting &&
              (self->live.locked||self->damped),self->live.locked?self->live.current:0,
              self->ybuf,self->ywr,self->fs_d);
 		if (!self->gate && self->env_amp > thr_on) {
 			self->gate = true;
+			self->live.first=0;
 			self->new_attack=true; trigger(self);
 		} else if (self->gate && self->env_amp < thr_off) {
 			self->gate = false;
 			self->awaiting = false;
 			if (!hold) note_off(self, i);
-		} else if (fresh) {
+		} else if (self->pluck.remaining>0 && self->pluck.remaining<=62 &&
+                   self->gate && self->since_trig>0.0700*fs && !self->awaiting && self->live.locked &&
+                   self->env_fast > 1.400f*self->env_slow && self->env_fast > 2.f*thr_on &&
+                   self->env_damp>0.860f*self->env_ref && ax>self->env_fast*.9f) {
+            self->new_attack=true; trigger(self);
+        } else if (fresh) {
             self->new_attack=true; trigger(self);
         } else if (self->gate && self->damped && self->since_trig>holdoff &&
 		           self->env_damp > 4.0f * self->trough && self->env_fast > 2.0f * thr_on) {
@@ -1268,6 +1475,11 @@ static void run(LV2_Handle h, uint32_t n)
 			 * to fall, so the rule below would miss it. */
 			self->new_attack=true; trigger(self);
 		} else if (self->gate && self->attack_done && self->since_trig > holdoff &&
+                   // A low note can cross 2x slow on another cycle of the
+                   // same pluck. For the amplitude-only fallback, require an edge,
+                   // a mute, or a longer interval. Other detectors stay armed.
+                   (response<=.8f || self->pluck.lag<=.020f*self->fs_d ||
+                    self->pluck.remaining || self->damped || self->since_trig>.135*fs) &&
 		           self->env_fast > 2.0f * self->env_slow &&
 		           self->env_fast > 2.0f * thr_on) {
 			/* New pluck while still ringing. Requiring the note to have
@@ -1307,10 +1519,15 @@ static void run(LV2_Handle h, uint32_t n)
                     cv->rough+=v*v;
                 }
                 cv->sample2=cv->sample1;cv->sample1=x;
-                if(cv->age+1>=(int)lrint(.030*fs)){
+                if(cv->age+1>=self->classify_at){
                     float hf=sqrtf(cv->rough/(cv->energy+1e-14f))*(fs/44100.)*(fs/44100.);
                     float rms=sqrtf(cv->energy/(cv->age+1));
                     cv->hard=hf>.008f||(cv->peak>3.4f*rms && hf>.0018f);
+                    // Short matches in the first cycle of a smooth low note can
+                    // be several semitones sharp. Below 6 dB crest factor,
+                    // use the longer YIN match. Keep the pluck time unchanged.
+                    cv->rounded=cv->peak<2.f*rms;
+                    if(cv->rounded)cv->have_adf=false;
                     cv->classified=true;
                     if(!cv->hard && (cv->have_adf||cv->have_yin))
                         lock_cv(self,i,cv->have_yin && cv->yin_first>=41.5f ?
@@ -1329,7 +1546,7 @@ static void run(LV2_Handle h, uint32_t n)
 			if (self->gate) {
 				if (self->yavail < YIN_BUF - 1) self->yavail++;
 				if(self->awaiting&&!self->damped&&cv->age<.100*fs&&
-                   (!cv->hard&&!cv->waiting)&&(int)self->yavail>=cv->next_adf){
+                   (!cv->hard&&!cv->rounded&&!cv->waiting)&&(int)self->yavail>=cv->next_adf){
                     cv->next_adf=(int)self->yavail+(int)lrint(.001*self->fs_d);
                     // Pitch has priority. Once locked, YIN alone confirms MIDI.
                     adf_step(self,i);
@@ -1405,7 +1622,12 @@ static void run(LV2_Handle h, uint32_t n)
             self->bass_pos=self->synth_pos=0.;
         }
         if(synth_cv)synth_cv[i]=10.f*wet;
+#ifdef HELM_BASS_WEB
+        web_jt_thru[i] = self->thru_s * audio * self->out_scale;
+        out[i] = web_jt_thru[i] * dry;
+#else
         out[i] = self->thru_s * audio * self->out_scale * dry;
+#endif
 	}
 
 	lv2_atom_forge_pop(&self->forge, &self->seq_frame);

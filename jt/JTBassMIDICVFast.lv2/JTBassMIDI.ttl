@@ -27,9 +27,9 @@
 	] ;
 	mod:brand "awkinnunen" ;
 	mod:label "JT Bass MIDI CV" ;
-	lv2:minorVersion 0 ;
-	lv2:microVersion 14 ;
-	rdfs:comment "Adapted from JTBassMIDI by Jonas Temple. Monophonic bass tracker with MIDI and four CV outputs for pitch, envelope, trigger and synth fade. Thru FX affects the audio output. Tracking uses the clean input." ;
+	lv2:minorVersion 2 ;
+	lv2:microVersion 2 ;
+	rdfs:comment "Adapted from JTBassMIDI by Jonas Temple. Monophonic bass to MIDI with pitch, envelope, trigger and fade CV for Helm Bass. Tracks the pitch of a bass guitar and sends MIDI notes with velocity and optional pitch bend. Thru FX affects only the audio output. Pitch, envelope, trigger and MIDI always follow the clean input." ;
 	lv2:requiredFeature urid:map ;
 	lv2:optionalFeature lv2:hardRTCapable ;
 	lv2:port [
@@ -191,7 +191,7 @@
     rdfs:comment "Output gain in dB after Thru FX and Thru. Does not change the detector, MIDI or CV levels." ],
   [ a lv2:InputPort, lv2:ControlPort ; lv2:index 29 ; lv2:symbol "crossfade" ; lv2:name "Crossfade" ;
     lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:toggled, lv2:integer ;
-    rdfs:comment "Takes effect on the next pluck. Connect Synth Fade CV to Helm Synth for bass." ],
+    rdfs:comment "Takes effect on the next pluck. Connect Synth Fade CV to Helm Bass." ],
   [ a lv2:InputPort, lv2:ControlPort ; lv2:index 30 ; lv2:symbol "synth_in" ; lv2:name "Synth Fade In" ;
     units:unit units:ms ; lv2:minimum 0.0 ; lv2:maximum 120.0 ; lv2:default 10.0 ;
     rdfs:comment "Synth Fade CV rise from pitch lock. Zero opens immediately." ],

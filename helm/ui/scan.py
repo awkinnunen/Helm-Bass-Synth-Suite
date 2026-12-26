@@ -10,7 +10,7 @@ assert uri in utils.get_plugin_list()
 plugin = utils.get_plugin_info(uri)
 details = utils.get_non_cached_plugin_info(uri)
 assert plugin["microVersion"] == 18
-assert plugin["name"] == "Helm Synth for bass"
+assert plugin["name"] == "Helm Bass"
 for key in ("iconTemplate", "stylesheet", "javascript", "screenshot", "thumbnail"):
     assert Path(plugin["gui"][key]).is_file(), key
 ports = plugin["ports"]
@@ -22,9 +22,9 @@ for kind, direction, expected in (("audio","input",["audio_in"]),("audio","outpu
     print(kind,direction,actual)
     assert actual == expected
 bank = json.loads(Path("panel-data.json").read_text())
-assert len(ports["control"]["input"]) == 167
-assert [p["symbol"] for p in ports["control"]["output"]]==["clock_monitor"]
-assert plugin["gui"]["monitoredOutputs"]==["clock_monitor"]
+assert len(ports["control"]["input"]) == 181
+assert [p["symbol"] for p in ports["control"]["output"]]==["clock_monitor","morph_monitor"]
+assert plugin["gui"]["monitoredOutputs"]==["clock_monitor","morph_monitor"]
 assert next(p for p in ports["control"]["input"] if p["symbol"]=="host_bpm")["designation"]=="http://lv2plug.in/ns/ext/time#beatsPerMinute"
 bank["outputs"]=ports["control"]["output"]
 assert {p["uri"]:p["label"] for p in details["presets"]} == {p["uri"]:p["label"] for p in bank["presets"]}

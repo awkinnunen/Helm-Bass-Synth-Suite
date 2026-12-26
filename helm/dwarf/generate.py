@@ -48,7 +48,7 @@ controls = [
  ('release','Release (ms)',0,4000,110),
  ('space','Reverb Mix',0,0.7,0),
  ('level','Output',0,1,0.42),
- ('fade','Fade to synth (ms)',2,60,10),
+ ('fade','Fade to synth (ms)',0,60,10),
  ('direct','Attack level',0,3,1),
  ('blend','Keep bass',0,1,0)]
 controls.extend(extra_ports(waves))
@@ -110,15 +110,33 @@ matrix = [(f'mx_{key}_{src}',f'{label} to {title}',-depth,depth,0)
                             ('mod','Mod Env'),('steps','Steps')]]
 delay_clock = [choice('delay_sync','Delay Sync',['ms','Beat','Dotted','Triplet']),
                choice('delay_tempo','Delay Division',divisions,9)]
-controls.extend(motion+matrix+delay_clock)
+# Append after the original 176 ports. The factory bank always starts dry.
+morph = [
+    choice('morph_mode','Morph Mode',['Off','Waveform','Harmonic']),
+    choice('morph_freeze','Freeze Capture',switch),
+    choice('morph_octave','Match JT Octave',['-1','0','+1','+2'],1),
+    ('morph_delay','Capture Delay (ms)',0,120,0),
+    ('morph_start','Morph Start (%)',0,100,0),
+    ('morph_amount','Morph Target (%)',0,100,70),
+    ('morph_time','Morph Time (ms)',0,2000,150),
+    ('morph_curve','Morph Curve',-1,1,0),
+    ('morph_env','Envelope to Morph (%)',-100,100,0),
+    ('morph_phase','Waveform Phase (degrees)',-180,180,0),
+    ('morph_split','Keep Bass Harmonics',0,32,3,True),
+    ('morph_partials','Harmonic Count',1,32,32,True),
+    ('morph_balance','Odd to Even',-1,1,0),
+    ('morph_tilt','Harmonic Tilt (dB/oct)',-3,3,0),
+]
+morph_monitor = ('morph_monitor','Morph Position (%)',-1,100,-1)
+controls.extend(motion+matrix+delay_clock+morph)
 # Clock source belongs to the board. Factory patches leave it alone.
 # MOD writes the designated BPM port even with the transport stopped.
 clock_source = choice('clock_source','Clock Source',['Internal','Host'])
 host_bpm = ('host_bpm','Host Tempo',0,300,0)
 clock_monitor = ('clock_monitor','Available Host Tempo',0,300,0)
-ordered = legacy+[fade_cv]+motion+matrix+[clock_source,host_bpm,clock_monitor]+delay_clock
+ordered = legacy+[fade_cv]+motion+matrix+[clock_source,host_bpm,clock_monitor]+delay_clock+morph+[morph_monitor]
 names=[p[0] for p in ports+ordered]
-assert len(controls)==165, len(controls)
+assert len(controls)==179, len(controls)
 assert len(set(names))==len(names)
 out=[]
 for i,p in enumerate(ports+ordered):
@@ -126,14 +144,14 @@ for i,p in enumerate(ports+ordered):
     if p is fade_cv:
         out.append('[ a lv2:InputPort, lv2:CVPort, mod:CVPort ; lv2:index 70 ; lv2:symbol "synth_fade" ; lv2:name "Synth Fade CV" ; lv2:portProperty lv2:connectionOptional ; lv2:minimum 0.0 ; lv2:maximum 10.0 ]')
         continue
-    typ='lv2:OutputPort' if sym in ('left','right','clock_monitor') else 'lv2:InputPort'
+    typ='lv2:OutputPort' if sym in ('left','right','clock_monitor','morph_monitor') else 'lv2:InputPort'
     kind=p[2] if i<len(ports) else 'lv2:ControlPort'
     body=f'[ a {typ}, {kind} ;\n    lv2:index {i} ; lv2:symbol "{sym}" ; lv2:name "{name}"'
     if sym in ('beats_per_minute','host_bpm','clock_monitor'):
         body+=' ; units:unit units:bpm'
     if p is host_bpm:
         body+=' ; lv2:designation time:beatsPerMinute ; lv2:portProperty lv2:connectionOptional, <http://lv2plug.in/ns/ext/port-props#notOnGUI>'
-    if p is clock_monitor:
+    if p is clock_monitor or p is morph_monitor:
         body+=' ; lv2:portProperty lv2:connectionOptional'
     if i<4 or sym=='audio_in': body+=' ; lv2:portProperty lv2:connectionOptional'
     if 1<=i<=3: body+=' ; lv2:minimum 0.0 ; lv2:maximum 10.0'
@@ -151,10 +169,10 @@ manifest=ns+f'<{uri}> a lv2:Plugin ; lv2:binary <helm_bass.so> ; rdfs:seeAlso <h
 <{uri}> a lv2:Plugin, lv2:InstrumentPlugin, doap:Project ;
   doap:homepage <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ;
   doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ] ;
-  doap:name "Helm Synth for bass" ; mod:brand "awkinnunen" ; mod:label "Helm Synth for bass" ;
+  doap:name "Helm Bass" ; mod:brand "awkinnunen" ; mod:label "Helm Bass" ;
   doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
-  rdfs:comment "Adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Modes 0 to 2 retain the standalone synth." ;
-  lv2:requiredFeature urid:map ; lv2:minorVersion 0 ; lv2:microVersion 18 ;
+  rdfs:comment "Bass synth adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Waveform and 32-partial Harmonic morphing use Bass In to shape Osc 1 in JT Live. Modes 0 to 2 retain the standalone synth." ;
+  lv2:requiredFeature urid:map ; lv2:minorVersion 2 ; lv2:microVersion 2 ;
   lv2:port """+',\n  '.join(out)+' .\n')
 sounds=[
  ('Live Round',dict(mode=3,attack=0,env_amp=.50,env_cut=15,cut=78,fade=10,release=45)),
@@ -185,8 +203,10 @@ for j,(name,settings,group,author) in enumerate(sounds):
                    f'rdfs:comment "Helm factory patch by {author}, adapted for JT Live and gain-matched." ; ')
     presets+=f'\n{ref} a pset:Preset ; lv2:appliesTo <{uri}> ; pset:bank {banks[group]} ; {credits}rdfs:label "{name}" ;\n  lv2:port '+',\n  '.join(
         f'[ lv2:symbol "{p[0]}" ; pset:value {float(settings.get(p[0],p[4]))} ]' for p in controls)+' .\n'
-manifest+=f'\n<{uri}#default> a pset:Preset ; lv2:appliesTo <{uri}> ;\n    rdfs:label "Default" ; rdfs:seeAlso <default.ttl> .\n'
-(metadata/'manifest.ttl').write_text(manifest)
+(metadata/'manifest.ttl').write_text(manifest + f'<{uri}#default> a pset:Preset ; lv2:appliesTo <{uri}> ; rdfs:label "Default" ; rdfs:seeAlso <default.ttl> .\n')
+default_ports = [p for p in ordered if p is not fade_cv and p is not clock_monitor and p is not morph_monitor]
+(metadata/'default.ttl').write_text(ns+f'<{uri}#default> a pset:Preset ; lv2:appliesTo <{uri}> ; pset:bank {banks["Live + MIDI / CV"]} ; lv2:port '+',\n  '.join(
+    f'[ lv2:symbol "{p[0]}" ; pset:value {p[4]} ]' for p in default_ports)+' .\n')
 (metadata/'presets.ttl').write_text(presets)
 Path('ports.hpp').write_text('// Generated by generate.py. GPL-3.0-or-later\n#pragma once\nnamespace hb {\nconstexpr char uri[] = "'+uri+'";\nenum Port { '+', '.join(names)+', count };\nstruct Range { float lo, hi, def; };\nconstexpr Range ranges[] = {\n'+''.join('    {%s, %s, %s}, // %s\n'%(*p[2:5],p[0]) for p in ordered)+'};\n}\n')
 

@@ -1,23 +1,22 @@
-# Helm Bass Synth Suite 1.0.0 for MOD Dwarf
+# Helm Bass Synth Suite 1.1.0
 
-The USB installer now contains the same Dwarf packages as MOD Cloud Builder. JT Bass MIDI CV 0.14 and Helm Synth for bass 0.18 add a Default preset to each plug-in. Helm also fixes the host tempo annotation, initializes the trigger state and releases shared constants on unload. Both plug-ins keep their IDs and port order. All 48 factory sounds remain available.
+[Play in your browser](https://awkinnunen.github.io/audio-plugins/helm.html) · [Installation and controls](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/blob/v1.1.0/README.md)
 
-[Install JT](https://builder.mod.audio/install/2i1o6eb9) · [Install Helm](https://builder.mod.audio/install/7pr7_j2z)
+## Play a recording
 
-Save your pedalboard and turn down the volume before installing. Use both links above or the USB installer below.
+Open **Helm-Bass-Web.html** for offline use. Press Space to start the included bass riff, or open a clean bass track. Drag to loop and press A or B to compare. The player runs JT and Helm locally and can export a stereo WAV. Hover over controls and tabs for English help, or press **i** to inspect them by touch.
 
-The suite lets you play Helm from a bass guitar. JT Bass MIDI CV tracks one note at a time. Helm Synth for bass plays the string attack through its filter, then blends in the synth as the pitch locks. The suite includes 48 presets in six groups.
+## Play your bass on MOD
 
-## Get started
+JT Bass MIDI CV now follows rapid repeated plucks and octave changes more closely. Helm Bass softens the transition when a note is repeated. Both plug-ins are LV2 2.2 and retain their existing URIs. The panels include English explanations for controls and tabs.
 
-1. Download **Helm-Bass-Synth-Suite.zip** and leave it zipped. On Linux, you need Python 3.8 or later and `iproute2`.
-2. Connect the Dwarf by USB, open the MOD editor and start with an empty pedalboard.
-3. In the download folder, run `python3 -B Helm-Bass-Synth-Suite.zip`. Reload the editor with **Ctrl+Shift+R** and add both plug-ins.
-4. Follow the [wiring diagram](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/blob/v1.0.0-mod.1/docs/wiring.svg). Choose **MT Filtered Bass 1** and **JT Live** on Helm. Turn **Crossfade** on and leave **Sync** off on JT.
-5. Pluck a single note. For a rhythmic sound, try **CM Kleer Arp** with **Rhythm → Clock → Host**.
+**Morph** captures one cycle of the string in JT Live. Waveform blends the capture with oscillator 1. Harmonic blends up to 32 partials and can keep the lowest ones from the bass. Freeze carries a capture across notes. Try **Live Blend · Morph** in the web player. The factory bank starts with Morph off.
 
-The two ARM64 LV2 bundles are also available separately. **Source.zip** contains the source code, build scripts, audio demos and licenses. **SHA256SUMS** covers all four downloads.
+1. For the Dwarf USB installer, download **Helm-Bass-Synth-Suite.zip** and leave it zipped. Use Linux with Python 3.8 or later and iproute2.
+2. Connect the Dwarf by USB. Save the current board and start with an empty one.
+3. Run `python3 -B Helm-Bass-Synth-Suite.zip` in the download folder. Reload the editor and add both pedals.
+4. Import the optional example pedalboard or follow the [wiring diagram](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/blob/v1.1.0/docs/wiring.svg). Try MT Filtered Bass 1 with JT Live in Helm, Crossfade on and Sync off in JT.
 
-## Test status
+The separate ARM64 bundles are for Dwarf. **Source.zip** contains the suite source. **Helm-Bass-Web-Source.zip** includes the web build and LV2 headers. **SHA256SUMS** covers all seven downloads.
 
-The two Dwarf binaries passed the ARM64 tests. Tests covered all 48 sounds with short and sustained notes, the JT and Helm signal path, and an offline installer simulation. The earlier playing test on Dwarf is described in the [test notes](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/blob/v1.0.0-mod.1/docs/TESTS.md).
+The installer was checked with a simulated device. The release binaries passed offline ARM64 tests. Load varies by patch. Check the CPU meter on your own board, especially with unison and reverb.

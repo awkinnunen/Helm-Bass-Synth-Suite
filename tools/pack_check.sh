@@ -21,3 +21,4 @@ with ZipFile(out/"Source.zip") as source, ZipFile(out/(name+".zip")) as installe
     assert installer.read("__main__.py") == main.encode()
 print("PASS source archive matches working tree and installed package")
 PY
+python3 -B tests/public_web.py

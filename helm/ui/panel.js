@@ -11,6 +11,63 @@ function (event) {
     var values = {};
     var bank = root.querySelector('[mod-role="presets"]');
     var hint = root.querySelector(".hb-guide span");
+    // Keep the host's actual controls, bindings and selected tab in both views.
+    function setupScreen(stage, full) {
+        if (!stage || !full) return;
+        if (!window.ResizeObserver || (!document.fullscreenEnabled && !stage.showPopover)) {
+            full.hidden = true;
+            return;
+        }
+        function fitPanel() {
+            var scale = Math.min((stage.clientWidth - 16) / root.offsetWidth,
+                                 (stage.clientHeight - 16) / root.offsetHeight);
+            if (isFinite(scale) && scale > 0) stage.style.setProperty("--hb-scale", scale);
+        }
+        var sizing = new ResizeObserver(fitPanel);
+        function expanded(active) {
+            stage.classList.toggle("hb-expanded", active);
+            full.setAttribute("aria-pressed", String(active));
+            full.title = active ? "Exit full screen (Esc)" : "Full screen";
+            full.setAttribute("aria-label", active ? "Exit full screen" : "Full screen");
+            if (active) {
+                fitPanel();
+                sizing.observe(stage);
+            } else {
+                sizing.disconnect();
+                stage.style.removeProperty("--hb-scale");
+            }
+        }
+        // A popover also escapes the pedalboard's zoom transform when an
+        // embedded MOD editor has no permission to enter native full screen.
+        function expandInWindow() {
+            if (!stage.isConnected || !stage.showPopover) return;
+            stage.setAttribute("popover", "auto");
+            stage.showPopover();
+            expanded(true);
+        }
+        stage.addEventListener("toggle", function(e) {
+            if (e.target === stage && e.newState === "closed") {
+                stage.removeAttribute("popover");
+                expanded(false);
+            }
+        });
+        stage.addEventListener("fullscreenchange", function() {
+            expanded(document.fullscreenElement === stage);
+        });
+        stage.addEventListener("mousedown", function(e) {
+            if (stage.classList.contains("hb-expanded")) e.stopPropagation();
+        });
+        full.onclick = function(e) {
+            e.stopPropagation();
+            if (document.fullscreenElement === stage) document.exitFullscreen();
+            else if (stage.hasAttribute("popover")) stage.hidePopover();
+            else if (document.fullscreenEnabled && stage.requestFullscreen)
+                stage.requestFullscreen().catch(expandInWindow);
+            else expandInWindow();
+        };
+    }
+    setupScreen(root.querySelector(".hb-stage"), root.querySelector(".hb-fullscreen"));
+
     var pending = false;
     var guidance = [
         "MIDI notes, velocity and pitch bend. Match Bend to your controller.",
@@ -47,6 +104,10 @@ function (event) {
             var y = n < 11 ? wave(n,x) : n === 11 ? [.23,.68,.44,.92][Math.floor(x*4)] :
                     .5 + .31*Math.sin(x*11) + .17*Math.sin(x*18);
             return .5 + (y-.5)*v[id+"_amplitude"];
+        }
+        if (id === "morphPath") {
+            var t = v.morph_time > 0 ? Math.min(1,x*1.25) : 1;
+            return .01*(v.morph_start + (v.morph_amount-v.morph_start)*(t+v.morph_curve*t*(1-t)));
         }
         if (id === "pattern") {
             var step = Math.floor(x * v.num_steps);
@@ -86,7 +147,7 @@ function (event) {
         }
         if (id === "feedback") return .5 + v.osc_feedback_amount * .49 * Math.sin(x * 42);
         if (id === "fade") {
-            var f = Math.max(0, Math.min(1, (x-.12) * 63 / v.fade));
+            var f = v.fade>0 ? Math.max(0, Math.min(1, (x-.12)*63/v.fade)) : x>=.12 ? 1 : 0;
             return 1 - (1-v.blend) * f*f*(3-2*f);
         }
         if (id === "cv") return x > .06 && x < .09 + .88 * v.length/3000 ? .9 : .08;
@@ -101,6 +162,17 @@ function (event) {
         var w = canvas.width, h = canvas.height;
         var accent = getComputedStyle(canvas).getPropertyValue("--accent").trim();
         ctx.clearRect(0, 0, w, h);
+        if (canvas.dataset.plot === "partials") {
+            var bins=values.morph_partials;
+            for (var k=1;k<=32;k++) {
+                var weight=1-Math.max(0, k%2 ? values.morph_balance : -values.morph_balance);
+                var gain=weight*Math.pow(k,values.morph_tilt/6.0206);
+                var bar=k>bins ? 4 : 4+102*gain/(gain+1);
+                ctx.fillStyle=k>bins ? "#506071" : k<=values.morph_split ? "#48e3ce" : "#ffac63";
+                ctx.fillRect(10+(k-1)*22,h-10-bar,15,bar);
+            }
+            return;
+        }
         ctx.beginPath();
         for (var i = 0; i <= w; i++) {
             var y = h-12 - Math.min(1,Math.max(0,shape(canvas.dataset.plot, i/(w+1)))) * (h-24);
@@ -121,7 +193,7 @@ function (event) {
         pending = false;
         var mode = Math.round(values.mode);
         var tips = {
-            presets:"Choose a sound to load it. Save your own presets in MOD settings. The arrows browse the full list.",
+            presets: ["MIDI input · Select JT Live for the five-cable bass setup.", "CV Gate · Sustain requires a held gate. Select JT Live for bass.", "CV Trigger · Use JT Sync for short notes.", "JT Live · Audio, pitch, envelope and trigger. Connect FAD for crossfade."][mode],
             motion:"Set a depth in Matrix to hear an LFO or the mod envelope. Beat divisions follow Rhythm.",
             matrix:"Columns are sources. Turn right for positive depth or left for negative. Zero disconnects a route.",
             steps:"Set a Steps depth in Matrix. Length sets the active steps. Tempo follows Rhythm.",
@@ -130,6 +202,22 @@ function (event) {
             live:mode===3 && values.filter_lock ? "Filter Lock restarts the filter envelope on pitch lock. Enable Filter and raise Sweep." : guidance[mode],
             synth:values.filter_style===2 ? "Shelf uses Res for gain. For 12 or 24 dB use LP·BP·HP to blend filter types." : guidance[mode]
         };
+        var method=Math.round(values.morph_mode), enabled=mode===3 && method>0;
+        var pos=values.morph_monitor, captured=enabled && pos>=0;
+        var capture=root.querySelector(".hb-capture");
+        capture.querySelector("b").textContent=mode!==3 ? "Select JT Live" : !enabled ? "Off" :
+            !captured ? "Waiting for bass" : values.morph_freeze ? "Frozen" : "Captured";
+        capture.querySelector("em").textContent=captured ? Math.round(pos)+"%" : "–";
+        capture.querySelector("i").style.width=(captured ? Math.max(0,Math.min(100,pos)) : 0)+"%";
+        root.querySelector(".hb-path-time").textContent=values.morph_time>0 ? Math.round(values.morph_time)+" ms" : "Instant";
+        var waveSelect=root.querySelector('select[mod-port-symbol="wave1"]');
+        var chosen=waveSelect && waveSelect.options[Math.round(values.wave1)];
+        root.querySelector(".hb-form").textContent=chosen ? "OSC 1 · "+chosen.text : "OSC 1";
+        tips.morph=mode!==3 ? "Select JT Live and connect Bass In, Pitch, Envelope and Trigger." :
+            !method ? "Choose Waveform or Harmonic. Turn off JT Crossfade and Sync. Set Fade ms to 0 for an instant switch." :
+            values.osc_1_volume===0 ? "Raise Level 1 on Synth to hear Morph." :
+            method===1 ? "Match JT Oct to JT’s OCT setting. Freeze keeps the captured wave for the next notes." :
+            "Split keeps the lowest partials from the bass. Turn Odd / Even left for odd harmonics.";
         var tempo=clock(), readout=root.querySelector(".hb-clock-readout");
         readout.querySelector("b").textContent=String(Math.round(100*tempo.bpm)/100);
         readout.querySelector("em").textContent=tempo.follow ? "HOST" : tempo.fallback ? "FALLBACK" : "LOCAL";
@@ -157,6 +245,9 @@ function (event) {
         root.querySelectorAll('.hb-step-grid > .hb-row .hb-dial').forEach(function(n,i) {
             n.classList.toggle("hb-dim", i>=v.num_steps);
         });
+        dim('[data-group="path"]',!enabled);
+        dim('[data-group="harmonics"]',!enabled || method!==2);
+        dim('[data-group="waveform"]',!enabled || method!==1);
         dim('[data-group="arp"]',!v.arp_on);
         dim('[data-group="stutter"]',!v.stutter_on);
         dim('[data-group="midi"]',mode !== 0);
@@ -169,7 +260,7 @@ function (event) {
     }
     state.update = function(symbol, value) {
         values[symbol] = value;
-        if (symbol[0] === ":") return;
+        if (symbol[0] === ":" || (symbol==="morph_monitor" && root.dataset.view!=="morph")) return;
         var pot = root.querySelector('.hb-pot[mod-port-symbol="'+symbol+'"]');
         if (pot) {
             var ring = pot.parentNode;
@@ -193,8 +284,8 @@ function (event) {
     // The host's own select is the single loading path for all three controls.
     var tree = root.querySelector(".hb-presets");
     var groups = JSON.parse(tree.querySelector(".hb-results").dataset.groups);
-    var categories = tree.querySelector(".hb-categories");
     groups["urn:helm-bass:mod-dwarf:live-fast#default"] = "Live + MIDI / CV";
+    var categories = tree.querySelector(".hb-categories");
     var branch = tree.querySelector(".hb-branch");
     var items = tree.querySelector(".hb-items");
     var mine = "My presets";
@@ -246,8 +337,10 @@ function (event) {
             var b=document.createElement("button");
             b.type="button";
             b.title=opt.text;
+            var input = {3:"MIDI",4:"MIDI",6:"CV Gate",7:"CV Trigger"}[opt.value.split(":preset-")[1]];
+            if (input) b.title += " (" + input + ")";
             b.dataset.uri=opt.value;
-            b.appendChild(document.createElement("span")).textContent=opt.text;
+            b.appendChild(document.createElement("span")).textContent=opt.text + (input ? " · " + input : "");
             b.disabled=locked() || opt.disabled;
             b.setAttribute("aria-pressed",String(opt.selected));
             if (opt.selected) selected=b;
