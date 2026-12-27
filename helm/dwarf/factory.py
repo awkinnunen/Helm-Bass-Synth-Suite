@@ -37,6 +37,21 @@ TRIM = {
 }
 SWITCH = ["Off", "On"]
 
+# Adjustments made on the Dwarf after converting Helm controls to LV2 units.
+# Leave the board's clock and tempo alone when switching sounds.
+LIVE_SETTINGS = {
+    "CM Grit Bass": dict(
+        filter_on=1, cut=94.64821625, res=0.28392899, sweep=2.31428599,
+        filter_drive=1.31428599, filter_blend=0.182143,
+        distortion_drive=6.42857122, space=0.02375, level=0.39107099,
+        morph_mode=1,
+    ),
+    "CM Diddly": dict(morph_mode=2, morph_amount=100),
+    "CM Supersaw": dict(morph_mode=2),
+    "OZ Platinum": dict(morph_mode=2),
+    "SF Clarinet": dict(morph_mode=2),
+}
+
 
 def extra_ports(waves):
     return [
@@ -173,6 +188,7 @@ def import_bank(legacy, controls, directory):
             values[key] = s[key] * 100
         if not old:
             import_motion(s, values)
+        values.update(LIVE_SETTINGS.get(name, {}))
         for port in (legacy if old else controls):
             key, _, lo, hi, default = port[:5]
             if key not in values:

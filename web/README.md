@@ -6,6 +6,10 @@ Press Space to start the included CC0 bass riff. Open a clean bass file up to te
 
 The player renders ahead at 48 kHz, so changes can take a moment. Export renders one pass of the selected region as 24-bit stereo WAV. The monitor volume and A/B switch only affect listening. Bypassing Helm sends the JT output before crossfade to both channels.
 
+## Factory sounds
+
+**Live Blend**, **Round Bass** and **CM Grit Bass** load Waveform. Round Bass sets **Live + FX → Attack level** to 3. CM Grit Bass pairs a resonant filter with distortion and a little reverb. **CM Diddly**, **CM Supersaw**, **OZ Platinum** and **SF Clarinet** load Harmonic. CM Diddly sets **Morph** to 100%. **Glass Pluck** loads JT Live with Morph off. Selecting a factory sound leaves the JT controls alone.
+
 ## Live graphs
 
 Toggle **Live graphs** under the pedals. Press Space and try Synth, Motion, Morph, Matrix and Steps. The monitor beside Output at the bottom right of Helm stays visible in full screen. Its scope shows the left channel after A/B and monitor volume. The stereo bars and the peak readout follow the same monitor signal. The volume slider in the player header affects listening only. Graphs start off when reduced motion is requested. Turning graphs off, bypassing Helm or hiding the page stops the additional worker measurements. WAV export and the JT analysis pass never collect them.

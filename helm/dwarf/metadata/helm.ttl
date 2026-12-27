@@ -17,7 +17,7 @@
   doap:name "Helm Bass" ; mod:brand "awkinnunen" ; mod:label "Helm Bass" ;
   doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
   rdfs:comment "Bass synth adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Waveform and 32-partial Harmonic morphing use Bass In to shape Osc 1 in JT Live. Modes 0 to 2 retain the standalone synth." ;
-  lv2:requiredFeature urid:map ; lv2:minorVersion 4 ; lv2:microVersion 0 ;
+  lv2:requiredFeature urid:map ; lv2:minorVersion 4 ; lv2:microVersion 2 ;
   <http://lv2plug.in/ns/ext/patch#readable> <urn:helm-bass:mod-dwarf:live-fast#graphs> ;
   lv2:port [ a lv2:InputPort, atom:AtomPort ; atom:bufferType atom:Sequence ; atom:supports midi:MidiEvent, time:Position ;
     lv2:index 0 ; lv2:symbol "midi" ; lv2:name "MIDI In" ; lv2:portProperty lv2:connectionOptional ],

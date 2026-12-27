@@ -53,6 +53,23 @@ const root=resolve(__dirname,'..'),file=resolve(process.argv[2]||join(root,'buil
  await click('.hb-items button:has-text("MT Filtered Bass 1")');
  assert.equal(await evaluate(()=>programIndex(picker.value)),10);
  await click('#prev');assert.equal(await page.locator('.hb-items [aria-pressed=true]').textContent(),'CM Subsine');
+ // Switching banks must restore the patch's input, morph target and string attack.
+ for(const [folder,name,mode,target,attack] of [
+   ['Live + MIDI / CV','Round Bass',1,70,3],
+   ['Synth Bass','CM Diddly',2,100,1],
+   ['Synth Bass','CM Grit Bass',1,70,1],
+   ['Lead Synth','CM Supersaw',2,70,1],
+   ['Lead Synth','OZ Platinum',2,70,1],
+   ['Lead Synth','SF Clarinet',2,70,1],
+   ['Live + MIDI / CV','Glass Pluck',0,70,1],
+   ['Live + MIDI / CV','Live Blend',1,70,1],
+   ['Live + MIDI / CV','Default',0,70,1]
+ ]){
+   await click(`[data-folder="${folder}"]`);
+   await click(`.hb-items button:has-text("${name}")`);
+   assert.deepEqual(await evaluate(()=>['mode','morph_mode','morph_amount','direct'].map(k=>params['helm.'+k])),
+                    [3,mode,target,attack],name);
+ }
  await click('[data-folder="My presets"]');await click('.hb-items button:has-text("Live Blend")');
  assert.equal(await evaluate(()=>picker.value),'live');
  await click('[data-tab="voices"]');

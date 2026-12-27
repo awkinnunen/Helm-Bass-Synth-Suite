@@ -110,7 +110,7 @@ matrix = [(f'mx_{key}_{src}',f'{label} to {title}',-depth,depth,0)
                             ('mod','Mod Env'),('steps','Steps')]]
 delay_clock = [choice('delay_sync','Delay Sync',['ms','Beat','Dotted','Triplet']),
                choice('delay_tempo','Delay Division',divisions,9)]
-# Append after the original 176 ports. The factory bank always starts dry.
+# Append after the original 176 ports. Morph stays off unless a patch opts in.
 morph = [
     choice('morph_mode','Morph Mode',['Off','Waveform','Harmonic']),
     choice('morph_freeze','Freeze Capture',switch),
@@ -179,15 +179,15 @@ manifest=ns+f'<{uri}> a lv2:Plugin ; lv2:binary <helm_bass.so> ; rdfs:seeAlso <h
   doap:name "Helm Bass" ; mod:brand "awkinnunen" ; mod:label "Helm Bass" ;
   doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
   rdfs:comment "Bass synth adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Waveform and 32-partial Harmonic morphing use Bass In to shape Osc 1 in JT Live. Modes 0 to 2 retain the standalone synth." ;
-  lv2:requiredFeature urid:map ; lv2:minorVersion 4 ; lv2:microVersion 0 ;
+  lv2:requiredFeature urid:map ; lv2:minorVersion 4 ; lv2:microVersion 2 ;
   <http://lv2plug.in/ns/ext/patch#readable> <{uri}#graphs> ;
   lv2:port """+',\n  '.join(out)+' .\n')
 sounds=[
  ('Live Round',dict(mode=3,attack=0,env_amp=.50,env_cut=15,cut=78,fade=10,release=45)),
  ('Live Synth',dict(mode=3,attack=0,env_amp=.65,cut=80,fade=8,direct=0,release=40)),
- ('Live Blend',dict(mode=3,attack=0,env_amp=.4,env_cut=20,blend=.35,fade=16,sub=.08)),
- ('Round Bass',dict(mode=0)),
- ('Glass Pluck',dict(mode=0,wave1=0,wave2=0,cross=.28,octave=1,osc2=.22,cut=102,sweep=16,sub=.08,release=180)),
+ ('Live Blend',dict(mode=3,attack=0,env_amp=.4,env_cut=20,blend=.35,fade=16,sub=.08,morph_mode=1)),
+ ('Round Bass',dict(mode=3,env_amp=0,direct=3,morph_mode=1)),
+ ('Glass Pluck',dict(mode=3,env_amp=0,wave1=0,wave2=0,cross=.28,octave=1,osc2=.22,cut=102,sweep=16,sub=.08,release=180)),
  ('Slow Octave',dict(wave1=1,wave2=4,octave=1,tune=8,attack=240,release=650,space=.24,voices=3,sweep=10,sub=0)),
  ('CV Gate Bass',dict(mode=1,shift=12,env_cut=20,cut=64,res=.36)),
  ('CV Pulse',dict(mode=2,wave1=2,sweep=38,decay=125,length=180,release=60))]

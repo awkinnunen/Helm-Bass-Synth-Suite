@@ -1,6 +1,10 @@
-# Helm Bass Synth Suite 1.2.0 MOD Dwarfille
+# Helm Bass Synth Suite 1.2.1 MOD Dwarfille
 
 Helm Bass Synth Suite sisältää kaksi plugaria, **JT Bass MIDI CV** ja **Helm Bass**. Kun näppäät kieltä, kuulet ensin basson oman alukkeen. Kun JT saa sävelestä kiinni, se häivyttää basson pois ja tuo synan tilalle. Kumpaakin plugaria voi käyttää myös erikseen.
+
+## Päivitys versiosta 1.2.0
+
+Kahdeksan tehdaspresetin asetukset muuttuvat. Tallenna suosikkisoundisi omaksi presetiksi ennen päivitystä, jos haluat säilyttää vanhat asetukset. USB-asennin päivittää Helmin versiosta 4.0 versioon 4.2. JT säilyy versiossa 2.4.
 
 ## Selainversio
 
@@ -103,7 +107,9 @@ Kuvat näyttävät esimerkkisignaalin Crossfade päällä. Näpäytä välilehde
 
 ## Morph
 
-Morph muuttaa **Osc 1:n** sointiväriä basson yhden värähdysjakson perusteella. Osc 2 ja sub jäävät vapaiksi. Aloita **MT Filtered Bass 1** -presetistä ja valitse **JT Live**. Tehdaspreseteissä Morph on pois päältä.
+Morph muuttaa **Osc 1:n** sointiväriä basson yhden värähdysjakson perusteella. Osc 2 ja sub jäävät vapaiksi. Aloita **MT Filtered Bass 1** -presetistä ja valitse **JT Live**.
+
+**Live Blend**, **Round Bass** ja **CM Grit Bass** käyttävät Waveform-tilaa. Round Bassissa **Live + FX → Attack level** on 3. CM Grit Bassissa on resonoiva suodin, säröä ja hieman kaikua. **CM Diddly**, **CM Supersaw**, **OZ Platinum** ja **SF Clarinet** käyttävät Harmonic-tilaa. CM Diddlyn Morph-tavoite on 100 % ja muiden kuuden 70 %. Muissa preseteissä Morph on pois päältä. Myös **Glass Pluck** ja **Round Bass** avautuvat JT Livessä. Jos soitat MIDI-koskettimilla, valitse presetin lataamisen jälkeen **Input → MIDI**.
 
 1. Jätä Bass In, Pitch, Envelope ja Trigger kytketyiksi. Aseta JT:ssä **Crossfade** ja **Sync** pois, **Thru FX** kohtaan **Clean** ja **Thru** auki. FAD-kaapeli saa jäädä paikalleen. Aseta Helmin **JT Oct** samaksi kuin JT:n **OCT**.
 2. Nosta **Synth → Level 1** ja laske kokeilun ajaksi **Level 2** ja **Sub** nollaan. **Live + FX → Fade ms 0** ja **Keep bass 0** vaihtavat basson synaan heti sävelkorkeuden lukituttua. Jos vaihdossa kuuluu napsahdus, kokeile 5–10 ms. Saat pelkän synan laskemalla **Attack level** -säätimen nollaan. Jätä JT:n Thru auki, jotta aallon poiminta toimii.

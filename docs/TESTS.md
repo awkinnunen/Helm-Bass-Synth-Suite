@@ -1,5 +1,9 @@
 # Tracking and DSP tests
 
+## Release 1.2.1
+
+The bank test checks the input mode, Morph mode, amount, ranges and 179 stored controls of each of the 48 factory sounds. It checks the revised attack level of Round Bass and the filter, drive, space and level of CM Grit Bass. The simulated Dwarf starts with JT 2.4 and Helm 4.0, upgrades only Helm to 4.2 and skips both on a second run. The release keeps the audio, CV and performance checks below.
+
 ## Release 1.2.0
 
 The ARM64 job in [the release workflow](../.github/workflows/release.yml) checks the shipped binaries against the two 1.1.0 archives, pinned by SHA-256. It renders all three pedalboard snapshots at 48 kHz in 128-frame blocks on one core. The seven output channels must match byte for byte with the meter connected and disconnected. Each case warms up once. The test alternates the order of nine timed repetitions and reports median thread CPU usage for JT and Helm, the 99th percentile block cost and the highest block cost.

@@ -142,15 +142,21 @@ with patch("http.client.HTTPConnection",Device), patch("time.sleep"):
     assert Device.posted==["jt","helm"]
     Device.versions.update(jt=(2,6),helm=(0,18))
     install(data)
-    assert Device.versions=={"jt":(2,6),"helm":(4,0)}
+    assert Device.versions=={"jt":(2,6),"helm":(4,2)}
     Device.versions.update(jt=(2,0),helm=(6,0))
     install(data)
     assert Device.versions=={"jt":(2,4),"helm":(6,0)}
     Device.versions.clear()
     install({"helm":data["helm"]})
-    assert Device.versions=={"helm":(4,0)}
+    assert Device.versions=={"helm":(4,2)}
     install({"jt":data["jt"]})
     assert Device.posted==["jt","helm","helm","jt","helm","jt"]
+    Device.versions.update(jt=(2,4),helm=(4,0))
+    before = list(Device.posted)
+    install(data)
+    install(data)
+    assert Device.posted == before + ["helm"]
+    assert Device.versions == {"jt": (2,4), "helm": (4,2)}
     Device.missing=True
     expect_error(lambda:install(data))
-print("PASS version checks, dry run, separate installs, repeat, partial recovery, wrong device, corrupt payload, missing preset")
+print("PASS Helm 4.0 to 4.2 with JT 2.4 unchanged, version checks, dry run, separate installs, repeat, partial recovery, wrong device, corrupt payload, missing preset")
