@@ -4,6 +4,8 @@
 
 The bank test checks the input mode, Morph mode, amount, ranges and 179 stored controls of each of the 48 factory sounds. It checks the revised attack level of Round Bass and the filter, drive, space and level of CM Grit Bass. The simulated Dwarf starts with JT 2.4 and Helm 4.0, upgrades only Helm to 4.2 and skips both on a second run. The release keeps the audio, CV and performance checks below.
 
+I tested the eight revised sounds in the Dwarf archive from [the 1.2.1 release](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.2.1) and in the [MOD Cloud Builder packages](https://awkinnunen.github.io/audio-plugins/#helm) for Dwarf, Duo X and Duo. The host ran JT and Helm together under ARM emulation at 48 kHz with the included five-second bass riff. Crossfade and Sync were off. All 32 renders produced finite stereo output without clipping. The seven Morph sounds captured the string and Glass Pluck kept Morph off. These runs check signal behaviour. They do not measure device CPU load or latency.
+
 ## Release 1.2.0
 
 The ARM64 job in [the release workflow](../.github/workflows/release.yml) checks the shipped binaries against the two 1.1.0 archives, pinned by SHA-256. It renders all three pedalboard snapshots at 48 kHz in 128-frame blocks on one core. The seven output channels must match byte for byte with the meter connected and disconnected. Each case warms up once. The test alternates the order of nine timed repetitions and reports median thread CPU usage for JT and Helm, the 99th percentile block cost and the highest block cost.

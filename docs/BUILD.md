@@ -30,7 +30,7 @@ On Linux x86-64, use Docker and the native dependencies above. The wrapper uses 
 bash tools/dwarf.sh
 ```
 
-The wrapper checks the ELF architecture and required GLIBC versions, then writes two archives in build/. The published Dwarf packages use an AArch64 GCC 6.4 toolchain and require GLIBC 2.17. JT Bass MIDI CV is LV2 2.4 and Helm Bass is LV2 4.0. Test new binaries on ARM64 before distributing them.
+The wrapper checks the ELF architecture and required GLIBC versions, then writes two archives in build/. The published Dwarf packages use an AArch64 GCC 6.4 toolchain and require GLIBC 2.17. The 1.2.1 packages contain JT Bass MIDI CV at LV2 2.4 and Helm Bass at LV2 4.2. The MOD Cloud Builder packages use MOD’s own toolchains. Test new binaries on ARM64 before distributing them.
 
 ## Builder and pedalboard
 
