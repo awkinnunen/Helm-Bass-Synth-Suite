@@ -20,7 +20,7 @@ const root=resolve(__dirname,'..'),file=resolve(process.argv[2]||join(root,'buil
  const evaluate=f=>page.evaluate(f),click=s=>page.locator(s).click(),wait=f=>page.waitForFunction(f);
  await wait(()=>ready&&scan);
  const result=await evaluate(()=>[presets.length,demos.length,scan.hits.length,source.length]);
- assert.deepEqual(result,[49,1,9,240000]);
+ assert.deepEqual(result,[323,1,9,240000]);
  console.log('Offline startup, presets, demos, hits, samples',result);
  const coverage=await evaluate(()=>{
    const seen=new Set([...document.querySelectorAll('[data-key]')].map(e=>e.dataset.key));
@@ -32,7 +32,7 @@ const root=resolve(__dirname,'..'),file=resolve(process.argv[2]||join(root,'buil
    }
    return [seen.size,Object.keys(ports).filter(k=>!seen.has(k))];
  });
- assert.deepEqual(coverage,[203,[]]);
+ assert.deepEqual(coverage,[246,[]]);
  await page.hover('[data-key="helm.osc_1_volume"] .hb-pot');
  await wait(()=>!$('tooltip').hidden&&$('tooltip').textContent.includes('in isolation'));
  await click('#inspect');await click('#helmPower');
@@ -72,6 +72,15 @@ const root=resolve(__dirname,'..'),file=resolve(process.argv[2]||join(root,'buil
  }
  await click('[data-folder="My presets"]');await click('.hb-items button:has-text("Live Blend")');
  assert.equal(await evaluate(()=>picker.value),'live');
+ await click('[data-tab="routes"]');
+ const pad=await page.locator('.hb-vowels').boundingBox();
+ await page.mouse.move(pad.x+5,pad.y+7);
+ await page.mouse.down();
+ await page.mouse.move(pad.x+pad.width*.3,pad.y+pad.height*.8,{steps:5});
+ await page.mouse.up();
+ await wait(()=>Math.abs(params['helm.formant_x']-.3)<.02&&Math.abs(params['helm.formant_y']-.8)<.02);
+ await click('[data-tab="presets"]');
+ await click('.hb-items button:has-text("Live Blend")');
  await click('[data-tab="voices"]');
  await page.hover('[data-key="helm.osc_1_unison_detune"] .hb-pot');
  await wait(()=>!$('tooltip').hidden&&$('tooltip').innerText.includes('at least two'));
@@ -145,17 +154,63 @@ const root=resolve(__dirname,'..'),file=resolve(process.argv[2]||join(root,'buil
    await click('#full');await wait(()=>!document.fullscreenElement);
    console.log('Fullscreen OK');
  }
+ assert.equal(await evaluate(()=>params['jt.tie']),0);
+ await click('[data-key="jt.tie"]');
+ assert.equal(await evaluate(()=>params['jt.tie']),1);
+ await click('[data-key="jt.tie"]');
+ assert.equal(await evaluate(()=>params['jt.tie']),0);
+ await click('#jt [data-tab="legato"]');
+ const sync='#jt [mod-port-symbol="legato_sync"]';
+ const legatoState=()=>evaluate(()=>['legato','legato_gap','legato_sync','legato_fade'].map(k=>params['jt.'+k]));
+ assert.deepEqual(await legatoState(),[0,200,0,150]);
+ await click('[data-key="jt.legato"]');
+ await page.locator('[data-key="jt.legato_gap"] .j9-pot').press('ArrowUp');
+ await page.locator('[data-key="jt.legato_fade"] .j9-pot').press('ArrowDown');
+ await page.selectOption(sync,'2');
+ assert.equal(await page.locator('.j9-time-head b').first().textContent(),'250 ms');
+ assert(!await page.locator('[data-key="jt.legato_gap"]').isVisible());
+ await evaluate(()=>{change('helm.host_bpm',100);change('helm.clock_source',1)});
+ assert.equal(await page.locator('.j9-beat-length small').textContent(),'300 ms');
+ await evaluate(()=>{change('helm.clock_source',0);change('helm.host_bpm',0)});
+ await page.selectOption(sync,'0');
+ assert(await page.locator('[data-key="jt.legato_gap"]').isVisible());
+ await page.selectOption(sync,'3');
+ const savedLegato=await legatoState();
+ assert.deepEqual(savedLegato,[1,201,3,149]);
+ await wait(()=>scan);
  await click('#save');await page.fill('#pname','Test patch');
  const patch=await download('#savefile');
- assert.equal(Object.keys(JSON.parse(patch).params).length,203);
+ assert.equal(Object.keys(JSON.parse(patch).params).length,246);
+ const legacy=JSON.parse(patch);
+ const strip=['osc_1_pan','osc_2_pan','sub_pan','noise_pan','bass_pan','unison_width','arp_pan','stereo_width','ping_pong','bass_level','mono_bass'];
+ for(const key of strip)delete legacy.params['helm.'+key];
+ assert.deepEqual(await page.evaluate(([p,keys])=>{const values=validate(p).params;return keys.map(k=>values['helm.'+k])},[legacy,strip]),[0,0,0,0,0,0,0,100,0,1,0]);
+ for(const k of ['tie','legato','legato_gap','legato_sync','legato_fade'])delete legacy.params['jt.'+k];
+ assert.deepEqual(await page.evaluate(p=>['legato','legato_gap','legato_sync','legato_fade'].map(k=>validate(p).params['jt.'+k]),legacy),[0,200,0,150]);
+ assert.equal(await page.evaluate(p=>validate(p).params['jt.tie'],legacy),0);
  await click('#keep');await page.reload();
  await wait(()=>scan&&ready);
  assert.equal(await evaluate(()=>picker.options[2].textContent),'Test patch');
- await click('#next');await click('#save');
+ await click('#next');assert.deepEqual(await legatoState(),savedLegato);
+ await click('#prev');assert.deepEqual(await legatoState(),[0,200,0,150]);
+ await click('#save');
  await page.locator('#presetfile').setInputFiles({name:'test.json',mimeType:'application/json',buffer:patch});
  await wait(()=>picker.value==='imported');
- assert(await evaluate(()=>Object.keys(params).every(k=>Math.abs(params[k]-live[k])<1e-5)));
- console.log('Local and JSON presets OK');
+ assert.deepEqual(await legatoState(),savedLegato);
+ assert(await evaluate(()=>Object.keys(params).every(k=>k.startsWith('jt.legato')||Math.abs(params[k]-live[k])<1e-5)));
+ console.log('PASS Legato tab, tempo readout, manual and sync values, local, JSON and legacy presets');
+ await click('#helm [data-tab="mix"]');
+ assert.equal(await page.locator('#helm .hb-channel .hb-dial:visible').count(),10);
+ for(const key of ['osc_1_pan','mono_bass','osc_1_volume'])
+   await page.locator('[data-key="helm.'+key+'"] .hb-pot').press('End');
+ const pan=await evaluate(()=>validate({name:'Mix',params:{...params}}).params);
+ assert.equal(pan['helm.osc_1_pan'],100);
+ assert.equal(pan['helm.mono_bass'],300);
+ await click('#helm [data-tab="synth"]');
+ assert.equal(await page.locator('.hb-synth [data-key="helm.osc_1_volume"] .hb-pot').getAttribute('aria-valuenow'),'1');
+ await click('#helm [data-tab="mix"]');
+ assert.equal(await page.locator('[data-pan="osc_1_pan"]').evaluate(el=>el.style.getPropertyValue('--position')),'100%');
+ console.log('PASS mixer, legacy defaults, linked controls, stereo values and pan indication');
  for(const width of [320,390,540,768,900,1024,1366]){
    await page.setViewportSize({width,height:768});
    const issues=await evaluate(()=>{
@@ -184,6 +239,6 @@ const root=resolve(__dirname,'..'),file=resolve(process.argv[2]||join(root,'buil
    assert.deepEqual(issues,[],'Layout '+width+' '+JSON.stringify(issues.slice(0,3)));
  }
  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
- console.log('203 parameters, 7 viewport widths, zero page errors or network requests');
+ console.log('246 parameters, 7 viewport widths, zero page errors or network requests');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message.slice(0,480),e.stack?.split('\n').slice(-4));process.exit(1)});

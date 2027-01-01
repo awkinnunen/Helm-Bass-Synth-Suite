@@ -16,9 +16,9 @@ from zipfile import ZipFile, BadZipFile
 HOST = "192.168.51.1"
 PLUGINS = {
     "jt": ("JT Bass MIDI CV", "JTBAssMIDI-CV.tar.gz",
-           "urn:jt-bassmidi-cv:mod-dwarf-fast", (2, 4), "@JT_SHA256@"),
+           "urn:jt-bassmidi-cv:mod-dwarf-fast", (6, 2), "@JT_SHA256@"),
     "helm": ("Helm Bass", "Helm-Synth-for-bass.tar.gz",
-             "urn:helm-bass:mod-dwarf:live-fast", (4, 2), "@HELM_SHA256@"),
+             "urn:helm-bass:mod-dwarf:live-fast", (10, 0), "@HELM_SHA256@"),
 }
 
 
@@ -64,7 +64,7 @@ def usb():
         raise RuntimeError("A direct USB route to the Dwarf is required")
     dev = route[0]["dev"]
     product = (Path("/sys/class/net") / dev / "device/../product").read_text().strip()
-    if product != "Dwarf Ethernet":
+    if product not in ("Dwarf Ethernet", "MOD Dwarf"):
         raise RuntimeError("Route does not use a Dwarf Ethernet interface")
 
 
@@ -103,16 +103,20 @@ def verified(key, meta):
     names = {p.get("symbol") for p in inputs}
     outputs = {p.get("symbol") for p in control.get("output",[])}
     if key=="jt":
-        return (len(inputs)==22 and {"pitch_cv","trigger_cv","envelope_cv","synth_fade"} <= cv
-                and {"repluck","thru_fx","octave","crossfade","out_gain","synth_in","bass_out"} <= names
-                and {"strikes","note","pitch_lock","env_meter"} <= outputs)
-    if not (len(inputs)==181 and {"pitch","env","trig","synth_fade"} <= cv
-            and {"filter_lock","host_bpm","clock_source","delay_sync","delay_tempo","morph_mode","morph_partials","morph_freeze"} <= names
-            and {"clock_monitor","morph_monitor"} <= outputs):
+        return (len(inputs)==28 and {"pitch_cv","trigger_cv","envelope_cv","synth_fade"} <= cv
+                and {"repluck","thru_fx","octave","crossfade","out_gain","synth_in","bass_out","tie","legato","legato_gap","legato_sync","legato_fade","host_bpm"} <= names
+                and {"strikes","note","pitch_lock","env_meter","legato_clock"} <= outputs
+                and "legato_clock" in (gui.get("monitoredOutputs") or []))
+    if not (len(inputs)==234 and {"pitch","env","trig","synth_fade"} <= cv
+            and {"sf_on","sf_mask_lo","sf_mask_hi","sf_policy","sf_root","sf_scale","mono_lfo_3_waveform","mono_lfo_3_frequency","wt_1_position","wt_2_position"} <= names
+            and {"osc_1_pan","osc_2_pan","sub_pan","noise_pan","bass_pan","unison_width","arp_pan","stereo_width","ping_pong","bass_level","mono_bass"} <= names
+            and {"formant_on","formant_x","formant_y","route_8_depth","pc_channel","filter_lock","host_bpm","clock_source","delay_sync","delay_tempo","morph_mode","morph_partials","morph_freeze"} <= names
+            and {"pc_monitor","clock_monitor","morph_monitor"} <= outputs):
         return False
     info = request("/effect/get_non_cached?uri=" + quote(uri, safe=""))
     ids = {p["uri"] for p in info.get("presets",[])}
-    return all(f"{uri}:preset-{i}" in ids for i in range(48))
+    return (all(f"{uri}:preset-{i}" in ids for i in range(48))
+            and sum(key.startswith(uri+":original-") for key in ids)==274)
 
 
 def install(data, dry_run=False):

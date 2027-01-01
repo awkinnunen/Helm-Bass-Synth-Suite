@@ -22,4 +22,9 @@
     [ lv2:symbol "out_gain" ; pset:value 0.0 ],
     [ lv2:symbol "crossfade" ; pset:value 0 ],
     [ lv2:symbol "synth_in" ; pset:value 10.0 ],
-    [ lv2:symbol "bass_out" ; pset:value 120.0 ] .
+    [ lv2:symbol "bass_out" ; pset:value 120.0 ],
+    [ lv2:symbol "tie" ; pset:value 0 ],
+    [ lv2:symbol "legato" ; pset:value 0 ],
+    [ lv2:symbol "legato_gap" ; pset:value 200 ],
+    [ lv2:symbol "legato_sync" ; pset:value 0 ],
+    [ lv2:symbol "legato_fade" ; pset:value 150 ] .

@@ -3,8 +3,8 @@
 'use strict';
 const one=selector=>document.querySelector(selector);
 const uri='urn:helm-bass:mod-dwarf:live-fast';
-const programId=i=>i===presets.length-1?uri+'#default':uri+':preset-'+i;
-const programIndex=value=>value===uri+'#default'?presets.length-1:Number(value.split(':preset-')[1]);
+const programId=i=>i===presets.length-1?uri+'#default':presets[i][3]||uri+':preset-'+i;
+const programIndex=value=>value===uri+'#default'?presets.length-1:presets.findIndex((entry,i)=>programId(i)===value);
 const gui={jt:{},helm:{}},widgets=new Map();
 let syncSelection=false;
 function followPicker(){
@@ -77,7 +77,8 @@ function initPanels(){
    };
    const rows=Object.keys(params).filter(k=>k.startsWith(device+'.')).map(k=>({symbol:k.split('.')[1],value:params[k]}));
    if(device==='helm')rows.push({symbol:'clock_monitor',value:0},{symbol:'morph_monitor',value:-1});
-   (device==='helm'?startHelm:startJT)({type:'start',icon,data:gui[device],ports:rows});
+   (device==='helm'?startHelm:startJT)({type:'start',icon,data:gui[device],ports:rows},
+     {set_port_value:(symbol,value)=>change(device+'.'+symbol,value)});
    for(const control of host.querySelectorAll('[mod-role="input-control-port"]')){
      bindControl(device+'.'+control.getAttribute('mod-port-symbol'),control);
    }
@@ -176,6 +177,10 @@ function paintControl(key){
  const [,name,lo,hi,,,integer]=ports[key];
  if(device==='jt')gui.jt.paint(symbol,v,true);
  else gui.helm.update(symbol,v);
+ if(key==='helm.host_bpm'||key==='helm.clock_source'||key==='helm.beats_per_minute'){
+   const host=params['helm.host_bpm'];
+   gui.jt.paint('legato_clock',params['helm.clock_source'] && host>=20 && host<=300 ? host : params['helm.beats_per_minute'],true);
+ }
  if(key==='helm.host_bpm'){
    gui.helm.update('clock_monitor',v>=20&&v<=300?v:0);return;
  }

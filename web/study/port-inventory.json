@@ -1,0 +1,863 @@
+{
+  "jt": {
+    "audio": {
+      "input": [
+        {
+          "symbol": "in"
+        }
+      ],
+      "output": [
+        {
+          "symbol": "out"
+        }
+      ]
+    },
+    "control": {
+      "input": [
+        {
+          "symbol": "enabled"
+        },
+        {
+          "symbol": "thru"
+        },
+        {
+          "symbol": "channel"
+        },
+        {
+          "symbol": "octave"
+        },
+        {
+          "symbol": "sensitivity"
+        },
+        {
+          "symbol": "dynamics"
+        },
+        {
+          "symbol": "bend_range"
+        },
+        {
+          "symbol": "hold"
+        },
+        {
+          "symbol": "release"
+        },
+        {
+          "symbol": "hold_mode"
+        },
+        {
+          "symbol": "env_gain"
+        },
+        {
+          "symbol": "pulse_ms"
+        },
+        {
+          "symbol": "sync"
+        },
+        {
+          "symbol": "predict"
+        },
+        {
+          "symbol": "slew"
+        },
+        {
+          "symbol": "repluck"
+        },
+        {
+          "symbol": "thru_fx"
+        },
+        {
+          "symbol": "fuzz_mix"
+        },
+        {
+          "symbol": "out_gain"
+        },
+        {
+          "symbol": "crossfade"
+        },
+        {
+          "symbol": "synth_in"
+        },
+        {
+          "symbol": "bass_out"
+        },
+        {
+          "symbol": "tie"
+        },
+        {
+          "symbol": "legato"
+        },
+        {
+          "symbol": "legato_gap"
+        },
+        {
+          "symbol": "legato_sync"
+        },
+        {
+          "symbol": "legato_fade"
+        },
+        {
+          "symbol": "host_bpm"
+        }
+      ],
+      "output": [
+        {
+          "symbol": "note"
+        },
+        {
+          "symbol": "strikes"
+        },
+        {
+          "symbol": "env_meter"
+        },
+        {
+          "symbol": "pitch_lock"
+        },
+        {
+          "symbol": "legato_clock"
+        }
+      ]
+    },
+    "midi": {
+      "input": [],
+      "output": [
+        {
+          "symbol": "midi_out"
+        }
+      ]
+    },
+    "cv": {
+      "input": [],
+      "output": [
+        {
+          "symbol": "pitch_cv"
+        },
+        {
+          "symbol": "envelope_cv"
+        },
+        {
+          "symbol": "trigger_cv"
+        },
+        {
+          "symbol": "synth_fade"
+        }
+      ]
+    }
+  },
+  "helm": {
+    "audio": {
+      "input": [
+        {
+          "symbol": "audio_in"
+        }
+      ],
+      "output": [
+        {
+          "symbol": "left"
+        },
+        {
+          "symbol": "right"
+        }
+      ]
+    },
+    "control": {
+      "input": [
+        {
+          "symbol": "mode"
+        },
+        {
+          "symbol": "shift"
+        },
+        {
+          "symbol": "length"
+        },
+        {
+          "symbol": "env_amp"
+        },
+        {
+          "symbol": "env_cut"
+        },
+        {
+          "symbol": "voices"
+        },
+        {
+          "symbol": "bend"
+        },
+        {
+          "symbol": "velocity"
+        },
+        {
+          "symbol": "wave1"
+        },
+        {
+          "symbol": "wave2"
+        },
+        {
+          "symbol": "osc2"
+        },
+        {
+          "symbol": "tune"
+        },
+        {
+          "symbol": "octave"
+        },
+        {
+          "symbol": "sub"
+        },
+        {
+          "symbol": "cross"
+        },
+        {
+          "symbol": "cut"
+        },
+        {
+          "symbol": "res"
+        },
+        {
+          "symbol": "sweep"
+        },
+        {
+          "symbol": "decay"
+        },
+        {
+          "symbol": "attack"
+        },
+        {
+          "symbol": "release"
+        },
+        {
+          "symbol": "space"
+        },
+        {
+          "symbol": "level"
+        },
+        {
+          "symbol": "fade"
+        },
+        {
+          "symbol": "direct"
+        },
+        {
+          "symbol": "blend"
+        },
+        {
+          "symbol": "osc_1_volume"
+        },
+        {
+          "symbol": "osc_1_transpose"
+        },
+        {
+          "symbol": "osc_1_tune"
+        },
+        {
+          "symbol": "osc_1_unison_voices"
+        },
+        {
+          "symbol": "osc_1_unison_detune"
+        },
+        {
+          "symbol": "unison_1_harmonize"
+        },
+        {
+          "symbol": "osc_2_offset"
+        },
+        {
+          "symbol": "osc_2_unison_voices"
+        },
+        {
+          "symbol": "osc_2_unison_detune"
+        },
+        {
+          "symbol": "unison_2_harmonize"
+        },
+        {
+          "symbol": "sub_waveform"
+        },
+        {
+          "symbol": "sub_octave"
+        },
+        {
+          "symbol": "sub_shuffle"
+        },
+        {
+          "symbol": "noise_volume"
+        },
+        {
+          "symbol": "osc_feedback_amount"
+        },
+        {
+          "symbol": "osc_feedback_transpose"
+        },
+        {
+          "symbol": "osc_feedback_tune"
+        },
+        {
+          "symbol": "filter_on"
+        },
+        {
+          "symbol": "filter_drive"
+        },
+        {
+          "symbol": "keytrack"
+        },
+        {
+          "symbol": "fil_attack"
+        },
+        {
+          "symbol": "fil_sustain"
+        },
+        {
+          "symbol": "fil_release"
+        },
+        {
+          "symbol": "amp_decay"
+        },
+        {
+          "symbol": "amp_sustain"
+        },
+        {
+          "symbol": "legato"
+        },
+        {
+          "symbol": "portamento_type"
+        },
+        {
+          "symbol": "portamento"
+        },
+        {
+          "symbol": "distortion_on"
+        },
+        {
+          "symbol": "distortion_drive"
+        },
+        {
+          "symbol": "delay_on"
+        },
+        {
+          "symbol": "delay_frequency"
+        },
+        {
+          "symbol": "delay_feedback"
+        },
+        {
+          "symbol": "delay_dry_wet"
+        },
+        {
+          "symbol": "reverb_feedback"
+        },
+        {
+          "symbol": "reverb_damping"
+        },
+        {
+          "symbol": "filter_lock"
+        },
+        {
+          "symbol": "filter_style"
+        },
+        {
+          "symbol": "filter_shelf"
+        },
+        {
+          "symbol": "filter_blend"
+        },
+        {
+          "symbol": "distortion_type"
+        },
+        {
+          "symbol": "distortion_mix"
+        },
+        {
+          "symbol": "beats_per_minute"
+        },
+        {
+          "symbol": "arp_on"
+        },
+        {
+          "symbol": "arp_pattern"
+        },
+        {
+          "symbol": "arp_octaves"
+        },
+        {
+          "symbol": "arp_gate"
+        },
+        {
+          "symbol": "arp_sync"
+        },
+        {
+          "symbol": "arp_tempo"
+        },
+        {
+          "symbol": "arp_frequency"
+        },
+        {
+          "symbol": "stutter_on"
+        },
+        {
+          "symbol": "stutter_softness"
+        },
+        {
+          "symbol": "stutter_sync"
+        },
+        {
+          "symbol": "stutter_tempo"
+        },
+        {
+          "symbol": "stutter_frequency"
+        },
+        {
+          "symbol": "stutter_resample_sync"
+        },
+        {
+          "symbol": "stutter_resample_tempo"
+        },
+        {
+          "symbol": "stutter_resample_frequency"
+        },
+        {
+          "symbol": "mod_attack"
+        },
+        {
+          "symbol": "mod_decay"
+        },
+        {
+          "symbol": "mod_sustain"
+        },
+        {
+          "symbol": "mod_release"
+        },
+        {
+          "symbol": "mono_lfo_1_waveform"
+        },
+        {
+          "symbol": "mono_lfo_1_amplitude"
+        },
+        {
+          "symbol": "mono_lfo_1_sync"
+        },
+        {
+          "symbol": "mono_lfo_1_tempo"
+        },
+        {
+          "symbol": "mono_lfo_1_frequency"
+        },
+        {
+          "symbol": "mono_lfo_1_retrigger"
+        },
+        {
+          "symbol": "mono_lfo_2_waveform"
+        },
+        {
+          "symbol": "mono_lfo_2_amplitude"
+        },
+        {
+          "symbol": "mono_lfo_2_sync"
+        },
+        {
+          "symbol": "mono_lfo_2_tempo"
+        },
+        {
+          "symbol": "mono_lfo_2_frequency"
+        },
+        {
+          "symbol": "mono_lfo_2_retrigger"
+        },
+        {
+          "symbol": "poly_lfo_waveform"
+        },
+        {
+          "symbol": "poly_lfo_amplitude"
+        },
+        {
+          "symbol": "poly_lfo_sync"
+        },
+        {
+          "symbol": "poly_lfo_tempo"
+        },
+        {
+          "symbol": "poly_lfo_frequency"
+        },
+        {
+          "symbol": "num_steps"
+        },
+        {
+          "symbol": "step_smoothing"
+        },
+        {
+          "symbol": "step_sequencer_retrigger"
+        },
+        {
+          "symbol": "step_sequencer_sync"
+        },
+        {
+          "symbol": "step_sequencer_tempo"
+        },
+        {
+          "symbol": "step_frequency"
+        },
+        {
+          "symbol": "step_seq_00"
+        },
+        {
+          "symbol": "step_seq_01"
+        },
+        {
+          "symbol": "step_seq_02"
+        },
+        {
+          "symbol": "step_seq_03"
+        },
+        {
+          "symbol": "step_seq_04"
+        },
+        {
+          "symbol": "step_seq_05"
+        },
+        {
+          "symbol": "step_seq_06"
+        },
+        {
+          "symbol": "step_seq_07"
+        },
+        {
+          "symbol": "step_seq_08"
+        },
+        {
+          "symbol": "step_seq_09"
+        },
+        {
+          "symbol": "step_seq_10"
+        },
+        {
+          "symbol": "step_seq_11"
+        },
+        {
+          "symbol": "step_seq_12"
+        },
+        {
+          "symbol": "step_seq_13"
+        },
+        {
+          "symbol": "step_seq_14"
+        },
+        {
+          "symbol": "step_seq_15"
+        },
+        {
+          "symbol": "step_seq_16"
+        },
+        {
+          "symbol": "step_seq_17"
+        },
+        {
+          "symbol": "step_seq_18"
+        },
+        {
+          "symbol": "step_seq_19"
+        },
+        {
+          "symbol": "step_seq_20"
+        },
+        {
+          "symbol": "step_seq_21"
+        },
+        {
+          "symbol": "step_seq_22"
+        },
+        {
+          "symbol": "step_seq_23"
+        },
+        {
+          "symbol": "step_seq_24"
+        },
+        {
+          "symbol": "step_seq_25"
+        },
+        {
+          "symbol": "step_seq_26"
+        },
+        {
+          "symbol": "step_seq_27"
+        },
+        {
+          "symbol": "step_seq_28"
+        },
+        {
+          "symbol": "step_seq_29"
+        },
+        {
+          "symbol": "step_seq_30"
+        },
+        {
+          "symbol": "step_seq_31"
+        },
+        {
+          "symbol": "mx_cut_lfo1"
+        },
+        {
+          "symbol": "mx_cut_lfo2"
+        },
+        {
+          "symbol": "mx_cut_poly"
+        },
+        {
+          "symbol": "mx_cut_mod"
+        },
+        {
+          "symbol": "mx_cut_steps"
+        },
+        {
+          "symbol": "mx_res_lfo1"
+        },
+        {
+          "symbol": "mx_res_lfo2"
+        },
+        {
+          "symbol": "mx_res_poly"
+        },
+        {
+          "symbol": "mx_res_mod"
+        },
+        {
+          "symbol": "mx_res_steps"
+        },
+        {
+          "symbol": "mx_pitch_lfo1"
+        },
+        {
+          "symbol": "mx_pitch_lfo2"
+        },
+        {
+          "symbol": "mx_pitch_poly"
+        },
+        {
+          "symbol": "mx_pitch_mod"
+        },
+        {
+          "symbol": "mx_pitch_steps"
+        },
+        {
+          "symbol": "mx_cross_lfo1"
+        },
+        {
+          "symbol": "mx_cross_lfo2"
+        },
+        {
+          "symbol": "mx_cross_poly"
+        },
+        {
+          "symbol": "mx_cross_mod"
+        },
+        {
+          "symbol": "mx_cross_steps"
+        },
+        {
+          "symbol": "clock_source"
+        },
+        {
+          "symbol": "host_bpm"
+        },
+        {
+          "symbol": "delay_sync"
+        },
+        {
+          "symbol": "delay_tempo"
+        },
+        {
+          "symbol": "morph_mode"
+        },
+        {
+          "symbol": "morph_freeze"
+        },
+        {
+          "symbol": "morph_octave"
+        },
+        {
+          "symbol": "morph_delay"
+        },
+        {
+          "symbol": "morph_start"
+        },
+        {
+          "symbol": "morph_amount"
+        },
+        {
+          "symbol": "morph_time"
+        },
+        {
+          "symbol": "morph_curve"
+        },
+        {
+          "symbol": "morph_env"
+        },
+        {
+          "symbol": "morph_phase"
+        },
+        {
+          "symbol": "morph_split"
+        },
+        {
+          "symbol": "morph_partials"
+        },
+        {
+          "symbol": "morph_balance"
+        },
+        {
+          "symbol": "morph_tilt"
+        },
+        {
+          "symbol": "pc_channel"
+        },
+        {
+          "symbol": "formant_on"
+        },
+        {
+          "symbol": "formant_x"
+        },
+        {
+          "symbol": "formant_y"
+        },
+        {
+          "symbol": "route_1_source"
+        },
+        {
+          "symbol": "route_1_target"
+        },
+        {
+          "symbol": "route_1_depth"
+        },
+        {
+          "symbol": "route_2_source"
+        },
+        {
+          "symbol": "route_2_target"
+        },
+        {
+          "symbol": "route_2_depth"
+        },
+        {
+          "symbol": "route_3_source"
+        },
+        {
+          "symbol": "route_3_target"
+        },
+        {
+          "symbol": "route_3_depth"
+        },
+        {
+          "symbol": "route_4_source"
+        },
+        {
+          "symbol": "route_4_target"
+        },
+        {
+          "symbol": "route_4_depth"
+        },
+        {
+          "symbol": "route_5_source"
+        },
+        {
+          "symbol": "route_5_target"
+        },
+        {
+          "symbol": "route_5_depth"
+        },
+        {
+          "symbol": "route_6_source"
+        },
+        {
+          "symbol": "route_6_target"
+        },
+        {
+          "symbol": "route_6_depth"
+        },
+        {
+          "symbol": "route_7_source"
+        },
+        {
+          "symbol": "route_7_target"
+        },
+        {
+          "symbol": "route_7_depth"
+        },
+        {
+          "symbol": "route_8_source"
+        },
+        {
+          "symbol": "route_8_target"
+        },
+        {
+          "symbol": "route_8_depth"
+        },
+        {
+          "symbol": "osc_1_pan"
+        },
+        {
+          "symbol": "osc_2_pan"
+        },
+        {
+          "symbol": "sub_pan"
+        },
+        {
+          "symbol": "noise_pan"
+        },
+        {
+          "symbol": "bass_pan"
+        },
+        {
+          "symbol": "unison_width"
+        },
+        {
+          "symbol": "arp_pan"
+        },
+        {
+          "symbol": "stereo_width"
+        },
+        {
+          "symbol": "ping_pong"
+        },
+        {
+          "symbol": "bass_level"
+        },
+        {
+          "symbol": "mono_bass"
+        }
+      ],
+      "output": [
+        {
+          "symbol": "clock_monitor"
+        },
+        {
+          "symbol": "morph_monitor"
+        },
+        {
+          "symbol": "pc_monitor"
+        }
+      ]
+    },
+    "midi": {
+      "input": [
+        {
+          "symbol": "midi"
+        }
+      ],
+      "output": []
+    },
+    "cv": {
+      "input": [
+        {
+          "symbol": "pitch"
+        },
+        {
+          "symbol": "env"
+        },
+        {
+          "symbol": "trig"
+        },
+        {
+          "symbol": "synth_fade"
+        }
+      ],
+      "output": []
+    }
+  }
+}

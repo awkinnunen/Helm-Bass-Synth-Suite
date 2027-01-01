@@ -759,32 +759,43 @@ namespace mopo {
 
     class VariableAdd : public Operator {
       public:
-        VariableAdd(int num_inputs = 0) : Operator(num_inputs, 1, true) {
-        }
+        // Like inputs_, the cable list belongs to the graph and is shared
+        // by the per-voice clones. It is only edited at block boundaries.
+        struct Routing {
+          static constexpr int capacity = 8;
+          struct Entry { const mopo::Output* source; mopo_float amount; };
+          Entry entries[capacity];
+          int size = 0;
+          int baseInputs = -1;
+          mopo_float low = -1.e6, high = 1.e6;
+        };
 
-        virtual Processor* clone() const override {
-          return new VariableAdd(*this);
+        VariableAdd(int num_inputs = 0) : Operator(num_inputs, 1, true), routes_(new Routing{}) { }
+        Processor* clone() const override { return new VariableAdd(*this); }
+        void destroy() override {
+          delete routes_;
+          Operator::destroy();
         }
+        Routing& routes() { return *routes_; }
 
         void process() override {
-          size_t num_inputs = inputs_->size();
-          mopo_float value = 0.0;
-
-          for (int in = 0; in < num_inputs; ++in)
-            value += input(in)->at(0);
-
+          mopo_float value = 0;
+          const auto& mix = *routes_;
+          const int count = mix.baseInputs < 0 ? numInputs() : mix.baseInputs;
+          for (int i = 0; i < count; ++i)
+            value += (*inputs_)[i]->at(0);
+          if (mix.size) {
+            for (int i = 0; i < mix.size; ++i)
+              value += mix.entries[i].source->buffer[0] * mix.entries[i].amount;
+            value = utils::clamp(value, mix.low, mix.high);
+          }
           output()->buffer[0] = value;
         }
 
-        inline void tick(int i) override {
-          size_t num_inputs = inputs_->size();
-          mopo_float value = 0.0;
+        void tick(int) override { process(); }
 
-          for (int in = 0; in < num_inputs; ++in)
-            value += input(in)->at(0);
-
-          output()->buffer[0] = value;
-        }
+      private:
+        Routing* routes_;
     };
 
     class FrequencyToPhase : public Operator {

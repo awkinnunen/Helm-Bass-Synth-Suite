@@ -39,6 +39,7 @@ namespace mopo {
   }
 
   void Arpeggiator::process() {
+    output()->clearTrigger();
     if (input(kOn)->at(0) == 0.0)
       return;
 
@@ -62,6 +63,8 @@ namespace mopo {
       int offset = utils::iclamp((1 - phase_) / delta_phase, 0, buffer_size_ - 1);
       std::pair<mopo_float, mopo_float> note = getNextNote();
       note_handler_->noteOn(note.first, note.second, offset, next_channel_);
+      output()->trigger(panDirection_,offset);
+      panDirection_=-panDirection_;
       last_played_note_ = note.first;
       phase_ = new_phase - 1.0;
     }
@@ -145,6 +148,7 @@ namespace mopo {
     if (std::find(as_played_.begin(),as_played_.end(),note)!=as_played_.end())
       removeNoteFromPatterns(note);
     if (!getNumNotes()) {
+      panDirection_=-1;
       note_index_=-1;
       direction_=1;
       phase_=1.0;

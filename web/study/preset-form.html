@@ -1,0 +1,22 @@
+<dialog id="bank" aria-labelledby="libEditTitle"><form id="bankform">
+  <div class="dialogtitle"><h2 id="libEditTitle">Save preset</h2><button class="icon close" type="button" aria-label="Close"><i data-icon="x"></i></button></div>
+  <div class="meta-form">
+    <label class="meta-name">Preset name<input id="pname" maxlength="64" required autocomplete="off"></label>
+    <label class="meta-version">Version<input id="metaVersion" maxlength="24" placeholder="e.g. 1.0" autocomplete="off"></label>
+    <label>Author<input id="metaAuthor" maxlength="80" autocomplete="off" placeholder="Name or alias"></label>
+    <label>Category<input id="metaCategory" list="metaCategories" maxlength="48" autocomplete="off" placeholder="Choose or type a category"></label>
+    <datalist id="metaCategories"></datalist>
+    <label>Tags<input id="metaTags" maxlength="240" placeholder="analog, gritty, sequenced" autocomplete="off"></label>
+    <label>License<input id="metaLicense" maxlength="100" list="metaLicenses" placeholder="Optional" autocomplete="off"></label>
+    <datalist id="metaLicenses"><option value="CC0 1.0"></option><option value="CC BY 4.0"></option><option value="CC BY-SA 4.0"></option><option value="GPL-3.0-or-later"></option><option value="All rights reserved"></option></datalist>
+    <label class="meta-wide">Description &amp; playing notes<textarea id="metaDescription" rows="3" maxlength="600" placeholder="Sound, suggested range, playing technique…"></textarea></label>
+  </div>
+  <div id="metaAuto"></div>
+  <div id="metaSource" hidden></div>
+  <p>Save both pedals and their preset details locally. Export JSON to share a copy.</p>
+  <div class="row"><button id="del" type="button">Delete</button><button id="keep" class="primary" type="submit">Save in browser</button></div>
+  <hr>
+  <div class="row"><button type="button" id="loadfile"><i data-icon="folder"></i>Open JSON</button>
+  <input id="presetfile" type="file" accept="application/json,.json" hidden>
+  <button type="button" id="savefile"><i data-icon="download"></i>Export JSON</button></div>
+</form></dialog>

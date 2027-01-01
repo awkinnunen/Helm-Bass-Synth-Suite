@@ -29,8 +29,8 @@ def source_files():
             if set(rel.parts)&{"build","__pycache__",".git"} or path.is_dir():
                 continue
             if path.is_symlink() or path.suffix not in {
-                ".cpp",".c",".h",".hpp",".py",".sh",".md",".txt",".png",".jpg",".wav",
-                ".mk",".patch",".yml",".ttl",".js",".cjs",".css",".html",".helm",".svg",".am",".json"} and path.name not in {"Makefile","LICENSE"}:
+                ".cpp",".c",".h",".hpp",".py",".sh",".md",".txt",".png",".jpg",".wav",".WAV",
+                ".defaults",".mk",".patch",".yml",".ttl",".js",".cjs",".css",".html",".helm",".svg",".am",".json"} and path.name not in {"Makefile","LICENSE"}:
                 raise ValueError(f"Unreviewed source file {rel}")
             yield rel,path.read_bytes()
     for path in ("README.md","COPYING","FACTORY.txt","NOTICE.md","RELEASE.md",".gitignore"):
@@ -56,7 +56,7 @@ def main():
         for path in sorted((root/"docs").rglob("*")):
             if path.is_file() and "audio" not in path.parts:
                 add(z,path.relative_to(root),path.read_bytes())
-    browser=[out/"Helm-Bass-Web.html",out/"Helm-Bass-Web-Source.zip"]
+    browser=[out/"Helm-Bass-Web.html",out/"Helm-Bass-Study.html",out/"Helm-Bass-Web-Source.zip"]
     for path in browser:
         shutil.copyfile(root/"build/web"/path.name,path)
     with (out/"SHA256SUMS").open("w") as f:

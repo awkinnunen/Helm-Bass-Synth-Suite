@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run in dwarf/ to regenerate matching LV2 port IDs, ranges and presets."""
 from pathlib import Path
+import original
 from factory import extra_ports, import_bank
 uri = "urn:helm-bass:mod-dwarf:live-fast"
 ns = """@prefix lv2: <http://lv2plug.in/ns/lv2core#> .
@@ -137,6 +138,49 @@ clock_monitor = ('clock_monitor','Available Host Tempo',0,300,0)
 ordered = legacy+[fade_cv]+motion+matrix+[clock_source,host_bpm,clock_monitor]+delay_clock+morph+[morph_monitor]
 view=('view','Live Graphs',0,0,0)
 ordered.append(view)
+# PC routing is per instrument, independent of the selected sound. Keep the
+# original 192 indices, including the graph atom port, intact.
+pc_channel=choice('pc_channel','Program Change Channel',['Omni']+[str(i) for i in range(1,17)]+['Off'])
+pc_monitor=('pc_monitor','Last Program Change',-1,47,-1,True)
+ordered.extend([pc_channel,pc_monitor])
+# Keep the old 194 port indices and all existing default values.
+pc_ranges = controls[:]
+# Treat the original engine's source/target lists separately. New routes
+# connect directly to LFO 3 and the two wavetable positions in routes.hpp.
+def additions(p):
+    key = p[0]
+    if key in ('wave1', 'wave2'):
+        labels = ['WT SineSaw', 'WT Bend', 'WT Reso', 'WT Vowel']
+    elif key.startswith('route_') and key.endswith('_source'):
+        labels = ['LFO 3']
+    elif key.startswith('route_') and key.endswith('_target'):
+        labels = ['WT 1 position', 'WT 2 position']
+    else:
+        return p
+    return choice(key, p[1], p[5]+labels, p[4])
+
+extended = [additions(p) for p in original.controls()]
+study = [
+    choice('mono_lfo_3_waveform','LFO 3 Wave',waves+['S&H','Glide'],11),
+    ('mono_lfo_3_amplitude','LFO 3 Depth',-1,1,1),
+    choice('mono_lfo_3_sync','LFO 3 Sync',['Hz','Beat','Dotted','Triplet','Steps'],4),
+    choice('mono_lfo_3_tempo','LFO 3 Division',divisions,8),
+    ('mono_lfo_3_frequency','LFO 3 Rate (Hz)',.0078125,64,2),
+    choice('mono_lfo_3_retrigger','LFO 3 Reset',['Free','Note'],1),
+    ('wt_1_position','WT 1 position',0,1,.5),
+    ('wt_2_position','WT 2 position',0,1,.5),
+    choice('sf_on','Static/Follow',switch),
+    ('sf_mask_lo','Follow mask 1–16',0,65535,43690,True),
+    ('sf_mask_hi','Follow mask 17–32',0,65535,43690,True),
+    choice('sf_policy','Step policy',['Steps','All S','All F']),
+    choice('sf_root','Step root',['C','C♯/D♭','D','D♯/E♭','E','F','F♯/G♭','G','G♯/A♭','A','A♯/B♭','B']),
+    choice('sf_scale','Step scale',['Chromatic','Major · Ionian','Minor · Aeolian',
+           'Dorian','Phrygian','Lydian','Mixolydian','Locrian','Harmonic minor',
+           'Melodic minor ↑','Major pentatonic','Minor pentatonic','Minor blues']),
+]
+ordered = [additions(p) for p in original.extend(ordered)] + extended
+assert len(ports)+len(ordered)==232
+ordered += study
 names=[p[0] for p in ports+ordered]
 assert len(controls)==179, len(controls)
 assert len(set(names))==len(names)
@@ -150,14 +194,14 @@ for i,p in enumerate(ports+ordered):
     if p is fade_cv:
         out.append('[ a lv2:InputPort, lv2:CVPort, mod:CVPort ; lv2:index 70 ; lv2:symbol "synth_fade" ; lv2:name "Synth Fade CV" ; lv2:portProperty lv2:connectionOptional ; lv2:minimum 0.0 ; lv2:maximum 10.0 ]')
         continue
-    typ='lv2:OutputPort' if sym in ('left','right','clock_monitor','morph_monitor') else 'lv2:InputPort'
+    typ='lv2:OutputPort' if sym in ('left','right','clock_monitor','morph_monitor','pc_monitor') else 'lv2:InputPort'
     kind=p[2] if i<len(ports) else 'lv2:ControlPort'
     body=f'[ a {typ}, {kind} ;\n    lv2:index {i} ; lv2:symbol "{sym}" ; lv2:name "{name}"'
     if sym in ('beats_per_minute','host_bpm','clock_monitor'):
         body+=' ; units:unit units:bpm'
     if p is host_bpm:
         body+=' ; lv2:designation time:beatsPerMinute ; lv2:portProperty lv2:connectionOptional, <http://lv2plug.in/ns/ext/port-props#notOnGUI>'
-    if p is clock_monitor or p is morph_monitor:
+    if p in (clock_monitor, morph_monitor, pc_channel, pc_monitor) or p in extended or p in study:
         body+=' ; lv2:portProperty lv2:connectionOptional'
     if i<4 or sym=='audio_in': body+=' ; lv2:portProperty lv2:connectionOptional'
     if 1<=i<=3: body+=' ; lv2:minimum 0.0 ; lv2:maximum 10.0'
@@ -179,7 +223,8 @@ manifest=ns+f'<{uri}> a lv2:Plugin ; lv2:binary <helm_bass.so> ; rdfs:seeAlso <h
   doap:name "Helm Bass" ; mod:brand "awkinnunen" ; mod:label "Helm Bass" ;
   doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
   rdfs:comment "Bass synth adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Waveform and 32-partial Harmonic morphing use Bass In to shape Osc 1 in JT Live. Modes 0 to 2 retain the standalone synth." ;
-  lv2:requiredFeature urid:map ; lv2:minorVersion 4 ; lv2:microVersion 2 ;
+  lv2:requiredFeature urid:map ; lv2:minorVersion 10 ; lv2:microVersion 0 ;
+  lv2:optionalFeature <http://kx.studio/ns/lv2ext/control-input-port-change-request> ;
   <http://lv2plug.in/ns/ext/patch#readable> <{uri}#graphs> ;
   lv2:port """+',\n  '.join(out)+' .\n')
 sounds=[
@@ -193,7 +238,10 @@ sounds=[
  ('CV Pulse',dict(mode=2,wave1=2,sweep=38,decay=125,length=180,release=60))]
 # Keep the original eight presets together and identify every preset by URI.
 sounds = [(name, values, "Live + MIDI / CV", "") for name, values in sounds]
-sounds.extend(import_bank(legacy, controls, metadata))
+sounds.extend(import_bank(legacy, pc_ranges, metadata))
+controls = [additions(p) for p in original.extend(controls)] + extended + study
+manifest += original.build(uri,ns,controls,metadata)
+assert len(sounds)==48 and len({s[0] for s in sounds})==48
 presets=ns
 banks={}
 for group in ("Synth Bass", "Rhythmic", "Lead Synth", "Pad", "Keys", "Live + MIDI / CV"):
@@ -212,10 +260,28 @@ for j,(name,settings,group,author) in enumerate(sounds):
     presets+=f'\n{ref} a pset:Preset ; lv2:appliesTo <{uri}> ; pset:bank {banks[group]} ; {credits}rdfs:label "{name}" ;\n  lv2:port '+',\n  '.join(
         f'[ lv2:symbol "{p[0]}" ; pset:value {float(settings.get(p[0],p[4]))} ]' for p in controls)+' .\n'
 (metadata/'manifest.ttl').write_text(manifest + f'<{uri}#default> a pset:Preset ; lv2:appliesTo <{uri}> ; rdfs:label "Default" ; rdfs:seeAlso <default.ttl> .\n')
-default_ports = [p for p in ordered if p is not fade_cv and p is not clock_monitor and p is not morph_monitor and p is not view]
+default_ports = [p for p in ordered if p not in (fade_cv, clock_monitor, morph_monitor, view, pc_channel, pc_monitor)]
 (metadata/'default.ttl').write_text(ns+f'<{uri}#default> a pset:Preset ; lv2:appliesTo <{uri}> ; pset:bank {banks["Live + MIDI / CV"]} ; lv2:port '+',\n  '.join(
     f'[ lv2:symbol "{p[0]}" ; pset:value {p[4]} ]' for p in default_ports)+' .\n')
 (metadata/'presets.ttl').write_text(presets)
+# Matching numeric preset URI suffixes and MIDI programs are part of the ABI.
+# Use the same values as presets.ttl but never change how notes reach Helm.
+program_controls = [p for p in controls if p[0] != 'mode']
+with Path('programs.hpp').open('w') as f:
+    f.write('// Generated by generate.py. GPL-3.0-or-later. See FACTORY.txt for patch credits.\n')
+    f.write('#pragma once\n#include "ports.hpp"\nnamespace hb {\n')
+    f.write('constexpr Port programPorts[] = {\n')
+    for i in range(0,len(program_controls),8):
+        f.write('    '+', '.join(p[0] for p in program_controls[i:i+8])+',\n')
+    f.write('};\nconstexpr unsigned programSize = sizeof(programPorts)/sizeof(*programPorts);\n')
+    f.write('constexpr float programs[][programSize] = {\n')
+    for pc,(name,settings,_,_) in enumerate(sounds):
+        f.write('  { // PC %d · %s\n' % (pc,name))
+        for i in range(0,len(program_controls),12):
+            f.write('    '+', '.join(str(float(settings.get(p[0],p[4])))+'f'
+                                    for p in program_controls[i:i+12])+',\n')
+        f.write('  },\n')
+    f.write('};\nconstexpr unsigned programCount = sizeof(programs)/sizeof(*programs);\n}\n')
 Path('ports.hpp').write_text('// Generated by generate.py. GPL-3.0-or-later\n#pragma once\nnamespace hb {\nconstexpr char uri[] = "'+uri+'";\nenum Port { '+', '.join(names)+', count };\nstruct Range { float lo, hi, def; };\nconstexpr Range ranges[] = {\n'+''.join('    {%s, %s, %s}, // %s\n'%(*p[2:5],p[0]) for p in ordered)+'};\n}\n')
 
 # Compile a port map for the extra controls. Resolve the names only at startup.
@@ -232,3 +298,6 @@ with Path('ports.hpp').open('a') as header:
     for port in motion:
         header.write('    {"%s",%s},\n' % (port[0], 'true' if len(port)>5 else 'false'))
     header.write('};\n}\n')
+
+with Path("ports.hpp").open("a") as header:
+    original.write_header(header)

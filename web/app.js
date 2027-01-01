@@ -393,12 +393,16 @@ function clean(key,v){
 function sendChanges(src){
  if(playing)worker.postMessage({type:'controls',id:serial,values:values(src)});
 }
+function affectsTracking(key){
+ return key.startsWith('jt.') || (params['jt.legato'] && params['jt.legato_sync'] &&
+    ['helm.beats_per_minute','helm.host_bpm','helm.clock_source'].includes(key));
+}
 function change(key,value){
  if(!Number.isFinite(value))return;
  const v=clean(key,value);
  if(params[key]===v)return;
  params[key]=v;paintControl(key);sendChanges({[key]:v});
- if(key.startsWith('jt.'))scanRegion(180);
+ if(affectsTracking(key))scanRegion(180);
  markChanges();
 }
 // Only named settings are stored. No file names or input samples go into storage.
@@ -408,7 +412,10 @@ function validate(input){
  if(!input||typeof input.name!=='string'||!input.name.trim()||input.name.length>64||!input.params)throw Error('Missing preset data.');
  const result={};
  for(const k of Object.keys(ports)){
-   const v=input.params[k];
+   // Patches saved before the mixer keep their original centre image.
+   const optional=k==='jt.tie'||k==='jt.legato'||k.startsWith('jt.legato_')||k.startsWith('helm.route_')||k.startsWith('helm.formant_')||
+     /^helm\.(osc_[12]_pan|sub_pan|noise_pan|bass_pan|bass_level|unison_width|arp_pan|stereo_width|ping_pong|mono_bass)$/.test(k);
+   const v=optional && !(k in input.params) ? ports[k][4] : input.params[k];
    if(!Number.isFinite(v))throw Error('Check the preset value for '+k);
    result[k]=k==='jt.release'?0:clean(k,v);
  }
@@ -447,7 +454,7 @@ function loadPreset(id,revert=false){
    else if(id.startsWith('user'))current={...custom[Number(id.slice(4))].params};
    else current={...params,...presets[programIndex(id)][2]};
  }
- const rescan=Object.keys(params).some(k=>k.startsWith('jt.')&&params[k]!==current[k]);
+ const rescan=Object.keys(params).some(k=>affectsTracking(k)&&params[k]!==current[k]);
  Object.assign(params,current);
  if(rescan)scanRegion(80);
  sendChanges(params);refreshPanels();markChanges();

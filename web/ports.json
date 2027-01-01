@@ -285,14 +285,14 @@
  "jt.synth_in": [
   30,
   "Synth Fade In",
-  0.0,
+  2.0,
   120.0,
   10.0,
   [],
   false,
   "ms",
   false,
-  "Synth Fade CV rise from pitch lock. Zero opens immediately."
+  "Synth Fade CV rise from pitch lock. Values below 2 ms use 2 ms."
  ],
  "jt.bass_out": [
   31,
@@ -305,6 +305,87 @@
   "ms",
   false,
   "Audio out fade after first pitch lock, in ms. Zero closes immediately."
+ ],
+ "jt.tie": [
+  33,
+  "Tie repeated notes",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  true,
+  "",
+  true,
+  "A repeat of the same note keeps the current voice and follows Envelope CV. Allows 40 ms after a detected mute. Other plucks during this time wait for pitch confirmation."
+ ],
+ "jt.legato": [
+  34,
+  "Legato",
+  0.0,
+  1.0,
+  0.0,
+  [],
+  true,
+  "",
+  true,
+  "Join repeated and changing pitches without restarting the CV trigger."
+ ],
+ "jt.legato_gap": [
+  35,
+  "Legato Gap (ms)",
+  20.0,
+  1000.0,
+  200.0,
+  [],
+  true,
+  "ms",
+  false,
+  "Gap after a detected mute."
+ ],
+ "jt.legato_sync": [
+  36,
+  "Legato Gap Sync",
+  0.0,
+  4.0,
+  0.0,
+  [
+   [
+    0.0,
+    "ms"
+   ],
+   [
+    1.0,
+    "1/16"
+   ],
+   [
+    2.0,
+    "1/8"
+   ],
+   [
+    3.0,
+    "1/4"
+   ],
+   [
+    4.0,
+    "1/2"
+   ]
+  ],
+  true,
+  "",
+  false,
+  "Use milliseconds or the selected fraction of a whole note."
+ ],
+ "jt.legato_fade": [
+  37,
+  "Legato Fade (ms)",
+  0.0,
+  2000.0,
+  150.0,
+  [],
+  true,
+  "ms",
+  false,
+  "Fade after Gap."
  ],
  "helm.mode": [
   39,
@@ -387,7 +468,7 @@
   44,
   "MIDI Voices",
   1.0,
-  8.0,
+  20.0,
   1.0,
   [],
   true,
@@ -398,7 +479,7 @@
  "helm.bend": [
   45,
   "MIDI Bend (st)",
-  1.0,
+  0.0,
   24.0,
   2.0,
   [],
@@ -412,7 +493,7 @@
   "Velocity",
   -1.0,
   1.0,
-  0.6499999761581421,
+  0.65,
   [],
   false,
   "",
@@ -538,7 +619,7 @@
   "Osc 2 Level",
   0.0,
   1.0,
-  0.3199999928474426,
+  0.32,
   [],
   false,
   "",
@@ -574,7 +655,7 @@
   "Sub Level",
   0.0,
   1.0,
-  0.15000000596046448,
+  0.15,
   [],
   false,
   "",
@@ -596,7 +677,7 @@
  "helm.cut": [
   54,
   "Cutoff (MIDI)",
-  28.0,
+  0.0,
   127.0,
   74.0,
   [],
@@ -610,7 +691,7 @@
   "Resonance",
   0.0,
   1.0,
-  0.23999999463558197,
+  0.24,
   [],
   false,
   "",
@@ -620,8 +701,8 @@
  "helm.sweep": [
   56,
   "Filter Sweep (st)",
-  -72.0,
-  72.0,
+  -128.0,
+  128.0,
   24.0,
   [],
   false,
@@ -632,8 +713,8 @@
  "helm.decay": [
   57,
   "Filter Decay (ms)",
-  10.0,
-  4000.0,
+  0.0,
+  16000.0,
   230.0,
   [],
   false,
@@ -645,7 +726,7 @@
   58,
   "Attack (ms)",
   0.0,
-  3000.0,
+  16000.0,
   0.0,
   [],
   false,
@@ -657,7 +738,7 @@
   59,
   "Release (ms)",
   0.0,
-  4000.0,
+  16000.0,
   110.0,
   [],
   false,
@@ -669,7 +750,7 @@
   60,
   "Reverb Mix",
   0.0,
-  0.699999988079071,
+  1.0,
   0.0,
   [],
   false,
@@ -682,7 +763,7 @@
   "Output",
   0.0,
   1.0,
-  0.41999998688697815,
+  0.42,
   [],
   false,
   "",
@@ -730,7 +811,7 @@
   "Osc 1 Level",
   0.0,
   1.0,
-  0.547722578048706,
+  0.5477225575,
   [],
   false,
   "",
@@ -1050,7 +1131,7 @@
   85,
   "Filter Attack (ms)",
   0.0,
-  4000.0,
+  16000.0,
   0.0,
   [],
   false,
@@ -1074,7 +1155,7 @@
   87,
   "Filter Release (ms)",
   0.0,
-  4000.0,
+  16000.0,
   2250.0,
   [],
   false,
@@ -1086,7 +1167,7 @@
   88,
   "Amp Decay (ms)",
   0.0,
-  4000.0,
+  16000.0,
   2250.0,
   [],
   false,
@@ -1189,7 +1270,7 @@
   94,
   "Distortion Drive (dB)",
   -30.0,
-  30.0,
+  72.0,
   0.0,
   [],
   false,
@@ -1233,9 +1314,9 @@
  "helm.delay_feedback": [
   97,
   "Delay Feedback",
-  -0.9800000190734863,
-  0.9800000190734863,
-  0.4000000059604645,
+  -0.98,
+  0.98,
+  0.4,
   [],
   false,
   "",
@@ -1257,9 +1338,9 @@
  "helm.reverb_feedback": [
   99,
   "Reverb Feedback",
-  0.800000011920929,
-  0.9990000128746033,
-  0.8999999761581421,
+  0.8,
+  0.999,
+  0.9,
   [],
   false,
   "",
@@ -1282,7 +1363,7 @@
   101,
   "Filter Lock",
   0.0,
-  1.0,
+  2.0,
   0.0,
   [
    [
@@ -1292,6 +1373,10 @@
    [
     1.0,
     "On"
+   ],
+   [
+    2.0,
+    "Hit"
    ]
   ],
   true,
@@ -1620,7 +1705,7 @@
   "Stutter Softness",
   0.0,
   1.0,
-  0.20000000298023224,
+  0.2,
   [],
   false,
   "",
@@ -1696,7 +1781,7 @@
  "helm.stutter_frequency": [
   120,
   "Stutter Rate (Hz)",
-  1.0,
+  0.0078125,
   128.0,
   8.0,
   [],
@@ -2038,7 +2123,7 @@
   133,
   "LFO 1 Reset",
   0.0,
-  1.0,
+  2.0,
   0.0,
   [
    [
@@ -2048,6 +2133,10 @@
    [
     1.0,
     "Note"
+   ],
+   [
+    2.0,
+    "Transport"
    ]
   ],
   true,
@@ -2238,7 +2327,7 @@
   139,
   "LFO 2 Reset",
   0.0,
-  1.0,
+  2.0,
   0.0,
   [
    [
@@ -2248,6 +2337,10 @@
    [
     1.0,
     "Note"
+   ],
+   [
+    2.0,
+    "Transport"
    ]
   ],
   true,
@@ -2462,7 +2555,7 @@
   147,
   "Step Reset",
   0.0,
-  1.0,
+  2.0,
   1.0,
   [
    [
@@ -2472,6 +2565,10 @@
    [
     1.0,
     "Note"
+   ],
+   [
+    2.0,
+    "Transport"
    ]
   ],
   true,
@@ -3528,6 +3625,2791 @@
   "Harmonic Tilt (dB/oct)",
   -3.0,
   3.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.formant_on": [
+  226,
+  "Formant",
+  0.0,
+  1.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "On"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.formant_x": [
+  227,
+  "Formant X",
+  0.0,
+  1.0,
+  0.5,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.formant_y": [
+  228,
+  "Formant Y",
+  0.0,
+  1.0,
+  0.5,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_1_source": [
+  229,
+  "Route 1 source",
+  0.0,
+  11.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "LFO 1"
+   ],
+   [
+    2.0,
+    "LFO 2"
+   ],
+   [
+    3.0,
+    "Poly LFO"
+   ],
+   [
+    4.0,
+    "Mod env"
+   ],
+   [
+    5.0,
+    "Filter env"
+   ],
+   [
+    6.0,
+    "Amp env"
+   ],
+   [
+    7.0,
+    "Steps"
+   ],
+   [
+    8.0,
+    "Velocity"
+   ],
+   [
+    9.0,
+    "Mod wheel"
+   ],
+   [
+    10.0,
+    "Pressure"
+   ],
+   [
+    11.0,
+    "Envelope CV"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_1_target": [
+  230,
+  "Route 1 target",
+  0.0,
+  59.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "Formant X"
+   ],
+   [
+    2.0,
+    "Formant Y"
+   ],
+   [
+    3.0,
+    "Cutoff"
+   ],
+   [
+    4.0,
+    "Resonance"
+   ],
+   [
+    5.0,
+    "Filter blend"
+   ],
+   [
+    6.0,
+    "Filter sweep"
+   ],
+   [
+    7.0,
+    "Filter attack"
+   ],
+   [
+    8.0,
+    "Filter decay"
+   ],
+   [
+    9.0,
+    "Filter sustain"
+   ],
+   [
+    10.0,
+    "Cross mod"
+   ],
+   [
+    11.0,
+    "Osc 1 level"
+   ],
+   [
+    12.0,
+    "Osc 1 pitch"
+   ],
+   [
+    13.0,
+    "Osc 1 fine"
+   ],
+   [
+    14.0,
+    "Osc 1 wave"
+   ],
+   [
+    15.0,
+    "Osc 1 spread"
+   ],
+   [
+    16.0,
+    "Osc 1 voices"
+   ],
+   [
+    17.0,
+    "Osc 2 level"
+   ],
+   [
+    18.0,
+    "Osc 2 pitch"
+   ],
+   [
+    19.0,
+    "Osc 2 fine"
+   ],
+   [
+    20.0,
+    "Osc 2 wave"
+   ],
+   [
+    21.0,
+    "Osc 2 spread"
+   ],
+   [
+    22.0,
+    "Osc 2 voices"
+   ],
+   [
+    23.0,
+    "Sub level"
+   ],
+   [
+    24.0,
+    "Sub shuffle"
+   ],
+   [
+    25.0,
+    "Noise"
+   ],
+   [
+    26.0,
+    "Osc feedback"
+   ],
+   [
+    27.0,
+    "Feedback pitch"
+   ],
+   [
+    28.0,
+    "Feedback fine"
+   ],
+   [
+    29.0,
+    "Glide time"
+   ],
+   [
+    30.0,
+    "LFO 1 rate"
+   ],
+   [
+    31.0,
+    "LFO 1 depth"
+   ],
+   [
+    32.0,
+    "LFO 1 wave"
+   ],
+   [
+    33.0,
+    "LFO 1 division"
+   ],
+   [
+    34.0,
+    "LFO 2 rate"
+   ],
+   [
+    35.0,
+    "LFO 2 depth"
+   ],
+   [
+    36.0,
+    "LFO 2 wave"
+   ],
+   [
+    37.0,
+    "LFO 2 division"
+   ],
+   [
+    38.0,
+    "Poly LFO rate"
+   ],
+   [
+    39.0,
+    "Poly LFO depth"
+   ],
+   [
+    40.0,
+    "Poly LFO wave"
+   ],
+   [
+    41.0,
+    "Poly LFO division"
+   ],
+   [
+    42.0,
+    "Arp octaves"
+   ],
+   [
+    43.0,
+    "Arp pattern"
+   ],
+   [
+    44.0,
+    "Arp division"
+   ],
+   [
+    45.0,
+    "Stutter rate"
+   ],
+   [
+    46.0,
+    "Delay time"
+   ],
+   [
+    47.0,
+    "Delay feedback"
+   ],
+   [
+    48.0,
+    "Delay mix"
+   ],
+   [
+    49.0,
+    "Distortion drive"
+   ],
+   [
+    50.0,
+    "Osc 1 pan"
+   ],
+   [
+    51.0,
+    "Osc 2 pan"
+   ],
+   [
+    52.0,
+    "Sub pan"
+   ],
+   [
+    53.0,
+    "Noise pan"
+   ],
+   [
+    54.0,
+    "Bass pan"
+   ],
+   [
+    55.0,
+    "Unison spread"
+   ],
+   [
+    56.0,
+    "Arp pan"
+   ],
+   [
+    57.0,
+    "Stereo width"
+   ],
+   [
+    58.0,
+    "Ping pong"
+   ],
+   [
+    59.0,
+    "JT bass level"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_1_depth": [
+  231,
+  "Route 1 depth (%)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_2_source": [
+  232,
+  "Route 2 source",
+  0.0,
+  11.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "LFO 1"
+   ],
+   [
+    2.0,
+    "LFO 2"
+   ],
+   [
+    3.0,
+    "Poly LFO"
+   ],
+   [
+    4.0,
+    "Mod env"
+   ],
+   [
+    5.0,
+    "Filter env"
+   ],
+   [
+    6.0,
+    "Amp env"
+   ],
+   [
+    7.0,
+    "Steps"
+   ],
+   [
+    8.0,
+    "Velocity"
+   ],
+   [
+    9.0,
+    "Mod wheel"
+   ],
+   [
+    10.0,
+    "Pressure"
+   ],
+   [
+    11.0,
+    "Envelope CV"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_2_target": [
+  233,
+  "Route 2 target",
+  0.0,
+  59.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "Formant X"
+   ],
+   [
+    2.0,
+    "Formant Y"
+   ],
+   [
+    3.0,
+    "Cutoff"
+   ],
+   [
+    4.0,
+    "Resonance"
+   ],
+   [
+    5.0,
+    "Filter blend"
+   ],
+   [
+    6.0,
+    "Filter sweep"
+   ],
+   [
+    7.0,
+    "Filter attack"
+   ],
+   [
+    8.0,
+    "Filter decay"
+   ],
+   [
+    9.0,
+    "Filter sustain"
+   ],
+   [
+    10.0,
+    "Cross mod"
+   ],
+   [
+    11.0,
+    "Osc 1 level"
+   ],
+   [
+    12.0,
+    "Osc 1 pitch"
+   ],
+   [
+    13.0,
+    "Osc 1 fine"
+   ],
+   [
+    14.0,
+    "Osc 1 wave"
+   ],
+   [
+    15.0,
+    "Osc 1 spread"
+   ],
+   [
+    16.0,
+    "Osc 1 voices"
+   ],
+   [
+    17.0,
+    "Osc 2 level"
+   ],
+   [
+    18.0,
+    "Osc 2 pitch"
+   ],
+   [
+    19.0,
+    "Osc 2 fine"
+   ],
+   [
+    20.0,
+    "Osc 2 wave"
+   ],
+   [
+    21.0,
+    "Osc 2 spread"
+   ],
+   [
+    22.0,
+    "Osc 2 voices"
+   ],
+   [
+    23.0,
+    "Sub level"
+   ],
+   [
+    24.0,
+    "Sub shuffle"
+   ],
+   [
+    25.0,
+    "Noise"
+   ],
+   [
+    26.0,
+    "Osc feedback"
+   ],
+   [
+    27.0,
+    "Feedback pitch"
+   ],
+   [
+    28.0,
+    "Feedback fine"
+   ],
+   [
+    29.0,
+    "Glide time"
+   ],
+   [
+    30.0,
+    "LFO 1 rate"
+   ],
+   [
+    31.0,
+    "LFO 1 depth"
+   ],
+   [
+    32.0,
+    "LFO 1 wave"
+   ],
+   [
+    33.0,
+    "LFO 1 division"
+   ],
+   [
+    34.0,
+    "LFO 2 rate"
+   ],
+   [
+    35.0,
+    "LFO 2 depth"
+   ],
+   [
+    36.0,
+    "LFO 2 wave"
+   ],
+   [
+    37.0,
+    "LFO 2 division"
+   ],
+   [
+    38.0,
+    "Poly LFO rate"
+   ],
+   [
+    39.0,
+    "Poly LFO depth"
+   ],
+   [
+    40.0,
+    "Poly LFO wave"
+   ],
+   [
+    41.0,
+    "Poly LFO division"
+   ],
+   [
+    42.0,
+    "Arp octaves"
+   ],
+   [
+    43.0,
+    "Arp pattern"
+   ],
+   [
+    44.0,
+    "Arp division"
+   ],
+   [
+    45.0,
+    "Stutter rate"
+   ],
+   [
+    46.0,
+    "Delay time"
+   ],
+   [
+    47.0,
+    "Delay feedback"
+   ],
+   [
+    48.0,
+    "Delay mix"
+   ],
+   [
+    49.0,
+    "Distortion drive"
+   ],
+   [
+    50.0,
+    "Osc 1 pan"
+   ],
+   [
+    51.0,
+    "Osc 2 pan"
+   ],
+   [
+    52.0,
+    "Sub pan"
+   ],
+   [
+    53.0,
+    "Noise pan"
+   ],
+   [
+    54.0,
+    "Bass pan"
+   ],
+   [
+    55.0,
+    "Unison spread"
+   ],
+   [
+    56.0,
+    "Arp pan"
+   ],
+   [
+    57.0,
+    "Stereo width"
+   ],
+   [
+    58.0,
+    "Ping pong"
+   ],
+   [
+    59.0,
+    "JT bass level"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_2_depth": [
+  234,
+  "Route 2 depth (%)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_3_source": [
+  235,
+  "Route 3 source",
+  0.0,
+  11.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "LFO 1"
+   ],
+   [
+    2.0,
+    "LFO 2"
+   ],
+   [
+    3.0,
+    "Poly LFO"
+   ],
+   [
+    4.0,
+    "Mod env"
+   ],
+   [
+    5.0,
+    "Filter env"
+   ],
+   [
+    6.0,
+    "Amp env"
+   ],
+   [
+    7.0,
+    "Steps"
+   ],
+   [
+    8.0,
+    "Velocity"
+   ],
+   [
+    9.0,
+    "Mod wheel"
+   ],
+   [
+    10.0,
+    "Pressure"
+   ],
+   [
+    11.0,
+    "Envelope CV"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_3_target": [
+  236,
+  "Route 3 target",
+  0.0,
+  59.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "Formant X"
+   ],
+   [
+    2.0,
+    "Formant Y"
+   ],
+   [
+    3.0,
+    "Cutoff"
+   ],
+   [
+    4.0,
+    "Resonance"
+   ],
+   [
+    5.0,
+    "Filter blend"
+   ],
+   [
+    6.0,
+    "Filter sweep"
+   ],
+   [
+    7.0,
+    "Filter attack"
+   ],
+   [
+    8.0,
+    "Filter decay"
+   ],
+   [
+    9.0,
+    "Filter sustain"
+   ],
+   [
+    10.0,
+    "Cross mod"
+   ],
+   [
+    11.0,
+    "Osc 1 level"
+   ],
+   [
+    12.0,
+    "Osc 1 pitch"
+   ],
+   [
+    13.0,
+    "Osc 1 fine"
+   ],
+   [
+    14.0,
+    "Osc 1 wave"
+   ],
+   [
+    15.0,
+    "Osc 1 spread"
+   ],
+   [
+    16.0,
+    "Osc 1 voices"
+   ],
+   [
+    17.0,
+    "Osc 2 level"
+   ],
+   [
+    18.0,
+    "Osc 2 pitch"
+   ],
+   [
+    19.0,
+    "Osc 2 fine"
+   ],
+   [
+    20.0,
+    "Osc 2 wave"
+   ],
+   [
+    21.0,
+    "Osc 2 spread"
+   ],
+   [
+    22.0,
+    "Osc 2 voices"
+   ],
+   [
+    23.0,
+    "Sub level"
+   ],
+   [
+    24.0,
+    "Sub shuffle"
+   ],
+   [
+    25.0,
+    "Noise"
+   ],
+   [
+    26.0,
+    "Osc feedback"
+   ],
+   [
+    27.0,
+    "Feedback pitch"
+   ],
+   [
+    28.0,
+    "Feedback fine"
+   ],
+   [
+    29.0,
+    "Glide time"
+   ],
+   [
+    30.0,
+    "LFO 1 rate"
+   ],
+   [
+    31.0,
+    "LFO 1 depth"
+   ],
+   [
+    32.0,
+    "LFO 1 wave"
+   ],
+   [
+    33.0,
+    "LFO 1 division"
+   ],
+   [
+    34.0,
+    "LFO 2 rate"
+   ],
+   [
+    35.0,
+    "LFO 2 depth"
+   ],
+   [
+    36.0,
+    "LFO 2 wave"
+   ],
+   [
+    37.0,
+    "LFO 2 division"
+   ],
+   [
+    38.0,
+    "Poly LFO rate"
+   ],
+   [
+    39.0,
+    "Poly LFO depth"
+   ],
+   [
+    40.0,
+    "Poly LFO wave"
+   ],
+   [
+    41.0,
+    "Poly LFO division"
+   ],
+   [
+    42.0,
+    "Arp octaves"
+   ],
+   [
+    43.0,
+    "Arp pattern"
+   ],
+   [
+    44.0,
+    "Arp division"
+   ],
+   [
+    45.0,
+    "Stutter rate"
+   ],
+   [
+    46.0,
+    "Delay time"
+   ],
+   [
+    47.0,
+    "Delay feedback"
+   ],
+   [
+    48.0,
+    "Delay mix"
+   ],
+   [
+    49.0,
+    "Distortion drive"
+   ],
+   [
+    50.0,
+    "Osc 1 pan"
+   ],
+   [
+    51.0,
+    "Osc 2 pan"
+   ],
+   [
+    52.0,
+    "Sub pan"
+   ],
+   [
+    53.0,
+    "Noise pan"
+   ],
+   [
+    54.0,
+    "Bass pan"
+   ],
+   [
+    55.0,
+    "Unison spread"
+   ],
+   [
+    56.0,
+    "Arp pan"
+   ],
+   [
+    57.0,
+    "Stereo width"
+   ],
+   [
+    58.0,
+    "Ping pong"
+   ],
+   [
+    59.0,
+    "JT bass level"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_3_depth": [
+  237,
+  "Route 3 depth (%)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_4_source": [
+  238,
+  "Route 4 source",
+  0.0,
+  11.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "LFO 1"
+   ],
+   [
+    2.0,
+    "LFO 2"
+   ],
+   [
+    3.0,
+    "Poly LFO"
+   ],
+   [
+    4.0,
+    "Mod env"
+   ],
+   [
+    5.0,
+    "Filter env"
+   ],
+   [
+    6.0,
+    "Amp env"
+   ],
+   [
+    7.0,
+    "Steps"
+   ],
+   [
+    8.0,
+    "Velocity"
+   ],
+   [
+    9.0,
+    "Mod wheel"
+   ],
+   [
+    10.0,
+    "Pressure"
+   ],
+   [
+    11.0,
+    "Envelope CV"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_4_target": [
+  239,
+  "Route 4 target",
+  0.0,
+  59.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "Formant X"
+   ],
+   [
+    2.0,
+    "Formant Y"
+   ],
+   [
+    3.0,
+    "Cutoff"
+   ],
+   [
+    4.0,
+    "Resonance"
+   ],
+   [
+    5.0,
+    "Filter blend"
+   ],
+   [
+    6.0,
+    "Filter sweep"
+   ],
+   [
+    7.0,
+    "Filter attack"
+   ],
+   [
+    8.0,
+    "Filter decay"
+   ],
+   [
+    9.0,
+    "Filter sustain"
+   ],
+   [
+    10.0,
+    "Cross mod"
+   ],
+   [
+    11.0,
+    "Osc 1 level"
+   ],
+   [
+    12.0,
+    "Osc 1 pitch"
+   ],
+   [
+    13.0,
+    "Osc 1 fine"
+   ],
+   [
+    14.0,
+    "Osc 1 wave"
+   ],
+   [
+    15.0,
+    "Osc 1 spread"
+   ],
+   [
+    16.0,
+    "Osc 1 voices"
+   ],
+   [
+    17.0,
+    "Osc 2 level"
+   ],
+   [
+    18.0,
+    "Osc 2 pitch"
+   ],
+   [
+    19.0,
+    "Osc 2 fine"
+   ],
+   [
+    20.0,
+    "Osc 2 wave"
+   ],
+   [
+    21.0,
+    "Osc 2 spread"
+   ],
+   [
+    22.0,
+    "Osc 2 voices"
+   ],
+   [
+    23.0,
+    "Sub level"
+   ],
+   [
+    24.0,
+    "Sub shuffle"
+   ],
+   [
+    25.0,
+    "Noise"
+   ],
+   [
+    26.0,
+    "Osc feedback"
+   ],
+   [
+    27.0,
+    "Feedback pitch"
+   ],
+   [
+    28.0,
+    "Feedback fine"
+   ],
+   [
+    29.0,
+    "Glide time"
+   ],
+   [
+    30.0,
+    "LFO 1 rate"
+   ],
+   [
+    31.0,
+    "LFO 1 depth"
+   ],
+   [
+    32.0,
+    "LFO 1 wave"
+   ],
+   [
+    33.0,
+    "LFO 1 division"
+   ],
+   [
+    34.0,
+    "LFO 2 rate"
+   ],
+   [
+    35.0,
+    "LFO 2 depth"
+   ],
+   [
+    36.0,
+    "LFO 2 wave"
+   ],
+   [
+    37.0,
+    "LFO 2 division"
+   ],
+   [
+    38.0,
+    "Poly LFO rate"
+   ],
+   [
+    39.0,
+    "Poly LFO depth"
+   ],
+   [
+    40.0,
+    "Poly LFO wave"
+   ],
+   [
+    41.0,
+    "Poly LFO division"
+   ],
+   [
+    42.0,
+    "Arp octaves"
+   ],
+   [
+    43.0,
+    "Arp pattern"
+   ],
+   [
+    44.0,
+    "Arp division"
+   ],
+   [
+    45.0,
+    "Stutter rate"
+   ],
+   [
+    46.0,
+    "Delay time"
+   ],
+   [
+    47.0,
+    "Delay feedback"
+   ],
+   [
+    48.0,
+    "Delay mix"
+   ],
+   [
+    49.0,
+    "Distortion drive"
+   ],
+   [
+    50.0,
+    "Osc 1 pan"
+   ],
+   [
+    51.0,
+    "Osc 2 pan"
+   ],
+   [
+    52.0,
+    "Sub pan"
+   ],
+   [
+    53.0,
+    "Noise pan"
+   ],
+   [
+    54.0,
+    "Bass pan"
+   ],
+   [
+    55.0,
+    "Unison spread"
+   ],
+   [
+    56.0,
+    "Arp pan"
+   ],
+   [
+    57.0,
+    "Stereo width"
+   ],
+   [
+    58.0,
+    "Ping pong"
+   ],
+   [
+    59.0,
+    "JT bass level"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_4_depth": [
+  240,
+  "Route 4 depth (%)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_5_source": [
+  241,
+  "Route 5 source",
+  0.0,
+  11.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "LFO 1"
+   ],
+   [
+    2.0,
+    "LFO 2"
+   ],
+   [
+    3.0,
+    "Poly LFO"
+   ],
+   [
+    4.0,
+    "Mod env"
+   ],
+   [
+    5.0,
+    "Filter env"
+   ],
+   [
+    6.0,
+    "Amp env"
+   ],
+   [
+    7.0,
+    "Steps"
+   ],
+   [
+    8.0,
+    "Velocity"
+   ],
+   [
+    9.0,
+    "Mod wheel"
+   ],
+   [
+    10.0,
+    "Pressure"
+   ],
+   [
+    11.0,
+    "Envelope CV"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_5_target": [
+  242,
+  "Route 5 target",
+  0.0,
+  59.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "Formant X"
+   ],
+   [
+    2.0,
+    "Formant Y"
+   ],
+   [
+    3.0,
+    "Cutoff"
+   ],
+   [
+    4.0,
+    "Resonance"
+   ],
+   [
+    5.0,
+    "Filter blend"
+   ],
+   [
+    6.0,
+    "Filter sweep"
+   ],
+   [
+    7.0,
+    "Filter attack"
+   ],
+   [
+    8.0,
+    "Filter decay"
+   ],
+   [
+    9.0,
+    "Filter sustain"
+   ],
+   [
+    10.0,
+    "Cross mod"
+   ],
+   [
+    11.0,
+    "Osc 1 level"
+   ],
+   [
+    12.0,
+    "Osc 1 pitch"
+   ],
+   [
+    13.0,
+    "Osc 1 fine"
+   ],
+   [
+    14.0,
+    "Osc 1 wave"
+   ],
+   [
+    15.0,
+    "Osc 1 spread"
+   ],
+   [
+    16.0,
+    "Osc 1 voices"
+   ],
+   [
+    17.0,
+    "Osc 2 level"
+   ],
+   [
+    18.0,
+    "Osc 2 pitch"
+   ],
+   [
+    19.0,
+    "Osc 2 fine"
+   ],
+   [
+    20.0,
+    "Osc 2 wave"
+   ],
+   [
+    21.0,
+    "Osc 2 spread"
+   ],
+   [
+    22.0,
+    "Osc 2 voices"
+   ],
+   [
+    23.0,
+    "Sub level"
+   ],
+   [
+    24.0,
+    "Sub shuffle"
+   ],
+   [
+    25.0,
+    "Noise"
+   ],
+   [
+    26.0,
+    "Osc feedback"
+   ],
+   [
+    27.0,
+    "Feedback pitch"
+   ],
+   [
+    28.0,
+    "Feedback fine"
+   ],
+   [
+    29.0,
+    "Glide time"
+   ],
+   [
+    30.0,
+    "LFO 1 rate"
+   ],
+   [
+    31.0,
+    "LFO 1 depth"
+   ],
+   [
+    32.0,
+    "LFO 1 wave"
+   ],
+   [
+    33.0,
+    "LFO 1 division"
+   ],
+   [
+    34.0,
+    "LFO 2 rate"
+   ],
+   [
+    35.0,
+    "LFO 2 depth"
+   ],
+   [
+    36.0,
+    "LFO 2 wave"
+   ],
+   [
+    37.0,
+    "LFO 2 division"
+   ],
+   [
+    38.0,
+    "Poly LFO rate"
+   ],
+   [
+    39.0,
+    "Poly LFO depth"
+   ],
+   [
+    40.0,
+    "Poly LFO wave"
+   ],
+   [
+    41.0,
+    "Poly LFO division"
+   ],
+   [
+    42.0,
+    "Arp octaves"
+   ],
+   [
+    43.0,
+    "Arp pattern"
+   ],
+   [
+    44.0,
+    "Arp division"
+   ],
+   [
+    45.0,
+    "Stutter rate"
+   ],
+   [
+    46.0,
+    "Delay time"
+   ],
+   [
+    47.0,
+    "Delay feedback"
+   ],
+   [
+    48.0,
+    "Delay mix"
+   ],
+   [
+    49.0,
+    "Distortion drive"
+   ],
+   [
+    50.0,
+    "Osc 1 pan"
+   ],
+   [
+    51.0,
+    "Osc 2 pan"
+   ],
+   [
+    52.0,
+    "Sub pan"
+   ],
+   [
+    53.0,
+    "Noise pan"
+   ],
+   [
+    54.0,
+    "Bass pan"
+   ],
+   [
+    55.0,
+    "Unison spread"
+   ],
+   [
+    56.0,
+    "Arp pan"
+   ],
+   [
+    57.0,
+    "Stereo width"
+   ],
+   [
+    58.0,
+    "Ping pong"
+   ],
+   [
+    59.0,
+    "JT bass level"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_5_depth": [
+  243,
+  "Route 5 depth (%)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_6_source": [
+  244,
+  "Route 6 source",
+  0.0,
+  11.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "LFO 1"
+   ],
+   [
+    2.0,
+    "LFO 2"
+   ],
+   [
+    3.0,
+    "Poly LFO"
+   ],
+   [
+    4.0,
+    "Mod env"
+   ],
+   [
+    5.0,
+    "Filter env"
+   ],
+   [
+    6.0,
+    "Amp env"
+   ],
+   [
+    7.0,
+    "Steps"
+   ],
+   [
+    8.0,
+    "Velocity"
+   ],
+   [
+    9.0,
+    "Mod wheel"
+   ],
+   [
+    10.0,
+    "Pressure"
+   ],
+   [
+    11.0,
+    "Envelope CV"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_6_target": [
+  245,
+  "Route 6 target",
+  0.0,
+  59.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "Formant X"
+   ],
+   [
+    2.0,
+    "Formant Y"
+   ],
+   [
+    3.0,
+    "Cutoff"
+   ],
+   [
+    4.0,
+    "Resonance"
+   ],
+   [
+    5.0,
+    "Filter blend"
+   ],
+   [
+    6.0,
+    "Filter sweep"
+   ],
+   [
+    7.0,
+    "Filter attack"
+   ],
+   [
+    8.0,
+    "Filter decay"
+   ],
+   [
+    9.0,
+    "Filter sustain"
+   ],
+   [
+    10.0,
+    "Cross mod"
+   ],
+   [
+    11.0,
+    "Osc 1 level"
+   ],
+   [
+    12.0,
+    "Osc 1 pitch"
+   ],
+   [
+    13.0,
+    "Osc 1 fine"
+   ],
+   [
+    14.0,
+    "Osc 1 wave"
+   ],
+   [
+    15.0,
+    "Osc 1 spread"
+   ],
+   [
+    16.0,
+    "Osc 1 voices"
+   ],
+   [
+    17.0,
+    "Osc 2 level"
+   ],
+   [
+    18.0,
+    "Osc 2 pitch"
+   ],
+   [
+    19.0,
+    "Osc 2 fine"
+   ],
+   [
+    20.0,
+    "Osc 2 wave"
+   ],
+   [
+    21.0,
+    "Osc 2 spread"
+   ],
+   [
+    22.0,
+    "Osc 2 voices"
+   ],
+   [
+    23.0,
+    "Sub level"
+   ],
+   [
+    24.0,
+    "Sub shuffle"
+   ],
+   [
+    25.0,
+    "Noise"
+   ],
+   [
+    26.0,
+    "Osc feedback"
+   ],
+   [
+    27.0,
+    "Feedback pitch"
+   ],
+   [
+    28.0,
+    "Feedback fine"
+   ],
+   [
+    29.0,
+    "Glide time"
+   ],
+   [
+    30.0,
+    "LFO 1 rate"
+   ],
+   [
+    31.0,
+    "LFO 1 depth"
+   ],
+   [
+    32.0,
+    "LFO 1 wave"
+   ],
+   [
+    33.0,
+    "LFO 1 division"
+   ],
+   [
+    34.0,
+    "LFO 2 rate"
+   ],
+   [
+    35.0,
+    "LFO 2 depth"
+   ],
+   [
+    36.0,
+    "LFO 2 wave"
+   ],
+   [
+    37.0,
+    "LFO 2 division"
+   ],
+   [
+    38.0,
+    "Poly LFO rate"
+   ],
+   [
+    39.0,
+    "Poly LFO depth"
+   ],
+   [
+    40.0,
+    "Poly LFO wave"
+   ],
+   [
+    41.0,
+    "Poly LFO division"
+   ],
+   [
+    42.0,
+    "Arp octaves"
+   ],
+   [
+    43.0,
+    "Arp pattern"
+   ],
+   [
+    44.0,
+    "Arp division"
+   ],
+   [
+    45.0,
+    "Stutter rate"
+   ],
+   [
+    46.0,
+    "Delay time"
+   ],
+   [
+    47.0,
+    "Delay feedback"
+   ],
+   [
+    48.0,
+    "Delay mix"
+   ],
+   [
+    49.0,
+    "Distortion drive"
+   ],
+   [
+    50.0,
+    "Osc 1 pan"
+   ],
+   [
+    51.0,
+    "Osc 2 pan"
+   ],
+   [
+    52.0,
+    "Sub pan"
+   ],
+   [
+    53.0,
+    "Noise pan"
+   ],
+   [
+    54.0,
+    "Bass pan"
+   ],
+   [
+    55.0,
+    "Unison spread"
+   ],
+   [
+    56.0,
+    "Arp pan"
+   ],
+   [
+    57.0,
+    "Stereo width"
+   ],
+   [
+    58.0,
+    "Ping pong"
+   ],
+   [
+    59.0,
+    "JT bass level"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_6_depth": [
+  246,
+  "Route 6 depth (%)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_7_source": [
+  247,
+  "Route 7 source",
+  0.0,
+  11.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "LFO 1"
+   ],
+   [
+    2.0,
+    "LFO 2"
+   ],
+   [
+    3.0,
+    "Poly LFO"
+   ],
+   [
+    4.0,
+    "Mod env"
+   ],
+   [
+    5.0,
+    "Filter env"
+   ],
+   [
+    6.0,
+    "Amp env"
+   ],
+   [
+    7.0,
+    "Steps"
+   ],
+   [
+    8.0,
+    "Velocity"
+   ],
+   [
+    9.0,
+    "Mod wheel"
+   ],
+   [
+    10.0,
+    "Pressure"
+   ],
+   [
+    11.0,
+    "Envelope CV"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_7_target": [
+  248,
+  "Route 7 target",
+  0.0,
+  59.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "Formant X"
+   ],
+   [
+    2.0,
+    "Formant Y"
+   ],
+   [
+    3.0,
+    "Cutoff"
+   ],
+   [
+    4.0,
+    "Resonance"
+   ],
+   [
+    5.0,
+    "Filter blend"
+   ],
+   [
+    6.0,
+    "Filter sweep"
+   ],
+   [
+    7.0,
+    "Filter attack"
+   ],
+   [
+    8.0,
+    "Filter decay"
+   ],
+   [
+    9.0,
+    "Filter sustain"
+   ],
+   [
+    10.0,
+    "Cross mod"
+   ],
+   [
+    11.0,
+    "Osc 1 level"
+   ],
+   [
+    12.0,
+    "Osc 1 pitch"
+   ],
+   [
+    13.0,
+    "Osc 1 fine"
+   ],
+   [
+    14.0,
+    "Osc 1 wave"
+   ],
+   [
+    15.0,
+    "Osc 1 spread"
+   ],
+   [
+    16.0,
+    "Osc 1 voices"
+   ],
+   [
+    17.0,
+    "Osc 2 level"
+   ],
+   [
+    18.0,
+    "Osc 2 pitch"
+   ],
+   [
+    19.0,
+    "Osc 2 fine"
+   ],
+   [
+    20.0,
+    "Osc 2 wave"
+   ],
+   [
+    21.0,
+    "Osc 2 spread"
+   ],
+   [
+    22.0,
+    "Osc 2 voices"
+   ],
+   [
+    23.0,
+    "Sub level"
+   ],
+   [
+    24.0,
+    "Sub shuffle"
+   ],
+   [
+    25.0,
+    "Noise"
+   ],
+   [
+    26.0,
+    "Osc feedback"
+   ],
+   [
+    27.0,
+    "Feedback pitch"
+   ],
+   [
+    28.0,
+    "Feedback fine"
+   ],
+   [
+    29.0,
+    "Glide time"
+   ],
+   [
+    30.0,
+    "LFO 1 rate"
+   ],
+   [
+    31.0,
+    "LFO 1 depth"
+   ],
+   [
+    32.0,
+    "LFO 1 wave"
+   ],
+   [
+    33.0,
+    "LFO 1 division"
+   ],
+   [
+    34.0,
+    "LFO 2 rate"
+   ],
+   [
+    35.0,
+    "LFO 2 depth"
+   ],
+   [
+    36.0,
+    "LFO 2 wave"
+   ],
+   [
+    37.0,
+    "LFO 2 division"
+   ],
+   [
+    38.0,
+    "Poly LFO rate"
+   ],
+   [
+    39.0,
+    "Poly LFO depth"
+   ],
+   [
+    40.0,
+    "Poly LFO wave"
+   ],
+   [
+    41.0,
+    "Poly LFO division"
+   ],
+   [
+    42.0,
+    "Arp octaves"
+   ],
+   [
+    43.0,
+    "Arp pattern"
+   ],
+   [
+    44.0,
+    "Arp division"
+   ],
+   [
+    45.0,
+    "Stutter rate"
+   ],
+   [
+    46.0,
+    "Delay time"
+   ],
+   [
+    47.0,
+    "Delay feedback"
+   ],
+   [
+    48.0,
+    "Delay mix"
+   ],
+   [
+    49.0,
+    "Distortion drive"
+   ],
+   [
+    50.0,
+    "Osc 1 pan"
+   ],
+   [
+    51.0,
+    "Osc 2 pan"
+   ],
+   [
+    52.0,
+    "Sub pan"
+   ],
+   [
+    53.0,
+    "Noise pan"
+   ],
+   [
+    54.0,
+    "Bass pan"
+   ],
+   [
+    55.0,
+    "Unison spread"
+   ],
+   [
+    56.0,
+    "Arp pan"
+   ],
+   [
+    57.0,
+    "Stereo width"
+   ],
+   [
+    58.0,
+    "Ping pong"
+   ],
+   [
+    59.0,
+    "JT bass level"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_7_depth": [
+  249,
+  "Route 7 depth (%)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_8_source": [
+  250,
+  "Route 8 source",
+  0.0,
+  11.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "LFO 1"
+   ],
+   [
+    2.0,
+    "LFO 2"
+   ],
+   [
+    3.0,
+    "Poly LFO"
+   ],
+   [
+    4.0,
+    "Mod env"
+   ],
+   [
+    5.0,
+    "Filter env"
+   ],
+   [
+    6.0,
+    "Amp env"
+   ],
+   [
+    7.0,
+    "Steps"
+   ],
+   [
+    8.0,
+    "Velocity"
+   ],
+   [
+    9.0,
+    "Mod wheel"
+   ],
+   [
+    10.0,
+    "Pressure"
+   ],
+   [
+    11.0,
+    "Envelope CV"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_8_target": [
+  251,
+  "Route 8 target",
+  0.0,
+  59.0,
+  0.0,
+  [
+   [
+    0.0,
+    "Off"
+   ],
+   [
+    1.0,
+    "Formant X"
+   ],
+   [
+    2.0,
+    "Formant Y"
+   ],
+   [
+    3.0,
+    "Cutoff"
+   ],
+   [
+    4.0,
+    "Resonance"
+   ],
+   [
+    5.0,
+    "Filter blend"
+   ],
+   [
+    6.0,
+    "Filter sweep"
+   ],
+   [
+    7.0,
+    "Filter attack"
+   ],
+   [
+    8.0,
+    "Filter decay"
+   ],
+   [
+    9.0,
+    "Filter sustain"
+   ],
+   [
+    10.0,
+    "Cross mod"
+   ],
+   [
+    11.0,
+    "Osc 1 level"
+   ],
+   [
+    12.0,
+    "Osc 1 pitch"
+   ],
+   [
+    13.0,
+    "Osc 1 fine"
+   ],
+   [
+    14.0,
+    "Osc 1 wave"
+   ],
+   [
+    15.0,
+    "Osc 1 spread"
+   ],
+   [
+    16.0,
+    "Osc 1 voices"
+   ],
+   [
+    17.0,
+    "Osc 2 level"
+   ],
+   [
+    18.0,
+    "Osc 2 pitch"
+   ],
+   [
+    19.0,
+    "Osc 2 fine"
+   ],
+   [
+    20.0,
+    "Osc 2 wave"
+   ],
+   [
+    21.0,
+    "Osc 2 spread"
+   ],
+   [
+    22.0,
+    "Osc 2 voices"
+   ],
+   [
+    23.0,
+    "Sub level"
+   ],
+   [
+    24.0,
+    "Sub shuffle"
+   ],
+   [
+    25.0,
+    "Noise"
+   ],
+   [
+    26.0,
+    "Osc feedback"
+   ],
+   [
+    27.0,
+    "Feedback pitch"
+   ],
+   [
+    28.0,
+    "Feedback fine"
+   ],
+   [
+    29.0,
+    "Glide time"
+   ],
+   [
+    30.0,
+    "LFO 1 rate"
+   ],
+   [
+    31.0,
+    "LFO 1 depth"
+   ],
+   [
+    32.0,
+    "LFO 1 wave"
+   ],
+   [
+    33.0,
+    "LFO 1 division"
+   ],
+   [
+    34.0,
+    "LFO 2 rate"
+   ],
+   [
+    35.0,
+    "LFO 2 depth"
+   ],
+   [
+    36.0,
+    "LFO 2 wave"
+   ],
+   [
+    37.0,
+    "LFO 2 division"
+   ],
+   [
+    38.0,
+    "Poly LFO rate"
+   ],
+   [
+    39.0,
+    "Poly LFO depth"
+   ],
+   [
+    40.0,
+    "Poly LFO wave"
+   ],
+   [
+    41.0,
+    "Poly LFO division"
+   ],
+   [
+    42.0,
+    "Arp octaves"
+   ],
+   [
+    43.0,
+    "Arp pattern"
+   ],
+   [
+    44.0,
+    "Arp division"
+   ],
+   [
+    45.0,
+    "Stutter rate"
+   ],
+   [
+    46.0,
+    "Delay time"
+   ],
+   [
+    47.0,
+    "Delay feedback"
+   ],
+   [
+    48.0,
+    "Delay mix"
+   ],
+   [
+    49.0,
+    "Distortion drive"
+   ],
+   [
+    50.0,
+    "Osc 1 pan"
+   ],
+   [
+    51.0,
+    "Osc 2 pan"
+   ],
+   [
+    52.0,
+    "Sub pan"
+   ],
+   [
+    53.0,
+    "Noise pan"
+   ],
+   [
+    54.0,
+    "Bass pan"
+   ],
+   [
+    55.0,
+    "Unison spread"
+   ],
+   [
+    56.0,
+    "Arp pan"
+   ],
+   [
+    57.0,
+    "Stereo width"
+   ],
+   [
+    58.0,
+    "Ping pong"
+   ],
+   [
+    59.0,
+    "JT bass level"
+   ]
+  ],
+  true,
+  "",
+  false,
+  ""
+ ],
+ "helm.route_8_depth": [
+  252,
+  "Route 8 depth (%)",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_1_pan": [
+  253,
+  "Osc 1 pan",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.osc_2_pan": [
+  254,
+  "Osc 2 pan",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.sub_pan": [
+  255,
+  "Sub pan",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.noise_pan": [
+  256,
+  "Noise pan",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.bass_pan": [
+  257,
+  "Bass pan",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.unison_width": [
+  258,
+  "Unison spread",
+  0.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.arp_pan": [
+  259,
+  "Arp pan",
+  -100.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.stereo_width": [
+  260,
+  "Stereo width",
+  0.0,
+  200.0,
+  100.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.ping_pong": [
+  261,
+  "Ping pong",
+  0.0,
+  100.0,
+  0.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.bass_level": [
+  262,
+  "JT bass level",
+  0.0,
+  1.0,
+  1.0,
+  [],
+  false,
+  "",
+  false,
+  ""
+ ],
+ "helm.mono_bass": [
+  263,
+  "Mono bass (Hz)",
+  0.0,
+  300.0,
   0.0,
   [],
   false,

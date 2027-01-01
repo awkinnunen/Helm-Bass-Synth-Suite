@@ -318,6 +318,9 @@ progress{width:100%;margin-top:18px;accent-color:var(--mint)}
  #helm .hb-stage:not(.hb-expanded) .hb-nav [mod-role=drag-handle]{display:none}
  #helm .hb-stage:not(.hb-expanded) .hb-nav button{flex:auto}
  #helm .hb-stage:not(.hb-expanded) .hb-grid{grid-template-columns:1fr!important;height:auto;grid-auto-rows:180px}
+ #helm .hb-stage:not(.hb-expanded) .hb-mix .hb-grid:first-child{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:149px}
+ #helm .hb-stage:not(.hb-expanded) .hb-mix .hb-channel:last-child{grid-column:span 2}
+ #helm .hb-stage:not(.hb-expanded) .hb-mix .hb-grid:last-child{grid-auto-rows:149px}
  #helm .hb-stage:not(.hb-expanded) .hb-strip{
   grid-template-columns:105px 1fr 184px;gap:4px 10px;height:auto;margin-top:5px;padding:0;
   grid-template-areas:"type knobs knobs" "guide guide scope"
@@ -336,4 +339,18 @@ progress{width:100%;margin-top:18px;accent-color:var(--mint)}
  #helm .hb-stage:not(.hb-expanded) .hb-step-grid{height:auto}
  #helm .hb-stage:not(.hb-expanded) .hb-step-clock{grid-template-columns:1fr;height:auto;padding:5px 0 9px}
  .inspecting #top{position:sticky;top:3px;z-index:5;background:#111a22}
+}
+
+@media(max-width:640px){
+ #helm .hb-stage:not(.hb-expanded) .hb-sources{height:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #helm .hb-stage:not(.hb-expanded) .hb-triggers{grid-column:1/-1;grid-auto-rows:35px;gap:6px}
+ #helm .hb-stage:not(.hb-expanded) .hb-grid{grid-auto-rows:149px}
+ #helm .hb-stage:not(.hb-expanded) .hb-routes{height:auto;grid-template-columns:1fr}
+ #helm .hb-stage:not(.hb-expanded) .hb-cable{grid-template-columns:20px minmax(0,1fr) minmax(0,1.18fr) 83px;gap:4px}
+ #helm .hb-stage:not(.hb-expanded) .hb-vocal{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding-bottom:8px}
+ #helm .hb-stage:not(.hb-expanded) .hb-vocal .hb-head{grid-column:1/-1}
+ #helm .hb-stage:not(.hb-expanded) .hb-vowels{grid-row:2/4;height:98px}
+ #helm .hb-stage:not(.hb-expanded) .hb-vocal p{margin:0 10px 4px}
+ #helm .hb-stage:not(.hb-expanded) .hb-step-clock{height:auto}
+ #helm .hb-stage:not(.hb-expanded) .hb-step-clock .hb-choices{flex-direction:row}
 }

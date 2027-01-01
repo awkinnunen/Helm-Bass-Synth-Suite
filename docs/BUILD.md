@@ -4,7 +4,7 @@ Use a clean project directory. The repository and the release kit include both A
 
 ## Panel sources
 
-The MOD and browser builds share `helm/ui/base.js`, `helm/ui/base.css` and `web/graphs.js`. After editing the panel, run `python3 -B tools/live_panel.py` to include the MOD meter adapter. Refresh tooltips with `node tools/hints.cjs`. The generated files are included for builders without Node.
+The MOD and browser builds share `helm/ui/base.js`, `helm/ui/base.css`, `helm/ui/routing.js` and `web/graphs.js`. After editing the panel, run `python3 -B tools/live_panel.py` to include the MOD meter adapter. Refresh tooltips with `node tools/hints.cjs`. The generated files are included for builders without Node.
 
 ## Native Linux build
 
@@ -18,9 +18,13 @@ bash tools/native.sh
 
 The build produces `build/JTBassMIDICVFast.lv2` and `build/HelmBassLiveFast.lv2` for the local machine. The bundle directories and LV2 URIs are stable internal identifiers. The MOD editor displays **JT Bass MIDI CV** and **Helm Bass**. Set `LV2_INCLUDE` to a directory containing `lv2/core/lv2.h` if the headers are outside the system include path. Set `JOBS` to limit parallel compiler jobs.
 
+For the 10.0 development build, run `FULL_BANK=1 bash tools/native.sh` with Python 3.9 or newer. This also checks every Original preset in MIDI and JT Live, both import formats, hot switching, pressure, CC1, Envelope CV and the modulation depth limits.
+
+The stereo test isolates all five sources and checks hard pans, simultaneous tones, live automation, Stutter, LFO or CV routing, unison, alternating arp and delay, mono bass and width after reverb. The original 221 port indices and 49 modulation destinations retain their order. The eleven optional trailing inputs occupy indices 221–231. The first ten add destinations 50–59. Mono Hz is an assignable LV2 control outside the route list.
+
 The native tests use an LV2 host built from the included C++ sources. They check the engine, clock, rhythm, both Morph modes at 44.1, 48 and 96 kHz, preset audio at two gate lengths and both plug-ins processing the bundled WAV with JT Crossfade on and off. With rdflib installed, the tests also parse the bank definitions and check preset ranges. The fallback parser reads the preset generator's format for render tests only.
 
-The build runs `helm/dwarf/generate.py` from its own directory to rebuild the port IDs and preset metadata from the included patches. The MOD panels are checked in. Edit the JT panel directly in its LV2 directory. To regenerate the Helm panel after a layout change, use `python3 -B helm/ui/panel.py build/HelmBassLiveFast.lv2` with rdflib. Review the generated icon and MOD metadata. Copy the updated icon into `helm/ui/generated/` and the MOD metadata into `helm/ui/modgui.ttl` before rebuilding. Edit the panel CSS and JavaScript in `helm/ui/`.
+The build runs `helm/dwarf/generate.py` from its own directory to rebuild the port IDs and preset metadata from the included patches. The MOD panels are checked in. Edit the JT panel directly in its LV2 directory. To regenerate the Helm panel after a layout change, use `python3 -B helm/ui/panel.py build/HelmBassLiveFast.lv2` with rdflib. Review the generated icon and MOD metadata. Copy the updated icon into `helm/ui/generated/` and the MOD metadata into `helm/ui/modgui.ttl` before rebuilding. Build the browser player as described in [web/README.md](../web/README.md). Run `node web/test-routing.cjs` with Playwright and a Chromium browser to check pointer, keyboard, touch and preset behavior.
 
 ## Dwarf cross-build
 

@@ -35,7 +35,7 @@ const file=resolve(process.argv[2]||join(__dirname,'../build/web/Helm-Bass-Web.h
    await click('#wet');assert.equal(await page.textContent('#monitorSource'),'Synth');
    await page.emulateMedia({reducedMotion:'no-preference'});
    await wait(()=>instant().q?.display && hasScope() && ['wave1','filter','amp','fil'].every((k,i)=>snap(k)!==still[i]));
-   assert(await page.evaluate(()=>queue.filter(q=>q.display).every(q=>q.display.length===278*Math.ceil(q.left.length/256)&&q.display.every(Number.isFinite))));
+   assert(await page.evaluate(()=>queue.filter(q=>q.display).every(q=>q.display.length===280*Math.ceil(q.left.length/256)&&q.display.every(Number.isFinite))));
    await click('#graphs');
    await wait(()=>queue.length&&queue.every(q=>!q.display));
    assert(await page.evaluate(()=>isStill()&&!hasScope()&&playing));
@@ -94,7 +94,7 @@ const file=resolve(process.argv[2]||join(__dirname,'../build/web/Helm-Bass-Web.h
    const timing=await page.evaluate(()=>{
      const q=window.tail;
      halt();
-     q.display[12]=2;q.display[278+12]=5;
+     q.display[12]=2;q.display[280+12]=5;
      const seen=[0,255,256].map(n=>{
        graphs.paint(q,q.at+n);
        return [...document.querySelectorAll('.hb-step-grid > .hb-row .hb-dial')].indexOf(one('.hb-playing'));

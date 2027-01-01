@@ -8,6 +8,7 @@
 @prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix units:  <http://lv2plug.in/ns/extensions/units#> .
+@prefix time:   <http://lv2plug.in/ns/ext/time#> .
 @prefix urid:   <http://lv2plug.in/ns/ext/urid#> .
 
 <urn:jt-bassmidi-cv:mod-dwarf-fast>
@@ -27,8 +28,8 @@
 	] ;
 	mod:brand "awkinnunen" ;
 	mod:label "JT Bass MIDI CV" ;
-	lv2:minorVersion 2 ;
-	lv2:microVersion 4 ;
+	lv2:minorVersion 6 ;
+	lv2:microVersion 2 ;
 	rdfs:comment "Adapted from JTBassMIDI by Jonas Temple. Monophonic bass to MIDI with pitch, envelope, trigger and fade CV for Helm Bass. Tracks the pitch of a bass guitar and sends MIDI notes with velocity and optional pitch bend. Thru FX affects only the audio output. Pitch, envelope, trigger and MIDI always follow the clean input." ;
 	lv2:requiredFeature urid:map ;
 	lv2:optionalFeature lv2:hardRTCapable ;
@@ -193,13 +194,43 @@
     lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:toggled, lv2:integer ;
     rdfs:comment "Takes effect on the next pluck. Connect Synth Fade CV to Helm Bass." ],
   [ a lv2:InputPort, lv2:ControlPort ; lv2:index 30 ; lv2:symbol "synth_in" ; lv2:name "Synth Fade In" ;
-    units:unit units:ms ; lv2:minimum 0.0 ; lv2:maximum 120.0 ; lv2:default 10.0 ;
-    rdfs:comment "Synth Fade CV rise from pitch lock. Zero opens immediately." ],
+    units:unit units:ms ; lv2:minimum 2.0 ; lv2:maximum 120.0 ; lv2:default 10.0 ;
+    rdfs:comment "Synth Fade CV rise from pitch lock. Values below 2 ms use 2 ms." ],
   [ a lv2:InputPort, lv2:ControlPort ; lv2:index 31 ; lv2:symbol "bass_out" ; lv2:name "Bass Fade Out" ;
     units:unit units:ms ; lv2:minimum 0.0 ; lv2:maximum 300.0 ; lv2:default 120.0 ;
     rdfs:comment "Audio out fade after first pitch lock, in ms. Zero closes immediately." ],
   [ a lv2:OutputPort, lv2:CVPort, mod:CVPort ; lv2:index 32 ; lv2:symbol "synth_fade" ; lv2:name "Synth Fade CV" ;
-    lv2:portProperty lv2:connectionOptional ; lv2:minimum 0.0 ; lv2:maximum 10.0 ] .
+    lv2:portProperty lv2:connectionOptional ; lv2:minimum 0.0 ; lv2:maximum 10.0 ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 33 ; lv2:symbol "tie" ; lv2:name "Tie repeated notes" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ;
+    lv2:portProperty lv2:connectionOptional, lv2:integer, lv2:toggled ;
+    rdfs:comment "A repeat of the same note keeps the current voice and follows Envelope CV. Allows 40 ms after a detected mute. Other plucks during this time wait for pitch confirmation." ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 34 ; lv2:symbol "legato" ; lv2:name "Legato" ;
+    lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ;
+    lv2:portProperty lv2:connectionOptional, lv2:integer, lv2:toggled ;
+    rdfs:comment "Join repeated and changing pitches without restarting the CV trigger. Takes priority over Tie." ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 35 ; lv2:symbol "legato_gap" ; lv2:name "Legato Gap (ms)" ;
+    units:unit units:ms ; lv2:minimum 20 ; lv2:maximum 1000 ; lv2:default 200 ;
+    lv2:portProperty lv2:connectionOptional, lv2:integer ;
+    rdfs:comment "Hold the last pitch for this many milliseconds after a mute when Gap Sync is set to ms." ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 36 ; lv2:symbol "legato_sync" ; lv2:name "Legato Gap Sync" ;
+    lv2:minimum 0 ; lv2:maximum 4 ; lv2:default 0 ;
+    lv2:portProperty lv2:connectionOptional, lv2:integer, lv2:enumeration ;
+    lv2:scalePoint [ rdfs:label "ms" ; rdf:value 0 ], [ rdfs:label "1/16" ; rdf:value 1 ],
+      [ rdfs:label "1/8" ; rdf:value 2 ], [ rdfs:label "1/4" ; rdf:value 3 ],
+      [ rdfs:label "1/2" ; rdf:value 4 ] ;
+    rdfs:comment "Use milliseconds or follow the pedalboard tempo. Defaults to 120 BPM if no valid host tempo is available." ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 37 ; lv2:symbol "legato_fade" ; lv2:name "Legato Fade (ms)" ;
+    units:unit units:ms ; lv2:minimum 0 ; lv2:maximum 2000 ; lv2:default 150 ;
+    lv2:portProperty lv2:connectionOptional, lv2:integer ;
+    rdfs:comment "Fade the synth through Synth Fade CV after the gap. A pluck during the fade restores the level." ],
+  [ a lv2:InputPort, lv2:ControlPort ; lv2:index 38 ; lv2:symbol "host_bpm" ; lv2:name "Host Tempo" ;
+    units:unit units:bpm ; lv2:minimum 0 ; lv2:maximum 300 ; lv2:default 0 ;
+    lv2:designation time:beatsPerMinute ; lv2:portProperty lv2:connectionOptional, pprops:notOnGUI ],
+  [ a lv2:OutputPort, lv2:ControlPort ; lv2:index 39 ; lv2:symbol "legato_clock" ; lv2:name "Legato Clock" ;
+    units:unit units:bpm ; lv2:minimum 0 ; lv2:maximum 300 ; lv2:default 0 ;
+    lv2:portProperty lv2:connectionOptional ;
+    rdfs:comment "Valid host tempo in BPM, or zero when using the 120 BPM fallback." ] .
 
 @prefix modgui: <http://moddevices.com/ns/modgui#> .
 <urn:jt-bassmidi-cv:mod-dwarf-fast>
@@ -232,7 +263,13 @@
                     [ lv2:index 17 ; lv2:symbol "out_gain" ; lv2:name "Gain" ],
                     [ lv2:index 18 ; lv2:symbol "crossfade" ; lv2:name "Crossfade" ],
                     [ lv2:index 19 ; lv2:symbol "synth_in" ; lv2:name "Synth In" ],
-                    [ lv2:index 20 ; lv2:symbol "bass_out" ; lv2:name "Bass Out" ] ;
+                    [ lv2:index 20 ; lv2:symbol "bass_out" ; lv2:name "Bass Out" ],
+                    [ lv2:index 21 ; lv2:symbol "tie" ; lv2:name "Tie" ],
+                    [ lv2:index 22 ; lv2:symbol "legato" ; lv2:name "Legato" ],
+                    [ lv2:index 23 ; lv2:symbol "legato_gap" ; lv2:name "Gap" ],
+                    [ lv2:index 24 ; lv2:symbol "legato_sync" ; lv2:name "Gap Sync" ],
+                    [ lv2:index 25 ; lv2:symbol "legato_fade" ; lv2:name "Fade" ] ;
         modgui:monitoredOutputs [ lv2:symbol "note" ], [ lv2:symbol "strikes" ],
-                                 [ lv2:symbol "env_meter" ], [ lv2:symbol "pitch_lock" ]
+                                 [ lv2:symbol "env_meter" ], [ lv2:symbol "pitch_lock" ],
+                                 [ lv2:symbol "legato_clock" ]
     ] .

@@ -1,4 +1,4 @@
-function (event) {
+function (event, api) {
     "use strict";
     var state = event.data;
     if (event.type === "change") {
@@ -10,7 +10,12 @@ function (event) {
     if (!root) return;
     var values = {};
     var bank = root.querySelector('[mod-role="presets"]');
+    var pcPrefix = "urn:helm-bass:mod-dwarf:live-fast:preset-";
+    var pcStatus = "";
     var hint = root.querySelector(".hb-guide span");
+    /* @routing */
+    var routing = setupRouting(root,event,api,state,values,hint);
+    var rackPlots = root.querySelectorAll(".hb-sources canvas");
     // Keep the host's actual controls, bindings and selected tab in both views.
     function setupScreen(stage, full) {
         if (!stage || !full) return;
@@ -198,17 +203,97 @@ function (event) {
         capture.querySelector("em").textContent=captured ? Math.round(pos)+"%" : "–";
         capture.querySelector("i").style.width=(captured ? Math.max(0,Math.min(100,pos)) : 0)+"%";
     }
+    // Keep an ordinary widget for each host mask, including its MIDI lock.
+    // Two 16-bit integers round-trip exactly through LV2 float ports.
+    var steps = root.querySelectorAll("[data-follow]");
+    var setup = root.querySelector(".hb-setup");
+    var pitchSetup = {mode:3, shift:24, osc_1_transpose:11, mx_pitch_steps:24};
+    var maskName = function(i) { return i<16 ? "sf_mask_lo" : "sf_mask_hi"; };
+    function canWrite(key) {
+        var el=event.icon.find('[mod-role="input-control-port"][mod-port-symbol="'+key+'"]');
+        return api && api.set_port_value && el.length && !el[0].disabled &&
+            el.data("enabled")!==false && !el[0].classList.contains("disabled");
+    }
+    function setValue(key,value) {
+        if (values[key]===value) return;
+        api.set_port_value(key,value);
+        if (values[key]!==value) state.update(key,value);
+    }
+    function pitchReady() {
+        return Object.keys(pitchSetup).every(function(key) { return values[key]===pitchSetup[key]; });
+    }
+    // Mirror StaticFollow::snap for the readout only. The underlying MOD
+    // control always displays and stores its original, unquantized value.
+    var scaleMasks=[0xfff,0xab5,0x5ad,0x6ad,0x5ab,0xad5,0x6b5,
+                    0x56b,0x9ad,0xaad,0x295,0x4a9,0x4e9];
+    var pitches=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+    function staticPitch(i) {
+        var value=values["step_seq_"+(i<10 ? "0" : "")+i];
+        var note=Math.fround(66+Math.fround(24*value));
+        var best=Math.round(note), distance=50, scale=Math.round(values.sf_scale);
+        if (scale) {
+            for (var n=42;n<=90;n++) {
+                if (!(scaleMasks[scale] & (1<<((n-Math.round(values.sf_root))%12)))) continue;
+                var d=Math.abs(note-n);
+                if (d>=distance) break;
+                best=n;
+                distance=d;
+            }
+        }
+        return (!scale && Math.abs(best-note)>.005 ? "≈" : "")+pitches[best%12]+(Math.floor(best/12)-1);
+    }
+    if (setup) setup.onclick=function() {
+        var keys=Object.keys(pitchSetup).filter(function(k){ return values[k]!==pitchSetup[k]; });
+        if (keys.every(canWrite)) keys.forEach(function(k){ setValue(k,pitchSetup[k]); });
+        else hint.textContent="A pitch setting is assigned to a controller. Check MOD assignments.";
+    };
+    steps.forEach(function(button,i) {
+        button.onclick=function() {
+            var key=maskName(i);
+            if (values.sf_policy) return;
+            if (canWrite(key)) setValue(key, Math.round(values[key]) ^ (1<<(i%16)));
+            else hint.textContent="This group of steps is assigned to a controller. Check MOD assignments.";
+        };
+    });
+    function updateSteps() {
+        if (!setup) return;
+        var ready=pitchReady(), policy=Math.round(values.sf_policy);
+        setup.disabled=ready;
+        setup.textContent=ready ? "JT pitch set" : "Set JT pitch";
+        steps.forEach(function(button,i) {
+            var follow=policy ? policy===2 : !!(Math.round(values[maskName(i)]) & (1<<(i%16)));
+            var name="Step "+(i+1)+(follow?" · Follow":" · Static");
+            if (ready && values.sf_on) {
+                button.dataset.pitch=follow ? "JT" : staticPitch(i);
+                name+=" · "+button.dataset.pitch;
+            } else delete button.dataset.pitch;
+            button.disabled=!!policy;
+            button.setAttribute("aria-label",name);
+            button.setAttribute("aria-pressed",String(follow));
+            button.querySelector("b").textContent=follow ? "F" : "S";
+            button.title=name+" · "+(policy ? "Choose Steps mode to edit individual steps." :
+                follow ? "Play the JT note at this step. Click to use the dial." :
+                "Play the stored value. Click to follow JT.");
+        });
+        if (values.sf_on) hint.textContent=!ready ?
+            "Set JT pitch to enable the scale. This sets JT Live, pitch +24, OSC 1 +11 and Steps pitch +24." :
+            "S plays the dial value in the selected scale. F takes the JT note at the start of the step.";
+        else hint.textContent="Static / Follow uses JT Live. Set each step to S for its stored value or F for the bass note.";
+    }
     function refresh() {
         pending = false;
         var mode = Math.round(values.mode);
         var tips = {
             presets: ["MIDI input · Select JT Live for the five-cable bass setup.", "CV Gate · Sustain requires a held gate. Select JT Live for bass.", "CV Trigger · Use JT Sync for short notes.", "JT Live · Audio, pitch, envelope and trigger. Connect FAD for crossfade."][mode],
-            motion:"Set a depth in Matrix to hear an LFO or the mod envelope. Beat divisions follow Rhythm.",
+            mix:"Pan the five sources here. Drive, delay and reverb affect the mix. Mono Hz centres the low end.",
+            motion:"Drag a graph onto a knob. Hold over a tab to switch pages. Beat divisions follow Rhythm.",
+            routes:"Drag a source to X or Y. Open a colored ring to edit or remove a route.",
             matrix:"Columns are sources. Turn right for positive depth or left for negative. Zero disconnects a route.",
-            steps:"Set a Steps depth in Matrix. Length sets the active steps. Tempo follows Rhythm.",
+            steps:"Drag the Steps graph onto a control. Length sets the active steps. Tempo follows Rhythm.",
             rhythm: mode===0 ? "Hold a MIDI chord. Repeat sets the loop length. Resample captures fresh audio." :
                 "One bass note runs across Octaves. Repeat loops the audio until the next Resample.",
-            live:mode===3 && values.filter_lock ? "Filter Lock restarts the filter envelope on pitch lock. Enable Filter and raise Sweep." : guidance[mode],
+            live:mode===3 && values.filter_lock===2 ? "Hit waits for JT pitch lock before starting the note. Use it for very short drum sounds." :
+                mode===3 && values.filter_lock ? "Filter Lock restarts the filter envelope on pitch lock. Enable Filter and raise Sweep." : guidance[mode],
             synth:values.filter_style===2 ? "Shelf uses Res for gain. For 12 or 24 dB use LP·BP·HP to blend filter types." : guidance[mode]
         };
         var method=Math.round(values.morph_mode), enabled=mode===3 && method>0;
@@ -228,23 +313,43 @@ function (event) {
         readout.classList.toggle("hb-fallback",tempo.fallback);
         if (tempo.follow) tips.rhythm="Host tempo drives Beat, Dotted and Triplet. Hz stays independent. Manual BPM is saved as a fallback.";
         if (tempo.fallback) tips.rhythm="No host tempo available. Manual BPM is active until the host sends a valid tempo.";
-        hint.textContent = tips[root.dataset.view] || guidance[mode];
+        hint.textContent = root.dataset.view==="presets" && pcStatus ? pcStatus :
+            tips[root.dataset.view] || guidance[mode];
+        if (root.dataset.view==="synth" && (values.wave1>=11 || values.wave2>=11))
+            hint.textContent="Use WT Pos to sweep the selected wavetable. Drag LFO 3 onto WT Pos for movement.";
+        if (root.dataset.view==="steps") updateSteps();
         var page = root.querySelector(".hb-" + root.dataset.view);
         page.querySelectorAll("canvas").forEach(draw);
+        if (root.dataset.view!=="presets") rackPlots.forEach(draw);
+        routing.refresh();
         function dim(selector, inactive) {
             var node = root.querySelector(selector);
             if (node) node.classList.toggle("hb-dim", inactive);
         }
         var v=values;
+        if (root.dataset.view==="routes") {
+            var dot=root.querySelector(".hb-vowels i");
+            dot.style.left=(100*v.formant_x)+"%";
+            dot.style.top=(100*v.formant_y)+"%";
+            dim(".hb-vowels",!v.formant_on);
+            root.querySelectorAll(".hb-cable[data-slot]").forEach(function(line) {
+                var key="route_"+line.dataset.slot+"_";
+                line.classList.toggle("hb-linked",!!(v[key+"source"] && v[key+"target"] && v[key+"depth"]));
+            });
+        }
         function dial(key,inactive) {
-            root.querySelector('.hb-pot[mod-port-symbol="'+key+'"]').closest(".hb-dial").classList.toggle("hb-dim", !!inactive);
+            var pot=root.querySelector('.hb-pot[mod-port-symbol="'+key+'"]');
+            if (pot) pot.closest(".hb-dial").classList.toggle("hb-dim", !!inactive);
         }
         dial('beats_per_minute',tempo.follow);
         dim('select[mod-port-symbol="filter_shelf"]',v.filter_style!==2);
         dial('filter_blend',v.filter_style===2);
-        ['mono_lfo_1','mono_lfo_2','poly_lfo','step_sequencer','arp','stutter','stutter_resample'].forEach(function(k) {
+        dial('wt_1_position',v.wave1<11);
+        dial('wt_2_position',v.wave2<11);
+        dim('select[mod-port-symbol="mono_lfo_3_retrigger"]',v.mono_lfo_3_sync===4);
+        ['mono_lfo_1','mono_lfo_2','mono_lfo_3','poly_lfo','step_sequencer','arp','stutter','stutter_resample'].forEach(function(k) {
             dial((k==="step_sequencer"?"step":k)+"_frequency",v[k+"_sync"]);
-            dim('select[mod-port-symbol="'+k+'_tempo"]',!v[k+"_sync"]);
+            dim('select[mod-port-symbol="'+k+'_tempo"]',!v[k+"_sync"] || v[k+"_sync"]===4);
         });
         root.querySelectorAll('.hb-step-grid > .hb-row .hb-dial').forEach(function(n,i) {
             n.classList.toggle("hb-dim", i>=v.num_steps);
@@ -263,7 +368,19 @@ function (event) {
         root.querySelector('[mod-port-symbol="length"]').closest(".hb-dial").classList.toggle("hb-dim",mode !== 2);
     }
     state.update = function(symbol, value) {
+        if (symbol==="pc_monitor" && values[symbol]!==value) {
+            var pc=Math.round(value);
+            var opt=pc>=0 && bank.querySelector('option[value="'+pcPrefix+pc+'"]');
+            pcStatus=opt ? "Last PC "+pc+" · "+opt.text+" · Program changes keep the current input." : "";
+            if (opt) {
+                // Mirror MIDI selection without loading the LV2 preset a
+                // second time. That would switch the player's input mode.
+                bank.value=opt.value;
+                followSelection();
+            }
+        }
         if ((symbol === "clock_monitor" || symbol === "morph_monitor") && values[symbol] === value) return;
+        if (values[symbol] !== value) routing.changed(symbol);
         values[symbol] = value;
         if (symbol[0] === ":" || (symbol==="morph_monitor" && root.dataset.view!=="morph")) return;
         if (symbol === "morph_monitor") {
@@ -277,14 +394,84 @@ function (event) {
             ring.parentNode.classList.toggle("hb-pos",value > 0);
             var t = (value-ring.dataset.min)/(ring.dataset.max-ring.dataset.min);
             ring.style.setProperty("--turn", Math.round(t*280) + "deg");
+            if (symbol.endsWith("_pan") && symbol!=="arp_pan") {
+                var stagePan=root.querySelector('[data-pan="'+symbol+'"]');
+                if(stagePan)stagePan.style.setProperty("--position",t*100+"%");
+            } else if (symbol==="stereo_width") {
+                root.querySelector(".hb-image").style.setProperty("--width",t*100+"%");
+            }
         }
         if (!pending) {
             pending = true;
             requestAnimationFrame(refresh);
         }
     };
+    // Scale from the actual panel rectangle, including full screen and zoom.
+    // MOD skips the change callback on writes originating in this panel.
+    var pad = root.querySelector(".hb-vowels");
+    if (pad && api && api.set_port_value && window.PointerEvent) {
+        var finger = null, queued = 0, x, y;
+        var axis = function(symbol, fraction) {
+            var knob = event.icon.find('.hb-pot[mod-port-symbol="'+symbol+'"]');
+            if (knob.data("enabled") === false || knob[0].classList.contains("disabled")) return;
+            var value = Math.max(0, Math.min(1, fraction));
+            if (value === values[symbol]) return;
+            api.set_port_value(symbol,value);
+            if (values[symbol] !== value) state.update(symbol,value);
+        };
+        var commit = function() {
+            queued = 0;
+            axis("formant_x",x);
+            axis("formant_y",y);
+        };
+        var track = function(e) {
+            if (e.pointerId !== finger) return;
+            var r = pad.getBoundingClientRect();
+            if (!(r.width && r.height)) return;
+            x = (e.clientX-r.left)/r.width;
+            y = (e.clientY-r.top)/r.height;
+            if (!queued) queued = requestAnimationFrame(commit);
+        };
+        pad.classList.add("hb-draggable");
+        pad.onpointerdown = function(e) {
+            if (finger !== null || e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            finger = e.pointerId;
+            pad.setPointerCapture(finger);
+            track(e);
+        };
+        pad.onpointermove = track;
+        pad.onpointerup = function(e) {
+            if (e.pointerId !== finger) return;
+            track(e);
+            if (queued) { cancelAnimationFrame(queued); commit(); }
+            finger = null;
+        };
+        pad.onlostpointercapture = pad.onpointercancel = function(e) {
+            if (e.pointerId !== finger) return;
+            cancelAnimationFrame(queued);
+            queued = 0;
+            finger = null;
+        };
+    }
+    // A symbol has just one real MOD widget, even when two pages use it.
+    var sharedLevels=Array.from(root.querySelectorAll("[data-level]"),function(slot) {
+        var node=root.querySelector('.hb-pot[mod-port-symbol="'+slot.dataset.level+'"]').closest(".hb-dial");
+        var home=document.createComment(slot.dataset.level);
+        var label=node.querySelector("span");
+        var text=label.textContent;
+        node.before(home);
+        return function(mixing) {
+            var anchor=mixing ? slot : home;
+            anchor.parentNode.insertBefore(node,anchor.nextSibling);
+            label.textContent=mixing ? "Level" : text;
+        };
+    });
     root.querySelectorAll("[data-tab]").forEach(function(button) {
         button.onclick = function() {
+            var mixing=button.dataset.tab==="mix";
+            if(mixing!==(root.dataset.view==="mix"))sharedLevels.forEach(function(place){place(mixing);});
             root.dataset.view = button.dataset.tab;
             if (button.dataset.tab==="presets") showSounds();
             refresh();
@@ -297,7 +484,14 @@ function (event) {
     var categories = tree.querySelector(".hb-categories");
     var branch = tree.querySelector(".hb-branch");
     var items = tree.querySelector(".hb-items");
+    var ratings = JSON.parse(items.dataset.ratings || "{}");
+    var cpu = tree.querySelector(".hb-cpu");
     var mine = "My presets";
+    var originals = tree.querySelector(".hb-original");
+    var originalList = tree.querySelector(".hb-original-list");
+    var search = tree.querySelector(".hb-search");
+    var isOriginal = function(name) { return name.indexOf("Original / ")===0; };
+    function scope(name) { return name===mine ? mine : isOriginal(name) ? "Original" : "Factory"; }
     var folder = "Synth Bass";
     function groupOf(uri) {
         return Object.prototype.hasOwnProperty.call(groups,uri) ? groups[uri] : mine;
@@ -310,46 +504,83 @@ function (event) {
         bank.value = uri;
         if (bank.value) bank.dispatchEvent(new Event("change",{bubbles:true}));
     }
-    function expand(open) {
-        branch.setAttribute("aria-expanded",String(open));
-        categories.hidden = !open;
+    function expand(which,open) {
+        branch.setAttribute("aria-expanded",String(!which && open));
+        originals.setAttribute("aria-expanded",String(which && open));
+        categories.hidden=which || !open;
+        originalList.hidden=!which || !open;
     }
-    branch.onclick = function() { expand(categories.hidden); };
-    // Follow the bank order in the metadata without reordering MOD's selector.
-    JSON.parse(tree.querySelector(".hb-results").dataset.order).forEach(function(label) {
-        var b=document.createElement("button");
-        b.type="button";
-        b.dataset.folder=label;
-        b.textContent=label;
-        b.appendChild(document.createElement("small"));
-        categories.appendChild(b);
-    });
+    function browse(label) {
+        folder=label;
+        search.value="";
+        items.scrollTop=0;
+        expand(isOriginal(folder),folder!==mine);
+        showSounds();
+    }
+    branch.onclick=function() {
+        if (categories.hidden) browse("Synth Bass");
+        else expand(false,false);
+    };
+    originals.onclick=function() {
+        if (originalList.hidden) browse("Original / Bass");
+        else expand(true,false);
+    };
+    function folders(menu,names) {
+        names.forEach(function(label) {
+            var b=document.createElement("button");
+            b.type="button";
+            b.dataset.folder=label;
+            b.textContent=label.replace(/^Original \/ /,"");
+            b.title="Browse "+label+" without loading a sound.";
+            b.appendChild(document.createElement("small"));
+            menu.appendChild(b);
+        });
+    }
+    folders(categories, JSON.parse(tree.querySelector(".hb-results").dataset.order));
+    folders(originalList, JSON.parse(originalList.dataset.order));
     tree.querySelectorAll("[data-folder]").forEach(function(b) {
-        b.onclick=function() {
-            folder=b.dataset.folder;
-            items.scrollTop=0;
-            showSounds();
-        };
+        b.onclick=function() { browse(b.dataset.folder); };
+    });
+    search.oninput=function() { items.scrollTop=0;showSounds(); };
+    if (cpu) cpu.onchange=search.oninput;
+    ["keydown","keyup","mousedown","pointerdown"].forEach(function(name) {
+        search.addEventListener(name,function(e) { e.stopPropagation(); });
     });
     var collator = new Intl.Collator("en",{numeric:true,sensitivity:"base"});
     function showSounds() {
-        var counts=Object.create(null), total=0, selected=null;
+        var counts=Object.create(null), total=0, originalTotal=0, selected=null;
+        var query=search.value.toLowerCase().trim();
+        if (cpu) cpu.disabled=folder===mine;
+        var filter=cpu && !cpu.disabled && cpu.value;
         items.textContent="";
         Array.prototype.slice.call(bank.options).sort(function(a,b) {
             return collator.compare(a.text,b.text);
         }).forEach(function(opt) {
             if (!opt.value) return;
             var group=groupOf(opt.value);
+            var rating=ratings[opt.value];
+            if (filter && group!==mine && rating!==filter) return;
             counts[group]=(counts[group] || 0)+1;
-            if (group!==mine) total++;
-            if (group!==folder) return;
+            if (isOriginal(group)) originalTotal++;
+            else if (group!==mine) total++;
+            var label=isOriginal(group) ? opt.text.replace(/^Original · /,"") : opt.text;
+            if (query ? scope(group)!==scope(folder) || !label.toLowerCase().includes(query) : group!==folder) return;
             var b=document.createElement("button");
             b.type="button";
             b.title=opt.text;
-            var input = {3:"MIDI",4:"MIDI",6:"CV Gate",7:"CV Trigger"}[opt.value.split(":preset-")[1]];
+            if (rating) {
+                b.dataset.cpu=rating;
+                b.title+=" · Relative CPU load: "+rating+" (ARM emulator)";
+            }
+            var id=opt.value.indexOf(pcPrefix)===0 ? opt.value.slice(pcPrefix.length) : "";
+            if (id!=="" && Number(id)<48) {
+                b.dataset.pc="PC "+id;
+                b.title+=" · MIDI PC "+id+" · 1-based display "+(Number(id)+1);
+            }
+            var input = {6:"CV Gate",7:"CV Trigger"}[id];
             if (input) b.title += " (" + input + ")";
             b.dataset.uri=opt.value;
-            b.appendChild(document.createElement("span")).textContent=opt.text + (input ? " · " + input : "");
+            b.appendChild(document.createElement("span")).textContent=label + (input ? " · " + input : "");
             b.disabled=locked() || opt.disabled;
             b.setAttribute("aria-pressed",String(opt.selected));
             if (opt.selected) selected=b;
@@ -357,14 +588,16 @@ function (event) {
             items.appendChild(b);
         });
         branch.querySelector("small").textContent=total;
+        originals.querySelector("small").textContent=originalTotal;
         tree.querySelectorAll("[data-folder]").forEach(function(b) {
             b.setAttribute("aria-pressed",String(b.dataset.folder===folder));
             b.querySelector("small").textContent=counts[b.dataset.folder] || 0;
         });
-        tree.querySelector(".hb-results .hb-head span").textContent=folder;
-        tree.querySelector(".hb-results small").textContent=(counts[folder] || 0)+(counts[folder]===1?" sound":" sounds");
+        tree.querySelector(".hb-results .hb-head span").textContent=query ? scope(folder) : folder;
+        tree.querySelector(".hb-results small").textContent=items.children.length+(items.children.length===1?" sound":" sounds");
         if (!items.children.length)
-            items.appendChild(document.createElement("p")).textContent="Save a sound in MOD settings to see it here.";
+            items.appendChild(document.createElement("p")).textContent=query || filter ?
+                "No matching sounds.":"Save a sound in MOD settings to see it here.";
         if (selected && items.clientHeight) {
             var top=selected.offsetTop-items.offsetTop;
             if (top<items.scrollTop || top+selected.offsetHeight>items.scrollTop+items.clientHeight)
@@ -373,8 +606,13 @@ function (event) {
     }
     function followSelection() {
         if (bank.value) {
+            var scopeBefore=scope(folder);
             folder=groupOf(bank.value);
-            if (folder!==mine) expand(true);
+            if (cpu && folder!==mine && cpu.value!==ratings[bank.value]) cpu.value="";
+            if (scope(folder)!==scopeBefore || !bank.selectedOptions.length ||
+                bank.selectedOptions[0].text.toLowerCase().indexOf(search.value.toLowerCase().trim())<0)
+                search.value="";
+            if (folder!==mine) expand(isOriginal(folder),true);
         }
         showSounds();
     }

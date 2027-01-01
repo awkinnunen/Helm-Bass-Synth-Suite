@@ -201,10 +201,52 @@ namespace mopo {
     State previous = kReleasing;
   };
 
-  // Inject the attack into the actual voice path, ahead of both Helm filter types.
+  // Route the second channel independently when Stutter is bypassed.
+  class StutterRouter final : public BypassRouter {
+    public:
+      explicit StutterRouter(const bool* active) : BypassRouter(kNumInputs+1), stereo(active) {}
+      Processor* clone() const override { return new StutterRouter(*this); }
+      void process() override {
+        if(input(kOn)->at(0)) ProcessorRouter::process();
+        else {
+          utils::copyBuffer(output()->buffer,input(kAudio)->source->buffer,buffer_size_);
+          if(*stereo)utils::copyBuffer(output(1)->buffer,input(kNumInputs)->source->buffer,buffer_size_);
+        }
+      }
+    private:
+      const bool* stereo;
+  };
+
+  // The left and right sources share the same phases, noise samples, control
+  // signals and envelopes. A centred patch uses only the original mono path.
+  class SourceMix final : public Processor {
+    public:
+      explicit SourceMix(const StereoMix* mixer) : Processor(4,2), mix(mixer) {}
+      Processor* clone() const override { return new SourceMix(*this); }
+      void process() override {
+        const auto* osc=input(0)->source->buffer;
+        const auto* sub=input(1)->source->buffer;
+        const auto* noise=input(2)->source->buffer;
+        auto* mid=output(0)->buffer;
+        if(!mix->voices) {
+          for(int i=0;i<buffer_size_;++i)mid[i]=osc[i]+sub[i]+noise[i];
+          return;
+        }
+        auto* side=output(1)->buffer;
+        for(int i=0;i<buffer_size_;++i) {
+          const double p=.5*mix->r[StereoMix::Sub].get(i), q=.5*mix->r[StereoMix::Noise].get(i);
+          mid[i]=osc[i]+(1-std::abs(p))*sub[i]+(1-std::abs(q))*noise[i];
+          side[i]=input(3)->at(i)+p*sub[i]+q*noise[i];
+        }
+      }
+    private:
+      const StereoMix* mix;
+  };
+
+  // Inject the physical bass after oscillator feedback and before the filter.
   class BassSource final : public Processor {
     public:
-      explicit BassSource(const BassFrame* ref) : Processor(2,1), frame(ref) {}
+      explicit BassSource(const BassFrame* ref,bool side=false) : Processor(2,1), frame(ref), side_(side) {}
       Processor* clone() const override { return new BassSource(*this); }
       void process() override {
         if (input(1)->source->triggered) {
@@ -212,10 +254,20 @@ namespace mopo {
               std::max(1,int(sample_rate_ * 0.001500)) : 0;
           remaining = length;
         }
+        const auto& pan=frame->stereo.r[StereoMix::Bass];
+        const auto& level=frame->stereo.r[StereoMix::Level];
+        if(!remaining && frame->active && !side_ && !pan.running() && level.begin==1 && level.last==1) {
+          const auto* src=input(0)->source->buffer;
+          for(int i=0;i<buffer_size_;++i)output()->buffer[i]=frame->audio[i]+frame->mix[i]*src[i];
+          return;
+        }
         for(int i=0;i<getBufferSize();++i) {
           const auto osc = getInputSample(0,i);
-          output()->buffer[i] = frame->active && i<64 ?
-            frame->audio[i] + frame->mix[i]*osc : osc;
+          if(frame->active && i<64) {
+            double p=.5*pan.get(i);
+            double gain=level.get(i)*(side_?p:1.-std::abs(p));
+            output()->buffer[i] = gain*frame->audio[i] + frame->mix[i]*osc;
+          } else output()->buffer[i]=osc;
           if (remaining > 0) {
             const float p = 1.f - float(--remaining)/length;
             output()->buffer[i] *= p*p*(3.f-2.f*p);
@@ -224,6 +276,7 @@ namespace mopo {
       }
     private:
       const BassFrame* frame;
+      const bool side_;
       int length=0, remaining=0;
   };
 
@@ -232,6 +285,8 @@ namespace mopo {
       beats_per_second_(beats_per_second) {
     output_ = new Multiply();
     registerOutput(output_->output());
+    diff_=new Multiply();
+    sideChannel=registerOutput(diff_->output());
   }
 
   void HelmVoiceHandler::init() {
@@ -257,6 +312,11 @@ namespace mopo {
     bass_source->plug(osc_feedback_->output(0), 0);
     bass_source->plug(amplitude_envelope_->output(Envelope::kFinished), 1);
     addProcessor(bass_source);
+    side_input_ = new BassSource(&live,true);
+    side_input_->plug(side_feedback_,0);
+    side_input_->plug(amplitude_envelope_->output(Envelope::kFinished),1);
+    addProcessor(side_input_);
+    stereo_processors_[1]=side_input_;
     createFilter(bass_source->output(0), note_from_center_->output(),
                  amplitude_envelope_->output(Envelope::kFinished));
 
@@ -270,6 +330,11 @@ namespace mopo {
     output_->plug(amplitude_, 1);
 
     addProcessor(output_);
+    auto* diff=diff_;
+    diff->plug(side_out_,0);
+    diff->plug(amplitude_,1);
+    addProcessor(diff);
+    stereo_processors_[4]=diff;
 
     setVoiceKiller(amplitude_->output());
 
@@ -294,6 +359,7 @@ namespace mopo {
 
     // Oscillator 1.
     HelmOscillators* oscillators = new HelmOscillators();
+    oscillators->mixer=&live.stereo;
     oscillators->setMorph(&live.morph);
     oscillators->setMonitor(&live.monitor);
     Output* oscillator1_waveform = createPolyModControl("osc_1_waveform", true);
@@ -424,12 +490,6 @@ namespace mopo {
     addProcessor(sub_oscillator);
     addProcessor(smooth_sub_volume);
 
-    Add *oscillator_sum = new Add();
-    oscillator_sum->plug(oscillators, 0);
-    oscillator_sum->plug(sub_oscillator, 1);
-
-    addProcessor(oscillator_sum);
-
     // Noise Oscillator.
     Output* noise_volume = createPolyModControl("noise_volume", true);
     NoiseOscillator* noise_oscillator = new NoiseOscillator();
@@ -438,10 +498,11 @@ namespace mopo {
 
     addProcessor(noise_oscillator);
 
-    Add *oscillator_noise_sum = new Add();
-    oscillator_noise_sum->plug(oscillator_sum, 0);
-    oscillator_noise_sum->plug(noise_oscillator, 1);
-
+    auto* oscillator_noise_sum = new SourceMix(&live.stereo);
+    oscillator_noise_sum->plug(oscillators, 0);
+    oscillator_noise_sum->plug(sub_oscillator, 1);
+    oscillator_noise_sum->plug(noise_oscillator, 2);
+    oscillator_noise_sum->plug(oscillators->output(1), 3);
     addProcessor(oscillator_noise_sum);
 
     // Oscillator feedback.
@@ -486,6 +547,13 @@ namespace mopo {
     osc_feedback_->plug(reset, SimpleDelay::kReset);
 
     addProcessor(osc_feedback_);
+    side_feedback_=new SimpleDelay(MAX_FEEDBACK_SAMPLES);
+    side_feedback_->plug(oscillator_noise_sum->output(1),SimpleDelay::kAudio);
+    side_feedback_->plug(osc_feedback_samples_audio,SimpleDelay::kSampleDelay);
+    side_feedback_->plug(osc_feedback_amount_audio,SimpleDelay::kFeedback);
+    side_feedback_->plug(reset,SimpleDelay::kReset);
+    addProcessor(side_feedback_);
+    stereo_processors_[0]=side_feedback_;
     addProcessor(osc_feedback_amount_clamped);
     addProcessor(osc_feedback_amount_audio);
   }
@@ -637,6 +705,11 @@ namespace mopo {
     addProcessor(final_gain);
     addProcessor(frequency_cutoff);
     addProcessor(filter);
+    auto* side_filter=new StateVariableFilter();
+    for(unsigned i=0;i<StateVariableFilter::kNumInputs;++i)
+      side_filter->plug(i==StateVariableFilter::kAudio ? side_input_->output() : filter->input(i)->source,i);
+    addProcessor(side_filter);
+    stereo_processors_[2]=side_filter;
 
     addProcessor(drive_magnitude);
 
@@ -645,14 +718,15 @@ namespace mopo {
     mod_sources_["fil_envelope_phase"] = registerOutput(filter_envelope_->output(Envelope::kPhase));
 
     // Stutter.
-    BypassRouter* stutter_container = new BypassRouter();
+    auto* stutter_container = new StutterRouter(&live.stereo.voices);
     addProcessor(stutter_container);
 
     ValueSwitch* stutter_on = createBaseSwitchControl("stutter_on");
     stutter_container->plug(stutter_on, BypassRouter::kOn);
     stutter_container->plug(filter, BypassRouter::kAudio);
+    stutter_container->plug(side_filter,BypassRouter::kNumInputs);
 
-    Stutter* stutter = new Stutter(STUTTER_MAX_SAMPLES, &live.stutterEpoch);
+    Stutter* stutter = new Stutter(STUTTER_MAX_SAMPLES, &live.stutterEpoch, &live.stereo.voices);
     Output* stutter_free_frequency = createMonoModControl("stutter_frequency", true);
     Output* stutter_frequency = createTempoSyncSwitch("stutter", stutter_free_frequency->owner,
                                                       beats_per_second_, false, stutter_on);
@@ -672,6 +746,9 @@ namespace mopo {
     stutter->plug(stutter_softness, Stutter::kWindowSoftness);
     stutter->plug(reset, Stutter::kReset);
 
+    stutter->plug(side_filter,Stutter::kSide);
+    stutter_container->registerOutput(stutter->output(1));
+
     // Formant Filter.
     formant_container_ = new BypassRouter();
     addProcessor(formant_container_);
@@ -684,6 +761,12 @@ namespace mopo {
     formant_filter_->plug(stutter_container, FormantManager::kAudio);
     formant_filter_->plug(reset, FormantManager::kReset);
 
+    auto* vowels=new BypassRouter();
+    vowels->plug(formant_on->output(ValueSwitch::kValue),BypassRouter::kOn);
+    vowels->plug(stutter_container->output(1),BypassRouter::kAudio);
+    auto* side_vowels=new FormantManager(NUM_FORMANTS);
+    side_vowels->plug(stutter_container->output(1),FormantManager::kAudio);
+    side_vowels->plug(reset,FormantManager::kReset);
     Output* formant_x = createPolyModControl("formant_x", true);
     Output* formant_y = createPolyModControl("formant_y", true);
 
@@ -729,6 +812,11 @@ namespace mopo {
       formant_filter_->getFormant(i)->plug(formant_q, BiquadFilter::kResonance);
       formant_filter_->getFormant(i)->plug(formant_frequency, BiquadFilter::kCutoff);
 
+      auto* band=side_vowels->getFormant(i);
+      band->plug(&formant_filter_types[i],BiquadFilter::kType);
+      band->plug(formant_magnitude,BiquadFilter::kGain);
+      band->plug(formant_q,BiquadFilter::kResonance);
+      band->plug(formant_frequency,BiquadFilter::kCutoff);
       addProcessor(formant_gain);
       addProcessor(formant_magnitude);
       addProcessor(formant_q);
@@ -767,6 +855,26 @@ namespace mopo {
     formant_container_->addProcessor(formant_filter_);
     formant_container_->addProcessor(formant_output);
     formant_container_->registerOutput(formant_output->output());
+    auto* side_formant_out=new Multiply();
+    // Keep the gain smoothing in each bypass router. Referencing the
+    // other router's internal processor would pull it ahead of its input.
+    auto* sideDb=new BilinearInterpolate();
+    sideDb->setControlRate();
+    for(int i=0;i<formant_decibels->numInputs();++i) sideDb->plug(formant_decibels->input(i)->source,i);
+    auto* sideGain=new cr::MagnitudeScale();
+    sideGain->plug(sideDb);
+    auto* sideSmooth=new LinearSmoothBuffer();
+    sideSmooth->plug(sideGain);
+    vowels->addProcessor(sideDb);
+    vowels->addProcessor(sideGain);
+    vowels->addProcessor(sideSmooth);
+    side_formant_out->plug(sideSmooth,0);
+    side_formant_out->plug(side_vowels,1);
+    vowels->addProcessor(side_vowels);
+    vowels->addProcessor(side_formant_out);
+    vowels->registerOutput(side_formant_out->output());
+    addProcessor(vowels);
+    stereo_processors_[3]=side_out_=vowels;
     formant_on->set(formant_on->value());
   }
 
@@ -888,6 +996,10 @@ namespace mopo {
   }
 
   void HelmVoiceHandler::process() {
+    if(running_side_!=live.stereo.voices) {
+      running_side_=live.stereo.voices;
+      for(auto* path:stereo_processors_)path->enable(running_side_);
+    }
     setLegato(legato_->output()->buffer[0]);
     VoiceHandler::process();
     note_retriggered_.clearTrigger();

@@ -5,7 +5,7 @@ import sys
 root=Path(__file__).resolve().parents[1]
 ui=root/'helm/ui'
 web=root/'web'
-js=(ui/'base.js').read_text()
+js=(ui/'base.js').read_text().replace('/* @routing */',(ui/'routing.js').read_text())
 js=js.replace('if (state.update && event.symbol)', '''if (event.uri==="urn:helm-bass:mod-dwarf:live-fast#graphs" && state.receive) state.receive(event.value);
         if (state.update && event.symbol)''')
 js=js.replace('    var values = {};', '\n'.join([(web/'graphs.js').read_text(),(ui/'meter.js').read_text(),

@@ -1,6 +1,44 @@
 # Helm Bass Synth Suite 1.2.1 MOD Dwarfille
 
+Kehityshaaran lähdekoodi on JT 6.2 ja Helm 10.0. [Koontiohje ja yhteensopivuus](CANDIDATE.md). Aiemman 1.2.1-julkaisun lataukset säilyvät ennallaan.
+
 Helm Bass Synth Suite sisältää kaksi plugaria, **JT Bass MIDI CV** ja **Helm Bass**. Kun näppäät kieltä, kuulet ensin basson oman alukkeen. Kun JT saa sävelestä kiinni, se häivyttää basson pois ja tuo synan tilalle. Kumpaakin plugaria voi käyttää myös erikseen.
+
+## Helm Bass 8.0 ja Mix + FX (kehitysversio)
+
+Kytke Helmin molemmat lähdöt. Avaa **Mix + FX**, nosta molempien oskillaattorien tasoa ja käännä **OSC 1 Pan** arvoon −40 ja **OSC 2 Pan** arvoon +40. Jätä **Sub** keskelle. Värillinen piste näyttää sijainnin ennen modulointia. Voit vetää LFO:n suoraan Pan-nupille.
+
+**OSC 1**, **OSC 2**, **Sub** ja **Noise** jakavat tasosäätimet Synth- ja Voices-sivujen kanssa. **JT Bass Level** säätää kuuluvan kielen tasoa Live-sivun miksauksen jälkeen. Arvo 1 säilyttää alkuperäisen tason. Nollassakin JT tunnistaa nuotit ja Morph saa basson signaalin.
+
+- **Unison %** levittää oskillaattorien rinnakkaisääniä stereossa. Nosta Voices-sivulla Unison vähintään kahteen. Spread ct määrää vire-eron.
+- **Arp pan** vuorottelee arpeggion nuotteja vasemmalle ja oikealle. Negatiivinen arvo aloittaa oikealta.
+- **Ping pong** vuorottelee viiveen toistoja. Kytke Delay päälle ja nosta Mix- ja Feedback-säätimiä. Täydellä asetuksella ensimmäinen toisto kuuluu vasemmalta.
+- **Width %** säätää koko stereokuvaa kaikuineen. 100 on normaali leveys, 0 on mono ja 200 kaksinkertaistaa kanavien erotuksen. Tarkkaile lähtötasoa leventäessäsi.
+- **Mono Hz** keskittää alataajuuksia vähitellen valitun rajataajuuden alapuolella. Kokeile 100 Hz. Arvo 0 poistaa keskityksen.
+
+Särö, viive ja kaiku ovat yhteisiä kaikille lähteille. Särön kytkin on ylhäällä. Sen tyyppi, Drive ja Dist mix sekä kaiun määrä ovat alapalkissa. Kaiku saa kaikkien lähteiden yhteisen monosignaalin ja palauttaa stereoäänen. Vanhojen selainpresetien uudet säädöt avautuvat neutraaleina.
+
+### Modulointien raahaus
+
+Vedä **Synth**-sivun alalaidasta **LFO 1** suoraan **Cutoff**-nupille. Katkoviiva näyttää kelvolliset kohteet. Voit myös napauttaa ensin lähdettä ja sitten kohdetta. **Esc** peruu vedon. Sama lähderivi näkyy kaikilla säätösivuilla. Myös isoista käyristä voi vetää. Pysähdy hetkeksi välilehden nimen päälle, niin sivu vaihtuu kesken vedon.
+
+Nupin keskiosa säätää perusarvoa. Vedä värillistä ulkokehää ylös tai alas, niin moduloinnin voimakkuus ja suunta muuttuvat. **Shift** hidastaa säätöä. Valikoiden kohdalla sama toiminto löytyy väripisteestä. Vie osoitin lähteen päälle, niin näet sen kohteet ja niiden välilehdet. Kohteen päällä näet siihen kytketyt lähteet.
+
+**Routes** näyttää kahdeksan reittiä. Uusi kytkentä käyttää ensimmäistä kokonaan tyhjää, vapaasti muokattavaa riviä ja aloittaa arvosta +20 %. Klikkaa kehää tai vedä sama lähde uudelleen samaan kohteeseen, niin pääset valitsemaan ja muokkaamaan reittiä. **Remove route** vapauttaa rivin. Nollasyvyys säilyttää kytkennän. Täysi reititys ei korvaa vanhoja asetuksia. **Matrix** säilyy erillisenä.
+
+### Original-pankki
+
+Avaa **Presets → Original → Bass → SF Bass Formant**. Soita pitkä ääni. Valitse **Routes** ja vedä pistettä vokaalien välillä. Reitillä 3 askelsekvensseri liikuttaa Y-akselia. Laita vapaalle riville 5 lähteeksi **Mod wheel**, kohteeksi **Formant X** ja syvyydeksi **+35 %**. Liikuta MIDI-ohjaimen modulaatiopyörää. Voit valita lähteeksi myös **Envelope CV**, jolloin soittovoimakkuus ohjaa vokaalia. X ja Y voi kohdistaa erikseen Dwarfin säätimiin tai MIDI-ohjaimiin.
+
+Original sisältää 274 soundia yhdeksässä kansiossa. Haku toimii valitun pankin sisällä. Original avautuu JT Live -tilassa. Valitse koskettimilla soittaessasi **Input → MIDI**. Pankin kaikille soundeille on jätetty yhteinen 6,7 dB:n tasovara. Alkuperäisten työpöytäsoundien kanssa voi olla eroja etenkin arpeggiaattorissa. Moniäänisyys, unison ja formantti voivat kasvattaa kuormaa. [Tuontiohje omille .helm-tiedostoille](ORIGINAL.md).
+
+Seitsemän lyhyttä Original-pankin lyömäsoitinsoundia käyttää **Live → Filter lock → Hit** -asetusta. Koko synanuotti alkaa vasta, kun JT tunnistaa sävelen. Kytke JT:n Pitch CV. Off ja On toimivat ennallaan.
+
+## MIDI Program Change
+
+Kytke ohjain Dwarfin USB-A-porttiin ja vedä laudalla MIDI-yhteys ohjaimesta tai **All MIDI In** ‑lähdöstä Helmin **MIDI In** ‑tuloon. Jätä JT:n yhteydet paikoilleen. Valitse Helmin **Presets → PC channel**. Omni kuuntelee kaikkia kanavia, 1–16 valitsee yhden kanavan ja Off poistaa soundinvaihdon käytöstä.
+
+Jokaisella Factory-pankin 48 soundilla on [oma numero 0–47](MIDI.md). Numero tulee presetin pysyvästä tunnisteesta. Aakkosjärjestys, Original-pankki, omat tallennukset ja Default eivät vaikuta numeroihin. Esimerkiksi PC 8 valitsee aina tehtaan CM Grit Bassin. Program Change säilyttää soittotavan, kellolähteen ja PC-kanavan. Tavallinen presetin lataus voi vaihtaa soittotavan. Viimeksi vastaanotettu numero näkyy Presets-näkymässä.
 
 ## Päivitys versiosta 1.2.0
 
@@ -80,12 +118,35 @@ Kuvat näyttävät esimerkkisignaalin Crossfade päällä. Näpäytä välilehde
 | Thru | Säätää JT:n audiolähdön tasoa. Helm saa tämän signaalin Bass In -liitännän kautta. |
 | Fuzz Mix | Säätää efektin osuutta audiolähdössä. Clean-tilassa säädin näkyy himmeänä. |
 | Gain | JT:n audiolähdön vahvistus Thru FX:n ja Thrun jälkeen −24…+18 dB, oletus 0 dB. Muutos tasoitetaan 5 ms aikana. Ei vaikuta tunnistukseen, CV-tasoihin tai MIDIin. |
-| Synth In | Synan avautumisaika 0–120 ms, oletus 10 ms. |
+| Synth In | Synan avautumisaika 2–120 ms, oletus 10 ms. Vanhojen snapshotien alle 2 ms:n arvot toimivat 2 ms:n häivytyksellä. |
 | Bass Out | Basson vaimennusaika 0–300 ms, oletus 120 ms. Nolla katkaisee signaalin heti ja voi naksahtaa. |
+| Tie | Jatkaa samaa synaääntä, kun näppäät saman sävelen uudelleen. Oletuksena pois. Käytettävissä JT 4.0:sta lähtien. |
 | Crossfade | Käynnistää molemmat häivytykset sävelkorkeuden lukituksesta. Oletuksena pois. |
 | Thru FX | Clean, Fuzz tai Fuzz + Env. Tunnistus käyttää aina puhdasta signaalia. |
 
-## MIDI / Advanced
+### Saman sävelen jatkaminen
+
+Valitse Helmistä **JT Live** ja kytke JT:n **Live → Tie** päälle. Kokeile soittaa avointa A-kieltä, vaimentaa se hetkeksi sormella ja näpätä uudelleen. JT jatkaa samaa ääntä myös silloin, kun uusi näppäily osuu 40 millisekunnin sisään vaimennuksen tunnistamisesta. **Trigger**-laskuri ei kasva. Helmin verhokäyrät, Morph ja häivytys jatkuvat keskeytyksettä. **Envelope CV** seuraa yhä näppäilyvoimakkuutta. Jos ääni hiipuu kesken, nosta Helmin vahvistimen **Sustain**-arvoa.
+
+JT vertaa säveliä lähimmän puolisävelaskeleen tarkkuudella. Eri kieliltä soitettu sama sävel voi siis jatkaa ääntä. Kun vaihdat säveltä edellisen vielä soidessa tai lyhyen vaimennuksen jälkeen, vanha sävel jatkuu tunnistuksen ajan. Uusi isku odottaa sävelkorkeuden varmistusta myös silloin, kun **Sync** on pois päältä. Pidemmän tauon jälkeen ensimmäinen isku toimii tavalliseen tapaan.
+
+**Repluck** säätää uuden näppäilyn tunnistusherkkyyttä. **Tie** ratkaisee, aloitetaanko tunnistetusta näppäilystä uusi ääni. Jätä **Hold** pois, jos haluat MIDI-nuotin päättyvän vaimennuksen jälkeen.
+
+### Legato ja tauon pituus
+
+![JT Legato, 100 BPM ja 1/8-nuotin tauko](images/jt-legato.png)
+
+1. Valitse Helmistä **CM Kleer Arp** ja tarkista **Input → JT Live**. Kytke Dwarfissa JT:n **FAD** Helmin **Synth Fade CV** -tuloon. Selaimessa yhteys on valmiina.
+2. Kytke JT:n **Legato**-välilehdeltä Legato päälle ja valitse **Gap sync → 1/8**. Soita kaksi eri säveltä ja jätä väliin pieni tauko. Sävel vaihtuu, ja arpeggiaattorin rytmi jatkuu.
+3. Jätä **Fade** arvoon 150 ms. Kun tempo on 120 BPM, viimeinen sävel pysyy voimassa 250 ms vaimennuksen tunnistuksesta. Sitten syna häipyy 150 ms:n aikana. Uusi näppäily häivytyksen aikana nostaa tason takaisin. Häivytyksen jälkeen uusi näppäily aloittaa kuvion alusta.
+
+**Gap** on käsisäädöllä 20–1000 ms, oletuksena 200 ms. Valitse **ms**, jos haluat palata tallennettuun käsisäätöön. Nuottijaot ovat 1/16, 1/8, 1/4 ja 1/2. JT seuraa Dwarfissa pedaalilaudan tempoa. Valitse myös Helmistä **Rhythm → Clock → Host**. Ilman kelvollista laitetempoa JT käyttää 120 BPM:ää. Selaimessa JT seuraa Helmin Rhythm-kelloa. Temponmuutos vaikuttaa seuraavaan taukoon.
+
+**Fade** on 0–2000 ms. Positiivisella arvolla JT ohjaa synan tasoa Synth In -säädöllä ja FAD-lähdöllä. Kytke **Crossfade** päälle, jos haluat häivyttää myös basson. Helmin oma miksaus toimii, kun Crossfade on pois ja Legato on pois tai Fade on nollassa. Jos ääni vaimenee jo tauon aikana, laske **Live → Envelope CV → To level** -arvoa. Envelope CV seuraa yhä kieltä.
+
+Legato on oletuksena pois. Se ohittaa Tien muuttamatta Tie-asetusta. MIDI-lähtö lähettää sävelenvaihdot normaalisti. Pohjan **Sync**-kytkin koskee ensimmäisen triggerin ajoitusta.
+
+## MIDI
 
 | Säädin | Käyttö |
 |---|---|
@@ -109,10 +170,10 @@ Kuvat näyttävät esimerkkisignaalin Crossfade päällä. Näpäytä välilehde
 
 Morph muuttaa **Osc 1:n** sointiväriä basson yhden värähdysjakson perusteella. Osc 2 ja sub jäävät vapaiksi. Aloita **MT Filtered Bass 1** -presetistä ja valitse **JT Live**.
 
-**Live Blend**, **Round Bass** ja **CM Grit Bass** käyttävät Waveform-tilaa. Round Bassissa **Live + FX → Attack level** on 3. CM Grit Bassissa on resonoiva suodin, säröä ja hieman kaikua. **CM Diddly**, **CM Supersaw**, **OZ Platinum** ja **SF Clarinet** käyttävät Harmonic-tilaa. CM Diddlyn Morph-tavoite on 100 % ja muiden kuuden 70 %. Muissa preseteissä Morph on pois päältä. Myös **Glass Pluck** ja **Round Bass** avautuvat JT Livessä. Jos soitat MIDI-koskettimilla, valitse presetin lataamisen jälkeen **Input → MIDI**.
+**Live Blend**, **Round Bass** ja **CM Grit Bass** käyttävät Waveform-tilaa. Round Bassissa **Live → Attack level** on 3. CM Grit Bassissa on resonoiva suodin, säröä ja hieman kaikua. **CM Diddly**, **CM Supersaw**, **OZ Platinum** ja **SF Clarinet** käyttävät Harmonic-tilaa. CM Diddlyn Morph-tavoite on 100 % ja muiden kuuden 70 %. Muissa preseteissä Morph on pois päältä. Myös **Glass Pluck** ja **Round Bass** avautuvat JT Livessä. Jos soitat MIDI-koskettimilla, valitse presetin lataamisen jälkeen **Input → MIDI**.
 
 1. Jätä Bass In, Pitch, Envelope ja Trigger kytketyiksi. Aseta JT:ssä **Crossfade** ja **Sync** pois, **Thru FX** kohtaan **Clean** ja **Thru** auki. FAD-kaapeli saa jäädä paikalleen. Aseta Helmin **JT Oct** samaksi kuin JT:n **OCT**.
-2. Nosta **Synth → Level 1** ja laske kokeilun ajaksi **Level 2** ja **Sub** nollaan. **Live + FX → Fade ms 0** ja **Keep bass 0** vaihtavat basson synaan heti sävelkorkeuden lukituttua. Jos vaihdossa kuuluu napsahdus, kokeile 5–10 ms. Saat pelkän synan laskemalla **Attack level** -säätimen nollaan. Jätä JT:n Thru auki, jotta aallon poiminta toimii.
+2. Nosta **Synth → Level 1** ja laske kokeilun ajaksi **Level 2** ja **Sub** nollaan. **Live → Fade ms 0** ja **Keep bass 0** vaihtavat basson synaan heti sävelkorkeuden lukituttua. Jos vaihdossa kuuluu napsahdus, kokeile 5–10 ms. Saat pelkän synan laskemalla **Attack level** -säätimen nollaan. Jätä JT:n Thru auki, jotta aallon poiminta toimii.
 3. Valitse **Morph → Waveform**. Näppää yksi kieli ja anna äänen soida. Helm kohdistaa basson ja Osc 1:n perustaajuuksien vaiheet ja muuttaa aaltomuotoa niiden välillä. **Phase** kiertää basson vaihetta ±180°. Kokeile sitä puolivälissä.
 4. Valitse **Harmonic** ja näppää uudelleen. **Partials 32** käyttää 32:ta osaääntä. **Split 3** säilyttää basson perusäänen ja kaksi seuraavaa osaääntä. **Split 0** antaa kaikkien muuttua. **Odd / Even** vaimentaa vasemmalle käännettynä parillisia ja oikealle käännettynä parittomia osaääniä. **Tilt** säätää kirkkautta ±3 dB oktaavia kohden. Nämä säädöt vaikuttavat myös Splitillä säilytettyihin osaääniin.
 
@@ -155,7 +216,8 @@ Valitse Input-valikosta JT Live. Yhdistä JT Bass MIDI CV -plugarin audiolähtö
 
 - **Synth** sisältää oskillaattorit, suotimen sekä äänenvoimakkuuden ja suotimen ADSR-verhokäyrät. 12 ja 24 dB:n suotimilla LP·BP·HP liukuu alipäästöstä kaistanpäästön kautta ylipäästöön. Shelf-tilassa valitaan Low, Band tai High, ja Res ohjaa korostusta tai vaimennusta. Särön tyyppi ja sekoitus löytyvät alapalkista.
 - **Voices** sisältää vireen, unisonin, suboskillaattorin, kohinan, takaisinkytkennän ja artikulaation. Toisen oskillaattorin transponointi on Octave × 12 + Pitch puolisävelaskelta. Glide vaikuttaa nuottien väliseen liukuun MIDI-soitossa. JT Live seuraa jatkuvaa Pitch CV:tä.
-- **Live + FX** sisältää basson ja synan ristihäivytyksen, CV- ja MIDI-asetukset sekä viiveen ja kaiun. Pulse määrää nuotin pituuden CV Trigger -tilassa. Filter Lock käynnistää suotimen verhokäyrän uudelleen, kun JT saa sävelestä ensimmäisen kerran kiinni.
+- **Live** sisältää basson ja synan ristihäivytyksen sekä CV- ja MIDI-asetukset. Pulse määrää nuotin pituuden CV Trigger -tilassa. Filter Lock käynnistää suotimen verhokäyrän uudelleen, kun JT saa sävelestä ensimmäisen kerran kiinni.
+- **Mix + FX** kokoaa viiden lähteen tasot ja panoroinnit, viiveen, kaiun ja stereosäädöt.
 - **Motion** sisältää kaksi yhteistä LFO:ta, äänikohtaisen Poly LFO:n ja kolmannen ADSR-verhokäyrän. Valitse Reset-asetukseksi Note, kun haluat liikkeen alkavan uudesta nuotista. Poly LFO käynnistyy jokaiselle äänelle erikseen.
 - **Matrix** näyttää viisi lähdettä sarakkeissa ja neljä kohdetta riveillä. Nollassa reitti on mykkä. Käännä oikealle lisätäksesi tai vasemmalle kääntääksesi vaikutuksen suunnan. Pitch vaikuttaa myös suboskillaattoriin. Cutoff ja Pitch on ilmoitettu puolisävelaskelina. Kyseessä on kiinteä 5 × 4 -matriisi.
 - **Steps** on 1–32 askeleen modulaatiosekvensseri. Aseta ensin Matrix-sivun Steps-sarakkeessa haluttu kohde ja syvyys. Säädä sitten askelten arvot välille −1…1. Length valitsee käytössä olevat askeleet. Smooth pehmentää siirtymiä. Nuottien uudelleenlaukaisusta huolehtii arpeggiaattori.
@@ -175,7 +237,9 @@ Stutterin Repeat määrää toistettavan ääniosan pituuden ja Resample uuden n
 
 ![Voices, vire ja artikulaatio](images/voices.jpg)
 
-![Live + FX, tulojen ja efektien säädöt](images/live.jpg)
+![Live, tulojen säädöt](images/live.jpg)
+
+![Mix + FX, äänilähteet ja yhteiset efektit](images/mix.jpg)
 
 ![Motion, LFO:t ja modulaatioverhokäyrä](images/motion.jpg)
 

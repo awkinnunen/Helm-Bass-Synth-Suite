@@ -4,11 +4,21 @@
 
 [Play in your browser](https://awkinnunen.github.io/audio-plugins/helm.html) · [Download the USB installer](downloads/Helm-Bass-Synth-Suite.zip) · [Listen to the demos](#listen) · [Set up your Dwarf](#install-on-mod-dwarf) · [CV or MIDI?](#choose-an-input-mode) · [Morph](#morph) · [Control guide](docs/CONTROLS.md) · [Build from source](docs/BUILD.md)
 
-**Version 1.2.1 · JT Bass MIDI CV 2.4 · Helm Bass 4.2 · [Test status](#test-results-and-limitations)**
+**Published version 1.2.1 · JT Bass MIDI CV 2.4 · Helm Bass 4.2 · [Test status](#test-results-and-limitations)**
+
+## Release candidate source
+
+**JT Bass MIDI CV 6.2 and Helm Bass 10.0** are in this source tree. The tagged release and existing downloads remain at 1.2.1. See the [candidate build notes](docs/CANDIDATE.md) for the controls, CPU measurements, compatibility and build instructions. No new release has been tagged.
+
+**JT Bass MIDI CV 6.2** adds [Legato](docs/CONTROLS.md#legato) for the Dwarf and browser panels. Try **CM Kleer Arp** in Helm. Enable **Legato** on JT, set **Gap sync → 1/8** and play two different notes. The arpeggiator keeps its rhythm through short rests. [Tie](docs/CONTROLS.md#tie-repeated-notes) still joins repeated pitches. Both modes default to off.
+
+**Helm Bass 10.0** adds [Mix + FX](docs/CONTROLS.md#mix--fx). Set the level and pan of each oscillator, sub, noise and the JT bass input. Add stereo motion with unison, alternating arpeggio notes or ping pong delay. The five sources share distortion, delay and reverb. Previous presets start with neutral mixer settings.
+
+Helm lets you drag **LFO 1** from the bottom strip onto **Cutoff** in the Dwarf and browser panels. Drag the colored ring for depth. Open **Routes** to see all eight assignments. **Presets → Original** contains all 274 Helm factory sounds. Try **Bass → SF Bass Formant**, open **Routes** and drag the dot between the vowels. The existing 48 sounds retain [MIDI Program Change numbers 0–47](docs/MIDI.md). The published downloads above still refer to the release version. See the [Original bank and import guide](docs/ORIGINAL.md).
 
 **Upgrading from 1.2.0?** Save a copy of any sound you want to keep. Eight factory presets have new settings. Round Bass and Glass Pluck now open in JT Live. For a keyboard, select **Input → MIDI** after loading either sound. The USB installer updates Helm 4.0 to 4.2 and skips an up-to-date JT.
 
-The suite includes two LV2 plug-ins, 48 sounds and a Default preset for each plug-in. The tracker follows one bass note at a time. You can also play Helm with a MIDI keyboard or use JT to control another instrument.
+The published suite includes two LV2 plug-ins, 48 sounds and a Default preset for each plug-in. The tracker follows one bass note at a time. You can also play Helm with a MIDI keyboard or use JT to control another instrument.
 
 | JT Bass MIDI CV | Helm Bass |
 | --- | --- |
@@ -91,14 +101,14 @@ For a more distinct string attack, lengthen **Bass Out**. If the note gets too l
 Turn a plucked note into the waveform of **Osc 1**. Try this with **MT Filtered Bass 1** in **JT Live**.
 
 1. Keep **Bass In**, **Pitch**, **Envelope** and **Trigger** connected. On JT, turn **Crossfade** and **Sync** off. Use **Thru FX → Clean** with Thru up. The FAD cable can stay connected.
-2. On Helm, raise **Synth → Level 1**. Turn down **Level 2** and **Sub** while comparing the two sounds. For an immediate handover at pitch lock, set **Live + FX → Fade ms** and **Keep bass** to zero. A short fade can soften a click.
+2. On Helm, raise **Synth → Level 1**. Turn down **Level 2** and **Sub** while comparing the two sounds. For an immediate handover at pitch lock, set **Live → Fade ms** and **Keep bass** to zero. A short fade can soften a click.
 3. Choose **Morph → Waveform**, pluck a note and let it ring. Helm captures one cycle and moves from its shape toward the selected Osc 1 wave. Try **Start 0%**, **Morph 70%** and **Time 150 ms**.
 4. Choose **Harmonic** and pluck again. **Partials 32** and **Split 3** keep the fundamental and the next two harmonics from the bass while the upper harmonics move toward the synth. Try **Split 0** for a full transition.
 5. Turn **Freeze** on when you like the captured tone. New notes keep that tone and follow your pitch. Turn Freeze off and pluck again to replace it.
 
 If JT transposes the pitch, match **JT Oct** on Morph to **OCT** on JT. The web player opens on Live Blend · Morph. See the [Morph controls](docs/CONTROLS.md#morph) for phase, envelope, timing and harmonic shaping.
 
-Seven factory sounds start with Morph enabled. **Live Blend**, **Round Bass** and **CM Grit Bass** use Waveform. Round Bass sets **Live + FX → Attack level** to 3. CM Grit Bass pairs a resonant filter with distortion and a little reverb. **CM Diddly**, **CM Supersaw**, **OZ Platinum** and **SF Clarinet** use Harmonic. CM Diddly targets 100% and the other six target 70%. All other sounds, including **Glass Pluck** and **Default**, start with Morph off.
+Seven factory sounds start with Morph enabled. **Live Blend**, **Round Bass** and **CM Grit Bass** use Waveform. Round Bass sets **Live → Attack level** to 3. CM Grit Bass pairs a resonant filter with distortion and a little reverb. **CM Diddly**, **CM Supersaw**, **OZ Platinum** and **SF Clarinet** use Harmonic. CM Diddly targets 100% and the other six target 70%. All other sounds, including **Glass Pluck** and **Default**, start with Morph off.
 
 ## Choose an input mode
 
@@ -109,19 +119,19 @@ Helm’s **Input** selector determines what starts a note. **Loading a factory p
 | **JT Live** | You hear the string attack through Helm’s filter. Pitch CV follows slides and bends as the synth fades in. | 46, including Round Bass and Glass Pluck |
 | **MIDI** | MIDI notes, velocity and pitch bend play the synth. The string attack and JT Live crossfade are inactive. | Select MIDI after loading a sound |
 | **CV Gate** | Pitch CV sets the pitch. The note sustains while Trigger CV stays high. | CV Gate Bass |
-| **CV Trigger** | A trigger starts a note at the pitch set by Pitch CV. Helm’s **Live + FX → Pulse ms** sets its duration. | CV Pulse |
+| **CV Trigger** | A trigger starts a note at the pitch set by Pitch CV. Helm’s **Live → Pulse ms** sets its duration. | CV Pulse |
 
 JT sends a short trigger pulse. For sustained bass notes, start with **JT Live**. For **CV Trigger**, turn JT’s **Sync** on so the pulse arrives when the pitch locks. Switch Sync off again for JT Live to hear the pluck immediately.
 
 ### Try a MIDI chord from your bass
 
 1. Connect the sixth cable and load **Live + MIDI / CV → Round Bass**. Switch **Input** from **JT Live** to **MIDI**. The preset starts with one voice.
-2. In Helm, set **Live + FX → MIDI → Voices** to **3**. Helm supports up to eight MIDI voices.
-3. In JT, set **MIDI / Advanced → Hold Mode** to **Stack** and turn **Hold** on. Play three different notes one at a time. JT holds up to three notes together and disables pitch bend while stacking. Press **Release** to silence them.
+2. In Helm, set **Live → MIDI → Voices** to **3**. Helm Bass 10.0 supports up to 20 MIDI voices. Use fewer on a busy board.
+3. In JT, set **MIDI → Hold Mode** to **Stack** and turn **Hold** on. Play three different notes one at a time. JT holds up to three notes together and disables pitch bend while stacking. Press **Release** to silence them.
 
 For single-note MIDI playing, turn **Hold** off and match JT’s **Bend Range** to Helm’s **Bend st**. With [MIDI Confirm](#bass-tracking-improvements) on, JT may send the MIDI note slightly after Pitch CV locks. See the [JT MIDI controls](docs/CONTROLS.md#jt-midi-and-cv) for Latch and other options.
 
-**If a held MIDI chord fades when you mute the strings**, check **Live + FX → Envelope CV**. The envelope can still affect volume and filter cutoff in MIDI mode. Set **To level** and **To cut st** to zero to make the sound independent of the bass envelope.
+**If a held MIDI chord fades when you mute the strings**, check **Live → Envelope CV**. The envelope can still affect volume and filter cutoff in MIDI mode. Set **To level** and **To cut st** to zero to make the sound independent of the bass envelope.
 
 ## Explore the presets
 
@@ -133,7 +143,7 @@ Try **Rhythmic → CM Kleer Arp**. Hold one bass note, choose **Rhythm → Clock
 
 For a different rhythm, try **SF Brass Soft Stutter**. Set **Repeat** to 1/16 and **Resample** to 1/4. Helm repeats a short slice of the note and takes a fresh slice on each quarter note.
 
-[JT MIDI controls](docs/images/jt-midi.png) · [Rhythm](docs/images/rhythm.jpg) · [Live and FX](docs/images/live.jpg) · [Voices](docs/images/voices.jpg) · [Motion](docs/images/motion.jpg) · [Matrix](docs/images/matrix.jpg) · [Steps](docs/images/steps.jpg)
+[JT Legato](docs/images/jt-legato.png) · [JT MIDI controls](docs/images/jt-midi.png) · [Rhythm](docs/images/rhythm.jpg) · [Live and FX](docs/images/live.jpg) · [Voices](docs/images/voices.jpg) · [Motion](docs/images/motion.jpg) · [Matrix](docs/images/matrix.jpg) · [Steps](docs/images/steps.jpg)
 
 ## Bass tracking improvements
 

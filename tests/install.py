@@ -40,7 +40,13 @@ for key, (label, name, uri, target, digest) in plugins.items():
         assert header[:6]==b"\x7fELF\x02\x01" and header[18:20]==b"\xb7\x00"
         for f in ["icon.html","panel.js","thumbnail.png","screenshot.png"]:
             assert tf.getmember(root+"/modgui/"+f).size>50
+        if key=="jt":
+            controls, monitors = metadata.split("modgui:monitoredOutputs")
+            for name in ("legato", "legato_gap", "legato_sync", "legato_fade"):
+                assert f'lv2:symbol "{name}"' in controls.split("modgui:port ")[1]
+            assert 'lv2:symbol "legato_clock"' in monitors
         if key=="helm":
+            assert sum(p.name.startswith(root+"/original-") and p.name.endswith(".ttl") for p in tf)==274
             assert tf.extractfile(root+"/presets.ttl").read().count(b"a pset:Preset")==48
         print("Verified ARM64 bundle",root)
 
@@ -69,6 +75,8 @@ with patch("subprocess.check_output",return_value='[{"gateway":"test"}]'):
 with patch("subprocess.check_output",return_value='[{"dev":"test"}]'):
     with patch.object(Path,"read_text",return_value="Other Ethernet"):
         expect_error(mod["usb"])
+    with patch.object(Path,"read_text",return_value="MOD Dwarf"):
+        mod["usb"]()
     with patch.object(Path,"read_text",return_value="Dwarf Ethernet"):
         mod["usb"]()
 
@@ -79,6 +87,7 @@ class Device:
     posted=[]
     fail=None
     missing=False
+    missing_clock=False
 
     def __init__(self,host,timeout):
         assert host=="192.168.51.1" and timeout in (15,120)
@@ -98,6 +107,8 @@ class Device:
                 return answer({"ok":False})
             self.posted.append(key)
             self.versions[key]=plugins[key][3]
+            if key=="jt":
+                Device.missing_clock=False
             return answer({"ok":True,"installed":[plugins[key][2]]})
         assert method=="GET"
         if path=="/system/info":
@@ -107,17 +118,19 @@ class Device:
         uri=parse_qs(urlparse(path).query)["uri"][0]
         key=uri_to_key[uri]
         if path.startswith("/effect/get_non_cached?"):
-            return answer({"presets":[{"uri":uri+":preset-"+str(i)} for i in range(47 if self.missing else 48)]})
+            return answer({"presets":[{"uri":uri+":preset-"+str(i)} for i in range(48)]+
+                           [{"uri":uri+":original-"+str(i)} for i in range(273 if self.missing else 274)]})
         assert path.startswith("/effect/get?")
         jt=key=="jt"
         cv="pitch_cv envelope_cv trigger_cv synth_fade" if jt else "pitch env trig synth_fade"
-        ins="repluck thru_fx octave crossfade out_gain synth_in bass_out" if jt else "filter_lock host_bpm clock_source delay_sync delay_tempo morph_mode morph_partials morph_freeze"
-        outs="strikes note pitch_lock env_meter" if jt else "clock_monitor morph_monitor"
+        ins="repluck thru_fx octave crossfade out_gain synth_in bass_out tie legato legato_gap legato_sync legato_fade host_bpm" if jt else "formant_on formant_x formant_y route_8_depth pc_channel filter_lock host_bpm clock_source delay_sync delay_tempo morph_mode morph_partials morph_freeze osc_1_pan osc_2_pan sub_pan noise_pan bass_pan unison_width arp_pan stereo_width ping_pong bass_level mono_bass sf_on sf_mask_lo sf_mask_hi sf_policy sf_root sf_scale mono_lfo_3_waveform mono_lfo_3_frequency wt_1_position wt_2_position"
+        outs="strikes note pitch_lock env_meter legato_clock" if jt else "pc_monitor clock_monitor morph_monitor"
+        monitors=[s for s in outs.split() if s!="legato_clock" or not self.missing_clock]
         def ports(names):
             return [{"symbol":x} for x in names.split()]
         inputs=ports(ins)
-        inputs += [{}]*((22 if jt else 181)-len(inputs))
-        return answer(dict(minorVersion=self.versions[key][0],microVersion=self.versions[key][1],gui=dict(iconTemplate=True,javascript=True,stylesheet=True),
+        inputs += [{}]*((28 if jt else 234)-len(inputs))
+        return answer(dict(minorVersion=self.versions[key][0],microVersion=self.versions[key][1],gui=dict(iconTemplate=True,javascript=True,stylesheet=True,monitoredOutputs=monitors),
                      ports={"control":{"input":inputs,"output":ports(outs)},"cv":{"output" if jt else "input":ports(cv)}}))
 
     status=200
@@ -140,23 +153,34 @@ with patch("http.client.HTTPConnection",Device), patch("time.sleep"):
     install(data)
     install(data)
     assert Device.posted==["jt","helm"]
-    Device.versions.update(jt=(2,6),helm=(0,18))
+    Device.versions.update(jt=(6,4),helm=(0,18))
     install(data)
-    assert Device.versions=={"jt":(2,6),"helm":(4,2)}
-    Device.versions.update(jt=(2,0),helm=(6,0))
+    assert Device.versions=={"jt":(6,4),"helm":(10,0)}
+    Device.versions.update(jt=(2,0),helm=(10,2))
     install(data)
-    assert Device.versions=={"jt":(2,4),"helm":(6,0)}
+    assert Device.versions=={"jt":(6,2),"helm":(10,2)}
     Device.versions.clear()
     install({"helm":data["helm"]})
-    assert Device.versions=={"helm":(4,2)}
+    assert Device.versions=={"helm":(10,0)}
     install({"jt":data["jt"]})
     assert Device.posted==["jt","helm","helm","jt","helm","jt"]
-    Device.versions.update(jt=(2,4),helm=(4,0))
+    Device.versions.update(jt=(4,0),helm=(10,0))
     before = list(Device.posted)
     install(data)
     install(data)
+    assert Device.posted == before + ["jt"]
+    assert Device.versions == {"jt": (6,2), "helm": (10,0)}
+    Device.versions.update(jt=(6,2),helm=(7,2))
+    before = list(Device.posted)
+    install(data)
     assert Device.posted == before + ["helm"]
-    assert Device.versions == {"jt": (2,4), "helm": (4,2)}
+    assert Device.versions == {"jt": (6,2), "helm": (10,0)}
+    Device.missing_clock=True
+    before = list(Device.posted)
+    install(data)
+    install(data)
+    assert Device.posted == before + ["jt"]
+    print("PASS JT 6.2 with missing panel clock repaired once, Helm untouched")
     Device.missing=True
     expect_error(lambda:install(data))
-print("PASS Helm 4.0 to 4.2 with JT 2.4 unchanged, version checks, dry run, separate installs, repeat, partial recovery, wrong device, corrupt payload, missing preset")
+print("PASS JT 4.0 to 6.2 with Helm 10.0 unchanged, version checks, dry run, separate installs, repeat, partial recovery, wrong device, corrupt payload, missing preset")

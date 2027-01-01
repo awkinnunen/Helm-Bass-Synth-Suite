@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bass_morph.h"
 #include "fixed_point_wave.h"
+#include "wt_tables.h"
 #include <algorithm>
 #include <cmath>
 
@@ -46,6 +47,7 @@ const Basis& basis() { static const Basis b; return b; }
 float clip(float x) { return std::max(0.f,std::min(1.f,x)); }
 bool differs(const BassMorph::Settings& a,const BassMorph::Settings& b) {
   if (a.mode!=b.mode || a.wave!=b.wave) return true;
+  if (a.table!=b.table || a.generation!=b.generation || (a.table>=0 && a.position!=b.position)) return true;
   if (a.mode==BassMorph::Waveform) return a.phase!=b.phase;
   return a.split!=b.split || a.partials!=b.partials ||
          a.balance!=b.balance || a.tilt!=b.tilt;
@@ -114,13 +116,29 @@ void BassMorph::beginTable() {
   dest.bins=dest.wave ? N/2 : building_.partials;
   dest.offset=0;
   const auto& target=basis().targets[building_.wave];
+  // Capture the manual WT position only when building a new Morph target.
+  // Continuous LFO movement never triggers repeated harmonic analysis.
+  if (building_.table>=0) {
+    const float p=building_.position*7.f;
+    const int k=std::min(6,int(p));
+    const auto& band=wt::band(building_.table,0);
+    float sum=0;
+    for(int j=0;j<N;++j) {
+      const float a=band[k][2*j], b=band[k+1][2*j];
+      wtCycle_[j]=(a+(p-k)*(b-a))*(1.f/32768.f);
+      sum+=wtCycle_[j]*wtCycle_[j];
+    }
+    wtRms_=std::sqrt(sum/N);
+  }
   if (dest.wave) {
     // Match the fundamental phases before the user adds a rotation.
     Pair b=basis().analyse(cycle_,0), t=target.bins[0];
+    float rms=target.rms;
+    if (building_.table>=0) { t=basis().analyse(wtCycle_,0); rms=wtRms_; }
     double angle=std::atan2(b.s,b.c)-std::atan2(t.s,t.c);
     double turns=angle/(2*PI)+building_.phase/360.;
     dest.offset=static_cast<unsigned>(std::llround(turns*4294967296.));
-    float scale=gain_*target.rms;
+    float scale=gain_*rms;
     for (int j=0;j<N;++j) dest.bass[j]=cycle_[j]*scale;
     finishTable();
   } else {
@@ -137,6 +155,8 @@ void BassMorph::buildPartial() {
   const auto& target=math.targets[building_.wave];
   const int h=bin_++;
   Pair bass=math.analyse(cycle_,h), synth=target.bins[h];
+  float rms=target.rms;
+  if (building_.table>=0) { synth=math.analyse(wtCycle_,h); rms=wtRms_; }
   float b=bass.magnitude(), s=synth.magnitude();
   // Shared phase keeps opposing partials from cancelling halfway through.
   Pair phase=s>.0001f ? Pair{synth.c/s,synth.s/s} :
@@ -144,7 +164,7 @@ void BassMorph::buildPartial() {
   float balance=building_.balance;
   float shape=1.f-std::max(0.f,(h&1) ? -balance : balance);
   shape*=std::pow(float(h+1),building_.tilt/6.0206f);
-  float begin=shape*b*gain_*target.rms;
+  float begin=shape*b*gain_*rms;
   float delta=h<building_.split ? 0.f : shape*s-begin;
   for (int j=0;j<N;++j) {
     const float v=phase.c*math.co[h][j]+phase.s*math.si[h][j];

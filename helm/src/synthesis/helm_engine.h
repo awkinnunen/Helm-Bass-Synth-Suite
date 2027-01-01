@@ -60,6 +60,8 @@ namespace mopo {
       void setModWheel(mopo_float value, int channel = 0);
       void setPitchWheel(mopo_float value, int channel = 0);
       void setBpm(mopo_float bpm);
+      int lfoNoteOffset() const;
+      StepGenerator& steps() { return *step_sequencer_; }
       void correctToTime(mopo_float samples) override;
       void setAftertouch(mopo_float note, mopo_float value, int sample = 0);
       void setChannelAftertouch(int channel, mopo_float value, int sample = 0);
@@ -71,6 +73,7 @@ namespace mopo {
     private:
       HelmVoiceHandler* voice_handler_;
       Arpeggiator* arpeggiator_;
+      Processor* side_drive_=nullptr;
       ValueSwitch* arp_on_;
 
       Value* lfo_1_retrigger_;

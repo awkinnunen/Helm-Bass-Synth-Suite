@@ -1,4 +1,4 @@
-function (event) {
+function (event, api) {
     "use strict";
     var state = event.data;
     if (event.type === "change") {
@@ -15,7 +15,9 @@ function (event) {
 function createGraphs(root,button,native){
  'use strict';
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- const envelopes={amp:0,fil:2,mod:4}, lfos={mono_lfo_1:6,mono_lfo_2:8,poly_lfo:10};
+ // LFO 3 is schematic. The live telemetry packet keeps its original size.
+ const envelopes={amp:0,fil:2,mod:4}, lfos={mono_lfo_1:6,mono_lfo_2:8,poly_lfo:10,mono_lfo_3:null};
+ const tables=JSON.parse(root.querySelector('.hb-waves')?.dataset.curves||'[]');
  const kinds=new Set(['wave1','wave2','filter','morphPath','pattern','fade','env',
                       ...Object.keys(envelopes),...Object.keys(lfos)]);
  const pages=new Map(), plots=new Map();
@@ -102,7 +104,15 @@ function createGraphs(root,button,native){
      const n=id==='wave1'?0:1, live=voice && frame[18+n], offset=20+128*n;
      line(0,.5,1,.5,.21);
      const type=Math.round(v[id]);
-     path(t=>level(.86*wave(type,t)),192,live,.5);
+     const bank=tables[type-11];
+     if(bank){
+       const position=7*unit(v['wt_'+(n+1)+'_position']??.5);
+       const k=Math.min(6,Math.floor(position)), a=bank[k], b=bank[k+1];
+       path((t,i)=>{
+         const j=i&127;
+         return level(.86*(a[j]+(position-k)*(b[j]-a[j]))/128);
+       },128,live,.5);
+     }else path(t=>level(.86*wave(type,t)),192,live,.5);
      if(live){
        // The two unison mixes can pass unity. Leave headroom for strong peaks.
        let peak=1.16;
@@ -177,10 +187,21 @@ function createGraphs(root,button,native){
    }
    function lfo(voice){
      const i=lfos[id], kind=v[id+'_waveform'], depth=v[id+'_amplitude'];
-     const live=frame && (i!==10||voice);
+     const live=i!==null && frame && (i!==10||voice);
      line(0,.5,1,.5);
      if(kind>=11){
-       if(!live){history.length=0;return}
+       if(!live){
+         history.length=0;
+         if(i===null || canvas.closest('.hb-sources')){
+           // A schematic preview until the first random signal arrives.
+           const levels=[-.5,.6,-.25,.25,-.8,.7];
+           path(t=>{
+             const z=t*5,i=Math.min(4,Math.floor(z));
+             return level(depth*(kind===11?levels[i]:levels[i]+(levels[i+1]-levels[i])*(z-i)));
+           },100,true);
+         }
+         return;
+       }
        history.push(level(frame[i+1]));
        if(history.length>90)history.shift();
        ctx.beginPath();
@@ -245,8 +266,9 @@ function createGraphs(root,button,native){
    if(!chart || chart.w!==canvas.clientWidth || chart.h!==canvas.clientHeight){
      if(!canvas.clientWidth||!canvas.clientHeight)return false;
      chart=plot(canvas);plots.set(canvas,chart);
-     if(!pages.has(root.dataset.view))pages.set(root.dataset.view,new Set());
-     pages.get(root.dataset.view).add(canvas);
+     const page=canvas.closest('.hb-sources')?'sources':root.dataset.view;
+     if(!pages.has(page))pages.set(page,new Set());
+     pages.get(page).add(canvas);
    }
    chart.redraw();
    return true;
@@ -291,6 +313,7 @@ function createGraphs(root,button,native){
    if(!frame||page!==lastPage)for(const plot of plots.values())plot.history.length=0;
    indicators(page);
    for(const canvas of pages.get(page)||[])plots.get(canvas).redraw();
+   if(page!=='presets')for(const canvas of pages.get('sources')||[])plots.get(canvas).redraw();
  }
  // Live monitor after the A/B switch and master gain. Trigger the trace at
  // the strongest rising crossing within the preceding 40 ms of bass audio.
@@ -390,7 +413,467 @@ function attachMeter(root,state){
     attachMeter(root,state);
     var values = {};
     var bank = root.querySelector('[mod-role="presets"]');
+    var pcPrefix = "urn:helm-bass:mod-dwarf:live-fast:preset-";
+    var pcStatus = "";
     var hint = root.querySelector(".hb-guide span");
+    // SPDX-License-Identifier: GPL-3.0-or-later
+function setupRouting(root,event,api,state,values,hint) {
+    const tiles = root.querySelectorAll(".hb-sources button small");
+    const rate = small => {
+        const key=small.parentNode.querySelector("canvas").dataset.plot;
+        const sync=values[key+"_sync"];
+        const choices=root.querySelector('select[mod-port-symbol="'+key+'_tempo"]').options;
+        const label=sync===4 ? "Steps" : sync ? choices[values[key+"_tempo"]]?.text+["",""," D"," T"][sync]
+                         : +Number(values[key+"_frequency"]).toFixed(2)+" Hz";
+        if (small.textContent!==label) small.textContent=label;
+    };
+    const shell = root.querySelector(".hb-shell");
+    const sources = [...shell.querySelectorAll("[data-source]")];
+    const slots = [...shell.querySelectorAll(".hb-cable[data-slot]")].map(row=>{
+        const prefix="route_"+row.dataset.slot+"_";
+        return {row,prefix,number:row.dataset.slot,controls:[...row.querySelectorAll('[mod-role="input-control-port"]')]};
+    });
+    if (!api?.set_port_value || !window.PointerEvent || !slots.length)
+        return {refresh(){tiles.forEach(rate);},changed(){}};
+
+    const sourceNames=slots[0].controls[0].options, targetNames=slots[0].controls[1].options;
+    const sourceName=id=>sourceNames[id].text;
+    const targetName=id=>targetNames[id].text;
+    // MOD can start its GUI while the icon is detached. Let CSS resolve
+    // the palette after insertion, including for preset routes on startup.
+    const colors={};
+    for (const tile of sources) {
+        const id=tile.dataset.source;
+        colors[id]="var(--hb-source-"+id+")";
+        tile.style.setProperty("--src",colors[id]);
+    }
+    const part=(slot,field)=>values[slot.prefix+field];
+    const routesFor=id=>slots.filter(s=>part(s,"target")===id && part(s,"source"));
+    const free=slot=>["source","target","depth"].every(k=>part(slot,k)===0);
+    const writable=el=>!el.disabled && !el.classList.contains("disabled") &&
+        event.icon.find('[mod-role="input-control-port"][mod-port-symbol="'+el.getAttribute("mod-port-symbol")+'"]').data("enabled")!==false;
+    const usable=slot=>slot.controls.every(writable);
+    const pct=v=>(v>0?"+":"")+(+v.toFixed(1))+"%";
+    let dirty=true, selected=0, gesture=null, hovered=null, tabTimer=0, messageTimer=0;
+    let editor=null, internal=false, savedHint="";
+    const focusRoute=new Map();
+
+    function write(slot,k,v) {
+        const key=slot.prefix+k;
+        if (values[key]===v) return;
+        // MOD does not echo changes originating in the panel. Web does.
+        internal=true;
+        try {
+            api.set_port_value(key,v);
+            if (values[key]!==v) state.update(key,v);
+        } finally { internal=false; }
+    }
+
+    // Keep the modulation handle outside the original knob's hit area.
+    const targets=new Map();
+    for (const port of shell.querySelectorAll("[data-destination]")) {
+        const id=+port.dataset.destination;
+        const dial=port.closest(".hb-dial");
+        let body=dial;
+        if (!body) {
+            body=document.createElement("span");
+            body.className="hb-choice-target";
+            port.before(body);
+            body.append(port);
+        }
+        body.dataset.drop=String(id);
+        const handle=document.createElement("button");
+        handle.type="button";
+        handle.className="hb-amount"+(dial?"":" hb-pin");
+        handle.hidden=true;
+        handle.setAttribute("aria-label","Edit modulation of "+targetName(id));
+        (dial?port.parentElement:body).append(handle);
+        targets.set(id,{id,body,port,handle,needsTab:dial && !port.hasAttribute("tabindex")});
+    }
+    const tabs=[...shell.querySelectorAll("[data-tab]")].map(tab=>({
+        tab,page:shell.querySelector(".hb-"+tab.dataset.tab)
+    }));
+    for (const t of targets.values()) {
+        const key=t.port.getAttribute("mod-port-symbol");
+        t.pages=tabs.filter(({page})=>page?.contains(t.body) || page?.querySelector('[data-level="'+key+'"]'));
+    }
+
+    // Trace an existing connection in either direction without changing it.
+    const lit=new Set();
+    function highlight(el,id) {
+        if(!el)return;
+        el.style.setProperty("--link",colors[id]);
+        el.classList.add("hb-connected");
+        lit.add(el);
+    }
+    function clearLinks(){
+        for(const el of lit){
+            el.classList.remove("hb-connected");
+            el.style.removeProperty("--link");
+        }
+        lit.clear();
+    }
+    function trace(id,t) {
+        clearLinks();
+        for(const s of slots) {
+            const src=part(s,"source"),dst=targets.get(part(s,"target"));
+            if(!src || !dst || (id?src!==id:dst!==t))continue;
+            if(id) {
+                highlight(dst.body,src);
+                for(const item of dst.pages)highlight(item.tab,src);
+            } else {
+                for(const tile of sources)if(+tile.dataset.source===src)highlight(tile,src);
+            }
+        }
+    }
+    function preview(node,id,t) {
+        const enter=e=>{if(e.pointerType!=="touch" && !selected && !gesture && !editor)trace(id,t);};
+        const leave=()=>{if(!selected && !gesture)clearLinks();};
+        node.addEventListener("pointerenter",enter);
+        node.addEventListener("pointerleave",leave);
+        node.addEventListener("focusin",enter);
+        node.addEventListener("focusout",leave);
+    }
+    for(const node of sources)preview(node,+node.dataset.source);
+    for(const t of targets.values())preview(t.body,0,t);
+
+    const pop=document.createElement("div");
+    pop.className="hb-route-tip";
+    pop.setAttribute("role","status");
+    pop.hidden=true;
+    shell.append(pop);
+    function position(el,at,offset) {
+        const r=shell.getBoundingClientRect(), scale=r.width/shell.offsetWidth;
+        const x=(at.x-r.left)/scale, y=(at.y-r.top)/scale;
+        el.style.left=Math.max(6,Math.min(x-el.offsetWidth/2,shell.offsetWidth-el.offsetWidth-6))+"px";
+        const top=Math.max(0,-r.top/scale)+6;
+        const bottom=Math.min(shell.offsetHeight,(window.innerHeight-r.top)/scale)-6;
+        const above=y-el.offsetHeight-offset,below=y+offset;
+        const preferred=above>=top?above:below;
+        el.style.top=Math.max(top,Math.min(preferred,bottom-el.offsetHeight))+"px";
+    }
+    const center=el=>{
+        const box=el.getBoundingClientRect();
+        return {x:box.left+box.width/2,y:box.top+box.height/2};
+    };
+    function hideTip(){clearTimeout(messageTimer);pop.hidden=true;}
+    function show(text,at,color,brief=false,offset=brief?42:22) {
+        clearTimeout(messageTimer);
+        if (pop.textContent!==text) pop.textContent=text;
+        pop.style.setProperty("--route",color);
+        pop.hidden=false;
+        position(pop,at,offset);
+        if (brief) messageTimer=setTimeout(hideTip,1750);
+    }
+    function info(slot) {
+        return sourceName(part(slot,"source"))+" → "+targetName(part(slot,"target"))+"  "+pct(part(slot,"depth"));
+    }
+    function paint(target) {
+        const {id,handle,body}=target, rows=routesFor(id);
+        const slot=rows.find(s=>part(s,"source")===selected)||rows.find(s=>focusRoute.get(id)===s)||rows[0];
+        handle.hidden=!slot;
+        body.classList.toggle("hb-linked-target",!!slot);
+        if (!slot) { focusRoute.delete(id); return; }
+        const depth=part(slot,"depth");
+        handle.style.setProperty("--route",colors[part(slot,"source")]);
+        handle.style.setProperty("--start",Math.min(depth*1.52,0)+"deg");
+        handle.style.setProperty("--end",Math.max(depth*1.52,0)+"deg");
+        handle.dataset.slot=slot.number;
+        handle.dataset.count=rows.length>1?String(rows.length):"";
+        handle.setAttribute("aria-label",info(slot)+". Drag for depth, click to edit.");
+        handle.title=rows.map(info).join("\n")+"\nDrag up or down for depth. Click to edit or remove.";
+    }
+    function mark() {
+        for (const t of targets.values()) paint(t);
+        for (const slot of slots) {
+            const id=part(slot,"source");
+            slot.row.style.setProperty("--linked",id?colors[id]:"");
+        }
+        dirty=false;
+    }
+    function choose(id) {
+        if(id && !selected)savedHint=hint.textContent;
+        if(!id && selected)hint.textContent=savedHint;
+        selected=id;
+        watch(!!(selected||editor||gesture));
+        shell.classList.toggle("hb-routing",!!id);
+        shell.style.setProperty("--pick",colors[id]||"");
+        for (const el of sources) el.setAttribute("aria-pressed",String(+el.dataset.source===id));
+        if(id)trace(id);
+        else clearLinks();
+        for (const {tab,page} of tabs) {
+            tab.classList.toggle("hb-has-targets",!!id && !!page?.querySelector("[data-drop],[data-level]"));
+        }
+        for(const target of targets.values()) {
+            const accepts=!!id && writable(target.port);
+            target.body.classList.toggle("hb-accepts",accepts);
+            if(target.needsTab && !target.port.hasAttribute("role")) {
+                if(accepts)target.port.tabIndex=0;
+                else target.port.removeAttribute("tabindex");
+            }
+            target.body.classList.remove("hb-over");
+        }
+        mark();
+    }
+    function closeEditor() {
+        if(!editor)return;
+        editor.box.remove();
+        editor=null;
+        watch(!!(selected||gesture));
+    }
+    function openEditor(t,slot) {
+        closeEditor();
+        hideTip();
+        clearLinks();
+        const box=document.createElement("div");
+        box.className="hb-route-edit";
+        box.setAttribute("role","group");
+        box.setAttribute("aria-label","Edit modulation");
+        box.innerHTML='<div><strong></strong><button type="button" class="hb-edit-close" aria-label="Close">×</button></div>'+
+          '<div class="hb-route-list"></div><div><input type="range" min="-100" max="100" step="0.1" aria-label="Modulation depth"><output></output></div>'+
+          '<button type="button" class="hb-unlink">Remove route</button>';
+        shell.append(box);
+        const list=box.querySelector(".hb-route-list"), rail=box.querySelector("input");
+        const rows=routesFor(t.id);
+        const source=part(slot,"source");
+        const title=targetName(t.id);
+        focusRoute.set(t.id,slot);
+        paint(t);
+        box.style.setProperty("--route",colors[source]);
+        box.querySelector("strong").textContent=title+" · Route "+slot.number;
+        box.querySelector(".hb-edit-close").onclick=closeEditor;
+        for(const s of rows) {
+            const b=document.createElement("button");
+            b.type="button";
+            b.textContent=sourceName(part(s,"source"));
+            b.style.setProperty("--route",colors[part(s,"source")]);
+            b.setAttribute("aria-pressed",String(s===slot));
+            b.onclick=()=>openEditor(t,s);
+            list.append(b);
+        }
+        const remove=box.querySelector(".hb-unlink");
+        function sync() {
+            if(part(slot,"source")!==source || part(slot,"target")!==t.id){closeEditor();return;}
+            rail.value=part(slot,"depth");
+            box.querySelector("output").textContent=pct(part(slot,"depth"));
+            rail.disabled=!writable(slot.controls[2]);
+            remove.disabled=!usable(slot);
+        }
+        rail.oninput=()=>{
+            if(writable(slot.controls[2]))write(slot,"depth",+rail.value);
+        };
+        remove.onclick=()=>{
+            if(!usable(slot))return;
+            closeEditor();
+            // Silence first, then release the slot. Never edit the base control.
+            write(slot,"depth",0); write(slot,"source",0); write(slot,"target",0);
+            paint(t);
+            show("Removed "+sourceName(source)+" → "+title,center(t.port),colors[source],true);
+        };
+        editor={box,sync};
+        watch(true);
+        sync();
+        position(box,center(t.port),29);
+    }
+    function assign(source,t) {
+        const at=center(t.port), color=colors[source];
+        if (!writable(t.port)) {show("This control is assigned on MOD",at,color,true);return;}
+        const same=routesFor(t.id).find(s=>part(s,"source")===source);
+        if (same) { openEditor(t,same);return; }
+        const slot=slots.find(s=>free(s)&&usable(s));
+        if(!slot) {show("No free route · Clear a row in Routes",at,"#ffb269",true);return;}
+        // Only a completed drop writes to the host. Connect depth last.
+        write(slot,"source",source);
+        write(slot,"target",t.id);
+        write(slot,"depth",20);
+        focusRoute.set(t.id,slot);
+        paint(t);
+        show(info(slot),at,color,true);
+    }
+
+    // Keep capture on the shell. The originating canvas may disappear when
+    // the pointer dwells on a different tab, including in browser fullscreen.
+    const within=(node,selector)=>{
+        const el=node?.closest(selector);
+        return el && shell.contains(el)?el:null;
+    };
+    const destination=node=>targets.get(+within(node,"[data-drop]")?.dataset.drop);
+    const under=e=>document.elementFromPoint(e.clientX,e.clientY);
+    function hover(node) {
+        const tab=within(node,"[data-tab]");
+        if(tab===hovered)return;
+        clearTimeout(tabTimer);
+        hovered=tab;
+        if(tab?.classList.contains("hb-has-targets") && tab.dataset.tab!==root.dataset.view)
+            tabTimer=setTimeout(()=>{ if(gesture && hovered===tab) tab.click(); },300);
+    }
+    function finish(restore=false) {
+        const g=gesture;
+        gesture=null;
+        watch(false);
+        if(g && shell.hasPointerCapture(g.id))shell.releasePointerCapture(g.id);
+        clearTimeout(tabTimer);
+        hovered=null;
+        hideTip();
+        if(selected)choose(0);
+        else clearLinks();
+        if(restore && g?.slot && part(g.slot,"source")===g.source && part(g.slot,"target")===g.t.id &&
+           writable(g.slot.controls[2]))write(g.slot,"depth",g.start);
+        closeEditor();
+    }
+    function escape(e) {
+        if(e.key==="Escape" && (selected||gesture||editor)){
+            e.preventDefault();e.stopPropagation();finish(true);
+        }
+    }
+    // Register global listeners only while something is being edited.
+    function outside(e) {
+        if(!shell.contains(e.target))finish();
+    }
+    function watch(on) {
+        const method=on?"addEventListener":"removeEventListener";
+        window[method]("keydown",escape,true);
+        window[method]("pointerdown",outside,true);
+        window[method]("blur",finish);
+    }
+    function arm(id) {
+        choose(id);
+        if(id)hint.textContent=sourceName(id)+" · Choose a highlighted control. Press Esc to cancel.";
+    }
+    function start(e) {
+        if(e.button!==0 || !e.isPrimary || gesture)return;
+        if(editor?.box.contains(e.target))return;
+        const src=within(e.target,"[data-source]");
+        const grip=within(e.target,".hb-amount");
+        const t=destination(e.target);
+        if(editor)closeEditor();
+        if(!src && !grip && (!t||!selected)){
+            if(selected && !within(e.target,"[data-tab]"))finish();
+            return;
+        }
+        e.stopPropagation();
+        e.preventDefault();
+        const g={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+        hideTip();
+        if(src) {
+            g.toggle=selected===+src.dataset.source;
+            g.source=+src.dataset.source;
+            arm(g.source);
+        } else if(selected) {
+            g.source=selected;
+            g.tapTarget=t;
+        } else {
+            g.t=t;
+            g.slot=slots[+grip.dataset.slot-1];
+            if(!g.slot||part(g.slot,"target")!==t.id)return;
+            g.source=part(g.slot,"source");
+            g.start=part(g.slot,"depth");
+            trace(0,t);
+        }
+        gesture=g;
+        watch(true);
+        shell.setPointerCapture(g.id);
+    }
+    function move(e) {
+        const g=gesture;
+        if(!g||e.pointerId!==g.id)return;
+        e.stopPropagation();
+        if(!g.moved && Math.hypot(e.clientX-g.x,e.clientY-g.y)<4)return;
+        g.moved=true;
+        const at={x:e.clientX,y:e.clientY},color=colors[g.source];
+        if(g.slot){
+            if(!writable(g.slot.controls[2])){
+                show("Depth is assigned on MOD",at,color);return;
+            }
+            const v=g.start+(g.y-e.clientY)*(e.shiftKey ? .1 : 1);
+            write(g.slot,"depth",Math.max(-100,Math.min(100,Math.round(v*10)/10)));
+            show(info(g.slot),at,color);
+            return;
+        }
+        const node=under(e);
+        hover(node);
+        const t=destination(node);
+        if(g.over!==t) {
+            g.over?.body.classList.remove("hb-over");
+            if(t?.body.classList.contains("hb-accepts"))t.body.classList.add("hb-over");
+            g.over=t;
+        }
+        if (t) show(sourceName(g.source)+" → "+targetName(t.id),center(t.port),color,false,42);
+        else show(sourceName(g.source)+"  ·  Drop on a control",at,color);
+    }
+    function end(e) {
+        const g=gesture;
+        if(!g || e.pointerId!==g.id)return;
+        e.stopPropagation();
+        if(!g.moved && Math.hypot(e.clientX-g.x,e.clientY-g.y)>=4)move(e);
+        const t=destination(under(e));
+        finish();
+        if(g.slot) {
+            if(!g.moved)openEditor(g.t,g.slot);
+            else show(info(g.slot),center(g.t.port),colors[g.source],true);
+        } else if(!g.moved && !g.tapTarget) {
+            if(!g.toggle)arm(g.source);
+        } else if(t && (!g.tapTarget||t===g.tapTarget)) {
+            assign(g.source,t);
+        }
+    }
+    shell.addEventListener("pointerdown",start,true);
+    shell.addEventListener("pointermove",move,true);
+    shell.addEventListener("pointerup",end,true);
+    for(const name of ["pointercancel","lostpointercapture"])shell.addEventListener(name,e=>{
+        if(e.pointerId===gesture?.id)finish(true);
+    });
+    shell.addEventListener("keydown",e=>{
+        if(editor?.box.contains(e.target))return;
+        const src=within(e.target,"[data-source]"),t=destination(e.target);
+        const handle=within(e.target,".hb-amount");
+        if(handle && !selected && ["ArrowUp","ArrowDown","ArrowRight","ArrowLeft"].includes(e.key)) {
+            e.preventDefault(); e.stopPropagation();
+            const s=slots[+handle.dataset.slot-1];
+            if(writable(s.controls[2])) {
+                const delta=(["ArrowUp","ArrowRight"].includes(e.key)?1:-1)*(e.shiftKey ? .1 : 1);
+                write(s,"depth",Math.max(-100,Math.min(100,part(s,"depth")+delta)));
+            }
+            return;
+        }
+        if(e.repeat || !["Enter"," "].includes(e.key) || !(src||handle||selected&&t))return;
+        e.preventDefault();e.stopPropagation();
+        const previous=selected;
+        finish();
+        if(src){
+            if(previous!==+src.dataset.source)arm(+src.dataset.source);
+        } else if(previous)assign(previous,t);
+        else openEditor(t,slots[+handle.dataset.slot-1]);
+    },true);
+    root.querySelector('[mod-role="presets"]').addEventListener("change",()=>finish());
+    shell.querySelector(".hb-fullscreen").addEventListener("click",()=>finish());
+    shell.querySelectorAll("[data-tab]").forEach(tab=>tab.addEventListener("click",()=>{
+        closeEditor();
+        if(!gesture)hideTip();
+        if(tab.dataset.tab==="presets" || gesture?.slot)finish();
+    }));
+
+    return {
+        refresh() {
+            tiles.forEach(rate);
+            if(dirty)mark();
+            if(selected)savedHint=hint.textContent;
+            if(selected)hint.textContent=sourceName(selected)+" · Choose a highlighted control. Press Esc to cancel.";
+            if(editor)editor.sync();
+        },
+        changed(symbol) {
+            const route=symbol.startsWith("route_");
+            if(route) {
+                dirty=true;
+                if(!internal)clearLinks();
+            }
+            if(!internal && (route || symbol==="pc_monitor") && (editor || gesture || selected))finish();
+        }
+    };
+}
+
+    var routing = setupRouting(root,event,api,state,values,hint);
+    var rackPlots = root.querySelectorAll(".hb-sources canvas");
     // Keep the host's actual controls, bindings and selected tab in both views.
     function setupScreen(stage, full) {
         if (!stage || !full) return;
@@ -578,17 +1061,97 @@ function attachMeter(root,state){
         capture.querySelector("em").textContent=captured ? Math.round(pos)+"%" : "–";
         capture.querySelector("i").style.width=(captured ? Math.max(0,Math.min(100,pos)) : 0)+"%";
     }
+    // Keep an ordinary widget for each host mask, including its MIDI lock.
+    // Two 16-bit integers round-trip exactly through LV2 float ports.
+    var steps = root.querySelectorAll("[data-follow]");
+    var setup = root.querySelector(".hb-setup");
+    var pitchSetup = {mode:3, shift:24, osc_1_transpose:11, mx_pitch_steps:24};
+    var maskName = function(i) { return i<16 ? "sf_mask_lo" : "sf_mask_hi"; };
+    function canWrite(key) {
+        var el=event.icon.find('[mod-role="input-control-port"][mod-port-symbol="'+key+'"]');
+        return api && api.set_port_value && el.length && !el[0].disabled &&
+            el.data("enabled")!==false && !el[0].classList.contains("disabled");
+    }
+    function setValue(key,value) {
+        if (values[key]===value) return;
+        api.set_port_value(key,value);
+        if (values[key]!==value) state.update(key,value);
+    }
+    function pitchReady() {
+        return Object.keys(pitchSetup).every(function(key) { return values[key]===pitchSetup[key]; });
+    }
+    // Mirror StaticFollow::snap for the readout only. The underlying MOD
+    // control always displays and stores its original, unquantized value.
+    var scaleMasks=[0xfff,0xab5,0x5ad,0x6ad,0x5ab,0xad5,0x6b5,
+                    0x56b,0x9ad,0xaad,0x295,0x4a9,0x4e9];
+    var pitches=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+    function staticPitch(i) {
+        var value=values["step_seq_"+(i<10 ? "0" : "")+i];
+        var note=Math.fround(66+Math.fround(24*value));
+        var best=Math.round(note), distance=50, scale=Math.round(values.sf_scale);
+        if (scale) {
+            for (var n=42;n<=90;n++) {
+                if (!(scaleMasks[scale] & (1<<((n-Math.round(values.sf_root))%12)))) continue;
+                var d=Math.abs(note-n);
+                if (d>=distance) break;
+                best=n;
+                distance=d;
+            }
+        }
+        return (!scale && Math.abs(best-note)>.005 ? "≈" : "")+pitches[best%12]+(Math.floor(best/12)-1);
+    }
+    if (setup) setup.onclick=function() {
+        var keys=Object.keys(pitchSetup).filter(function(k){ return values[k]!==pitchSetup[k]; });
+        if (keys.every(canWrite)) keys.forEach(function(k){ setValue(k,pitchSetup[k]); });
+        else hint.textContent="A pitch setting is assigned to a controller. Check MOD assignments.";
+    };
+    steps.forEach(function(button,i) {
+        button.onclick=function() {
+            var key=maskName(i);
+            if (values.sf_policy) return;
+            if (canWrite(key)) setValue(key, Math.round(values[key]) ^ (1<<(i%16)));
+            else hint.textContent="This group of steps is assigned to a controller. Check MOD assignments.";
+        };
+    });
+    function updateSteps() {
+        if (!setup) return;
+        var ready=pitchReady(), policy=Math.round(values.sf_policy);
+        setup.disabled=ready;
+        setup.textContent=ready ? "JT pitch set" : "Set JT pitch";
+        steps.forEach(function(button,i) {
+            var follow=policy ? policy===2 : !!(Math.round(values[maskName(i)]) & (1<<(i%16)));
+            var name="Step "+(i+1)+(follow?" · Follow":" · Static");
+            if (ready && values.sf_on) {
+                button.dataset.pitch=follow ? "JT" : staticPitch(i);
+                name+=" · "+button.dataset.pitch;
+            } else delete button.dataset.pitch;
+            button.disabled=!!policy;
+            button.setAttribute("aria-label",name);
+            button.setAttribute("aria-pressed",String(follow));
+            button.querySelector("b").textContent=follow ? "F" : "S";
+            button.title=name+" · "+(policy ? "Choose Steps mode to edit individual steps." :
+                follow ? "Play the JT note at this step. Click to use the dial." :
+                "Play the stored value. Click to follow JT.");
+        });
+        if (values.sf_on) hint.textContent=!ready ?
+            "Set JT pitch to enable the scale. This sets JT Live, pitch +24, OSC 1 +11 and Steps pitch +24." :
+            "S plays the dial value in the selected scale. F takes the JT note at the start of the step.";
+        else hint.textContent="Static / Follow uses JT Live. Set each step to S for its stored value or F for the bass note.";
+    }
     function refresh() {
         pending = false;
         var mode = Math.round(values.mode);
         var tips = {
             presets: ["MIDI input · Select JT Live for the five-cable bass setup.", "CV Gate · Sustain requires a held gate. Select JT Live for bass.", "CV Trigger · Use JT Sync for short notes.", "JT Live · Audio, pitch, envelope and trigger. Connect FAD for crossfade."][mode],
-            motion:"Set a depth in Matrix to hear an LFO or the mod envelope. Beat divisions follow Rhythm.",
+            mix:"Pan the five sources here. Drive, delay and reverb affect the mix. Mono Hz centres the low end.",
+            motion:"Drag a graph onto a knob. Hold over a tab to switch pages. Beat divisions follow Rhythm.",
+            routes:"Drag a source to X or Y. Open a colored ring to edit or remove a route.",
             matrix:"Columns are sources. Turn right for positive depth or left for negative. Zero disconnects a route.",
-            steps:"Set a Steps depth in Matrix. Length sets the active steps. Tempo follows Rhythm.",
+            steps:"Drag the Steps graph onto a control. Length sets the active steps. Tempo follows Rhythm.",
             rhythm: mode===0 ? "Hold a MIDI chord. Repeat sets the loop length. Resample captures fresh audio." :
                 "One bass note runs across Octaves. Repeat loops the audio until the next Resample.",
-            live:mode===3 && values.filter_lock ? "Filter Lock restarts the filter envelope on pitch lock. Enable Filter and raise Sweep." : guidance[mode],
+            live:mode===3 && values.filter_lock===2 ? "Hit waits for JT pitch lock before starting the note. Use it for very short drum sounds." :
+                mode===3 && values.filter_lock ? "Filter Lock restarts the filter envelope on pitch lock. Enable Filter and raise Sweep." : guidance[mode],
             synth:values.filter_style===2 ? "Shelf uses Res for gain. For 12 or 24 dB use LP·BP·HP to blend filter types." : guidance[mode]
         };
         var method=Math.round(values.morph_mode), enabled=mode===3 && method>0;
@@ -608,23 +1171,43 @@ function attachMeter(root,state){
         readout.classList.toggle("hb-fallback",tempo.fallback);
         if (tempo.follow) tips.rhythm="Host tempo drives Beat, Dotted and Triplet. Hz stays independent. Manual BPM is saved as a fallback.";
         if (tempo.fallback) tips.rhythm="No host tempo available. Manual BPM is active until the host sends a valid tempo.";
-        hint.textContent = tips[root.dataset.view] || guidance[mode];
+        hint.textContent = root.dataset.view==="presets" && pcStatus ? pcStatus :
+            tips[root.dataset.view] || guidance[mode];
+        if (root.dataset.view==="synth" && (values.wave1>=11 || values.wave2>=11))
+            hint.textContent="Use WT Pos to sweep the selected wavetable. Drag LFO 3 onto WT Pos for movement.";
+        if (root.dataset.view==="steps") updateSteps();
         var page = root.querySelector(".hb-" + root.dataset.view);
         page.querySelectorAll("canvas").forEach(draw);
+        if (root.dataset.view!=="presets") rackPlots.forEach(draw);
+        routing.refresh();
         function dim(selector, inactive) {
             var node = root.querySelector(selector);
             if (node) node.classList.toggle("hb-dim", inactive);
         }
         var v=values;
+        if (root.dataset.view==="routes") {
+            var dot=root.querySelector(".hb-vowels i");
+            dot.style.left=(100*v.formant_x)+"%";
+            dot.style.top=(100*v.formant_y)+"%";
+            dim(".hb-vowels",!v.formant_on);
+            root.querySelectorAll(".hb-cable[data-slot]").forEach(function(line) {
+                var key="route_"+line.dataset.slot+"_";
+                line.classList.toggle("hb-linked",!!(v[key+"source"] && v[key+"target"] && v[key+"depth"]));
+            });
+        }
         function dial(key,inactive) {
-            root.querySelector('.hb-pot[mod-port-symbol="'+key+'"]').closest(".hb-dial").classList.toggle("hb-dim", !!inactive);
+            var pot=root.querySelector('.hb-pot[mod-port-symbol="'+key+'"]');
+            if (pot) pot.closest(".hb-dial").classList.toggle("hb-dim", !!inactive);
         }
         dial('beats_per_minute',tempo.follow);
         dim('select[mod-port-symbol="filter_shelf"]',v.filter_style!==2);
         dial('filter_blend',v.filter_style===2);
-        ['mono_lfo_1','mono_lfo_2','poly_lfo','step_sequencer','arp','stutter','stutter_resample'].forEach(function(k) {
+        dial('wt_1_position',v.wave1<11);
+        dial('wt_2_position',v.wave2<11);
+        dim('select[mod-port-symbol="mono_lfo_3_retrigger"]',v.mono_lfo_3_sync===4);
+        ['mono_lfo_1','mono_lfo_2','mono_lfo_3','poly_lfo','step_sequencer','arp','stutter','stutter_resample'].forEach(function(k) {
             dial((k==="step_sequencer"?"step":k)+"_frequency",v[k+"_sync"]);
-            dim('select[mod-port-symbol="'+k+'_tempo"]',!v[k+"_sync"]);
+            dim('select[mod-port-symbol="'+k+'_tempo"]',!v[k+"_sync"] || v[k+"_sync"]===4);
         });
         root.querySelectorAll('.hb-step-grid > .hb-row .hb-dial').forEach(function(n,i) {
             n.classList.toggle("hb-dim", i>=v.num_steps);
@@ -643,7 +1226,19 @@ function attachMeter(root,state){
         root.querySelector('[mod-port-symbol="length"]').closest(".hb-dial").classList.toggle("hb-dim",mode !== 2);
     }
     state.update = function(symbol, value) {
+        if (symbol==="pc_monitor" && values[symbol]!==value) {
+            var pc=Math.round(value);
+            var opt=pc>=0 && bank.querySelector('option[value="'+pcPrefix+pc+'"]');
+            pcStatus=opt ? "Last PC "+pc+" · "+opt.text+" · Program changes keep the current input." : "";
+            if (opt) {
+                // Mirror MIDI selection without loading the LV2 preset a
+                // second time. That would switch the player's input mode.
+                bank.value=opt.value;
+                followSelection();
+            }
+        }
         if ((symbol === "clock_monitor" || symbol === "morph_monitor") && values[symbol] === value) return;
+        if (values[symbol] !== value) routing.changed(symbol);
         values[symbol] = value;
         if (symbol[0] === ":" || (symbol==="morph_monitor" && root.dataset.view!=="morph")) return;
         if (symbol === "morph_monitor") {
@@ -657,14 +1252,84 @@ function attachMeter(root,state){
             ring.parentNode.classList.toggle("hb-pos",value > 0);
             var t = (value-ring.dataset.min)/(ring.dataset.max-ring.dataset.min);
             ring.style.setProperty("--turn", Math.round(t*280) + "deg");
+            if (symbol.endsWith("_pan") && symbol!=="arp_pan") {
+                var stagePan=root.querySelector('[data-pan="'+symbol+'"]');
+                if(stagePan)stagePan.style.setProperty("--position",t*100+"%");
+            } else if (symbol==="stereo_width") {
+                root.querySelector(".hb-image").style.setProperty("--width",t*100+"%");
+            }
         }
         if (!pending) {
             pending = true;
             requestAnimationFrame(refresh);
         }
     };
+    // Scale from the actual panel rectangle, including full screen and zoom.
+    // MOD skips the change callback on writes originating in this panel.
+    var pad = root.querySelector(".hb-vowels");
+    if (pad && api && api.set_port_value && window.PointerEvent) {
+        var finger = null, queued = 0, x, y;
+        var axis = function(symbol, fraction) {
+            var knob = event.icon.find('.hb-pot[mod-port-symbol="'+symbol+'"]');
+            if (knob.data("enabled") === false || knob[0].classList.contains("disabled")) return;
+            var value = Math.max(0, Math.min(1, fraction));
+            if (value === values[symbol]) return;
+            api.set_port_value(symbol,value);
+            if (values[symbol] !== value) state.update(symbol,value);
+        };
+        var commit = function() {
+            queued = 0;
+            axis("formant_x",x);
+            axis("formant_y",y);
+        };
+        var track = function(e) {
+            if (e.pointerId !== finger) return;
+            var r = pad.getBoundingClientRect();
+            if (!(r.width && r.height)) return;
+            x = (e.clientX-r.left)/r.width;
+            y = (e.clientY-r.top)/r.height;
+            if (!queued) queued = requestAnimationFrame(commit);
+        };
+        pad.classList.add("hb-draggable");
+        pad.onpointerdown = function(e) {
+            if (finger !== null || e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            finger = e.pointerId;
+            pad.setPointerCapture(finger);
+            track(e);
+        };
+        pad.onpointermove = track;
+        pad.onpointerup = function(e) {
+            if (e.pointerId !== finger) return;
+            track(e);
+            if (queued) { cancelAnimationFrame(queued); commit(); }
+            finger = null;
+        };
+        pad.onlostpointercapture = pad.onpointercancel = function(e) {
+            if (e.pointerId !== finger) return;
+            cancelAnimationFrame(queued);
+            queued = 0;
+            finger = null;
+        };
+    }
+    // A symbol has just one real MOD widget, even when two pages use it.
+    var sharedLevels=Array.from(root.querySelectorAll("[data-level]"),function(slot) {
+        var node=root.querySelector('.hb-pot[mod-port-symbol="'+slot.dataset.level+'"]').closest(".hb-dial");
+        var home=document.createComment(slot.dataset.level);
+        var label=node.querySelector("span");
+        var text=label.textContent;
+        node.before(home);
+        return function(mixing) {
+            var anchor=mixing ? slot : home;
+            anchor.parentNode.insertBefore(node,anchor.nextSibling);
+            label.textContent=mixing ? "Level" : text;
+        };
+    });
     root.querySelectorAll("[data-tab]").forEach(function(button) {
         button.onclick = function() {
+            var mixing=button.dataset.tab==="mix";
+            if(mixing!==(root.dataset.view==="mix"))sharedLevels.forEach(function(place){place(mixing);});
             root.dataset.view = button.dataset.tab;
             if (button.dataset.tab==="presets") showSounds();
             refresh();
@@ -677,7 +1342,14 @@ function attachMeter(root,state){
     var categories = tree.querySelector(".hb-categories");
     var branch = tree.querySelector(".hb-branch");
     var items = tree.querySelector(".hb-items");
+    var ratings = JSON.parse(items.dataset.ratings || "{}");
+    var cpu = tree.querySelector(".hb-cpu");
     var mine = "My presets";
+    var originals = tree.querySelector(".hb-original");
+    var originalList = tree.querySelector(".hb-original-list");
+    var search = tree.querySelector(".hb-search");
+    var isOriginal = function(name) { return name.indexOf("Original / ")===0; };
+    function scope(name) { return name===mine ? mine : isOriginal(name) ? "Original" : "Factory"; }
     var folder = "Synth Bass";
     function groupOf(uri) {
         return Object.prototype.hasOwnProperty.call(groups,uri) ? groups[uri] : mine;
@@ -690,46 +1362,83 @@ function attachMeter(root,state){
         bank.value = uri;
         if (bank.value) bank.dispatchEvent(new Event("change",{bubbles:true}));
     }
-    function expand(open) {
-        branch.setAttribute("aria-expanded",String(open));
-        categories.hidden = !open;
+    function expand(which,open) {
+        branch.setAttribute("aria-expanded",String(!which && open));
+        originals.setAttribute("aria-expanded",String(which && open));
+        categories.hidden=which || !open;
+        originalList.hidden=!which || !open;
     }
-    branch.onclick = function() { expand(categories.hidden); };
-    // Follow the bank order in the metadata without reordering MOD's selector.
-    JSON.parse(tree.querySelector(".hb-results").dataset.order).forEach(function(label) {
-        var b=document.createElement("button");
-        b.type="button";
-        b.dataset.folder=label;
-        b.textContent=label;
-        b.appendChild(document.createElement("small"));
-        categories.appendChild(b);
-    });
+    function browse(label) {
+        folder=label;
+        search.value="";
+        items.scrollTop=0;
+        expand(isOriginal(folder),folder!==mine);
+        showSounds();
+    }
+    branch.onclick=function() {
+        if (categories.hidden) browse("Synth Bass");
+        else expand(false,false);
+    };
+    originals.onclick=function() {
+        if (originalList.hidden) browse("Original / Bass");
+        else expand(true,false);
+    };
+    function folders(menu,names) {
+        names.forEach(function(label) {
+            var b=document.createElement("button");
+            b.type="button";
+            b.dataset.folder=label;
+            b.textContent=label.replace(/^Original \/ /,"");
+            b.title="Browse "+label+" without loading a sound.";
+            b.appendChild(document.createElement("small"));
+            menu.appendChild(b);
+        });
+    }
+    folders(categories, JSON.parse(tree.querySelector(".hb-results").dataset.order));
+    folders(originalList, JSON.parse(originalList.dataset.order));
     tree.querySelectorAll("[data-folder]").forEach(function(b) {
-        b.onclick=function() {
-            folder=b.dataset.folder;
-            items.scrollTop=0;
-            showSounds();
-        };
+        b.onclick=function() { browse(b.dataset.folder); };
+    });
+    search.oninput=function() { items.scrollTop=0;showSounds(); };
+    if (cpu) cpu.onchange=search.oninput;
+    ["keydown","keyup","mousedown","pointerdown"].forEach(function(name) {
+        search.addEventListener(name,function(e) { e.stopPropagation(); });
     });
     var collator = new Intl.Collator("en",{numeric:true,sensitivity:"base"});
     function showSounds() {
-        var counts=Object.create(null), total=0, selected=null;
+        var counts=Object.create(null), total=0, originalTotal=0, selected=null;
+        var query=search.value.toLowerCase().trim();
+        if (cpu) cpu.disabled=folder===mine;
+        var filter=cpu && !cpu.disabled && cpu.value;
         items.textContent="";
         Array.prototype.slice.call(bank.options).sort(function(a,b) {
             return collator.compare(a.text,b.text);
         }).forEach(function(opt) {
             if (!opt.value) return;
             var group=groupOf(opt.value);
+            var rating=ratings[opt.value];
+            if (filter && group!==mine && rating!==filter) return;
             counts[group]=(counts[group] || 0)+1;
-            if (group!==mine) total++;
-            if (group!==folder) return;
+            if (isOriginal(group)) originalTotal++;
+            else if (group!==mine) total++;
+            var label=isOriginal(group) ? opt.text.replace(/^Original · /,"") : opt.text;
+            if (query ? scope(group)!==scope(folder) || !label.toLowerCase().includes(query) : group!==folder) return;
             var b=document.createElement("button");
             b.type="button";
             b.title=opt.text;
-            var input = {3:"MIDI",4:"MIDI",6:"CV Gate",7:"CV Trigger"}[opt.value.split(":preset-")[1]];
+            if (rating) {
+                b.dataset.cpu=rating;
+                b.title+=" · Relative CPU load: "+rating+" (ARM emulator)";
+            }
+            var id=opt.value.indexOf(pcPrefix)===0 ? opt.value.slice(pcPrefix.length) : "";
+            if (id!=="" && Number(id)<48) {
+                b.dataset.pc="PC "+id;
+                b.title+=" · MIDI PC "+id+" · 1-based display "+(Number(id)+1);
+            }
+            var input = {6:"CV Gate",7:"CV Trigger"}[id];
             if (input) b.title += " (" + input + ")";
             b.dataset.uri=opt.value;
-            b.appendChild(document.createElement("span")).textContent=opt.text + (input ? " · " + input : "");
+            b.appendChild(document.createElement("span")).textContent=label + (input ? " · " + input : "");
             b.disabled=locked() || opt.disabled;
             b.setAttribute("aria-pressed",String(opt.selected));
             if (opt.selected) selected=b;
@@ -737,14 +1446,16 @@ function attachMeter(root,state){
             items.appendChild(b);
         });
         branch.querySelector("small").textContent=total;
+        originals.querySelector("small").textContent=originalTotal;
         tree.querySelectorAll("[data-folder]").forEach(function(b) {
             b.setAttribute("aria-pressed",String(b.dataset.folder===folder));
             b.querySelector("small").textContent=counts[b.dataset.folder] || 0;
         });
-        tree.querySelector(".hb-results .hb-head span").textContent=folder;
-        tree.querySelector(".hb-results small").textContent=(counts[folder] || 0)+(counts[folder]===1?" sound":" sounds");
+        tree.querySelector(".hb-results .hb-head span").textContent=query ? scope(folder) : folder;
+        tree.querySelector(".hb-results small").textContent=items.children.length+(items.children.length===1?" sound":" sounds");
         if (!items.children.length)
-            items.appendChild(document.createElement("p")).textContent="Save a sound in MOD settings to see it here.";
+            items.appendChild(document.createElement("p")).textContent=query || filter ?
+                "No matching sounds.":"Save a sound in MOD settings to see it here.";
         if (selected && items.clientHeight) {
             var top=selected.offsetTop-items.offsetTop;
             if (top<items.scrollTop || top+selected.offsetHeight>items.scrollTop+items.clientHeight)
@@ -753,8 +1464,13 @@ function attachMeter(root,state){
     }
     function followSelection() {
         if (bank.value) {
+            var scopeBefore=scope(folder);
             folder=groupOf(bank.value);
-            if (folder!==mine) expand(true);
+            if (cpu && folder!==mine && cpu.value!==ratings[bank.value]) cpu.value="";
+            if (scope(folder)!==scopeBefore || !bank.selectedOptions.length ||
+                bank.selectedOptions[0].text.toLowerCase().indexOf(search.value.toLowerCase().trim())<0)
+                search.value="";
+            if (folder!==mine) expand(isOriginal(folder),true);
         }
         showSounds();
     }

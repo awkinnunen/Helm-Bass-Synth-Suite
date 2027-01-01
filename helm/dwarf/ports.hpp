@@ -2,7 +2,7 @@
 #pragma once
 namespace hb {
 constexpr char uri[] = "urn:helm-bass:mod-dwarf:live-fast";
-enum Port { midi, pitch, env, trig, left, right, audio_in, mode, shift, length, env_amp, env_cut, voices, bend, velocity, wave1, wave2, osc2, tune, octave, sub, cross, cut, res, sweep, decay, attack, release, space, level, fade, direct, blend, osc_1_volume, osc_1_transpose, osc_1_tune, osc_1_unison_voices, osc_1_unison_detune, unison_1_harmonize, osc_2_offset, osc_2_unison_voices, osc_2_unison_detune, unison_2_harmonize, sub_waveform, sub_octave, sub_shuffle, noise_volume, osc_feedback_amount, osc_feedback_transpose, osc_feedback_tune, filter_on, filter_drive, keytrack, fil_attack, fil_sustain, fil_release, amp_decay, amp_sustain, legato, portamento_type, portamento, distortion_on, distortion_drive, delay_on, delay_frequency, delay_feedback, delay_dry_wet, reverb_feedback, reverb_damping, filter_lock, synth_fade, filter_style, filter_shelf, filter_blend, distortion_type, distortion_mix, beats_per_minute, arp_on, arp_pattern, arp_octaves, arp_gate, arp_sync, arp_tempo, arp_frequency, stutter_on, stutter_softness, stutter_sync, stutter_tempo, stutter_frequency, stutter_resample_sync, stutter_resample_tempo, stutter_resample_frequency, mod_attack, mod_decay, mod_sustain, mod_release, mono_lfo_1_waveform, mono_lfo_1_amplitude, mono_lfo_1_sync, mono_lfo_1_tempo, mono_lfo_1_frequency, mono_lfo_1_retrigger, mono_lfo_2_waveform, mono_lfo_2_amplitude, mono_lfo_2_sync, mono_lfo_2_tempo, mono_lfo_2_frequency, mono_lfo_2_retrigger, poly_lfo_waveform, poly_lfo_amplitude, poly_lfo_sync, poly_lfo_tempo, poly_lfo_frequency, num_steps, step_smoothing, step_sequencer_retrigger, step_sequencer_sync, step_sequencer_tempo, step_frequency, step_seq_00, step_seq_01, step_seq_02, step_seq_03, step_seq_04, step_seq_05, step_seq_06, step_seq_07, step_seq_08, step_seq_09, step_seq_10, step_seq_11, step_seq_12, step_seq_13, step_seq_14, step_seq_15, step_seq_16, step_seq_17, step_seq_18, step_seq_19, step_seq_20, step_seq_21, step_seq_22, step_seq_23, step_seq_24, step_seq_25, step_seq_26, step_seq_27, step_seq_28, step_seq_29, step_seq_30, step_seq_31, mx_cut_lfo1, mx_cut_lfo2, mx_cut_poly, mx_cut_mod, mx_cut_steps, mx_res_lfo1, mx_res_lfo2, mx_res_poly, mx_res_mod, mx_res_steps, mx_pitch_lfo1, mx_pitch_lfo2, mx_pitch_poly, mx_pitch_mod, mx_pitch_steps, mx_cross_lfo1, mx_cross_lfo2, mx_cross_poly, mx_cross_mod, mx_cross_steps, clock_source, host_bpm, clock_monitor, delay_sync, delay_tempo, morph_mode, morph_freeze, morph_octave, morph_delay, morph_start, morph_amount, morph_time, morph_curve, morph_env, morph_phase, morph_split, morph_partials, morph_balance, morph_tilt, morph_monitor, view, count };
+enum Port { midi, pitch, env, trig, left, right, audio_in, mode, shift, length, env_amp, env_cut, voices, bend, velocity, wave1, wave2, osc2, tune, octave, sub, cross, cut, res, sweep, decay, attack, release, space, level, fade, direct, blend, osc_1_volume, osc_1_transpose, osc_1_tune, osc_1_unison_voices, osc_1_unison_detune, unison_1_harmonize, osc_2_offset, osc_2_unison_voices, osc_2_unison_detune, unison_2_harmonize, sub_waveform, sub_octave, sub_shuffle, noise_volume, osc_feedback_amount, osc_feedback_transpose, osc_feedback_tune, filter_on, filter_drive, keytrack, fil_attack, fil_sustain, fil_release, amp_decay, amp_sustain, legato, portamento_type, portamento, distortion_on, distortion_drive, delay_on, delay_frequency, delay_feedback, delay_dry_wet, reverb_feedback, reverb_damping, filter_lock, synth_fade, filter_style, filter_shelf, filter_blend, distortion_type, distortion_mix, beats_per_minute, arp_on, arp_pattern, arp_octaves, arp_gate, arp_sync, arp_tempo, arp_frequency, stutter_on, stutter_softness, stutter_sync, stutter_tempo, stutter_frequency, stutter_resample_sync, stutter_resample_tempo, stutter_resample_frequency, mod_attack, mod_decay, mod_sustain, mod_release, mono_lfo_1_waveform, mono_lfo_1_amplitude, mono_lfo_1_sync, mono_lfo_1_tempo, mono_lfo_1_frequency, mono_lfo_1_retrigger, mono_lfo_2_waveform, mono_lfo_2_amplitude, mono_lfo_2_sync, mono_lfo_2_tempo, mono_lfo_2_frequency, mono_lfo_2_retrigger, poly_lfo_waveform, poly_lfo_amplitude, poly_lfo_sync, poly_lfo_tempo, poly_lfo_frequency, num_steps, step_smoothing, step_sequencer_retrigger, step_sequencer_sync, step_sequencer_tempo, step_frequency, step_seq_00, step_seq_01, step_seq_02, step_seq_03, step_seq_04, step_seq_05, step_seq_06, step_seq_07, step_seq_08, step_seq_09, step_seq_10, step_seq_11, step_seq_12, step_seq_13, step_seq_14, step_seq_15, step_seq_16, step_seq_17, step_seq_18, step_seq_19, step_seq_20, step_seq_21, step_seq_22, step_seq_23, step_seq_24, step_seq_25, step_seq_26, step_seq_27, step_seq_28, step_seq_29, step_seq_30, step_seq_31, mx_cut_lfo1, mx_cut_lfo2, mx_cut_poly, mx_cut_mod, mx_cut_steps, mx_res_lfo1, mx_res_lfo2, mx_res_poly, mx_res_mod, mx_res_steps, mx_pitch_lfo1, mx_pitch_lfo2, mx_pitch_poly, mx_pitch_mod, mx_pitch_steps, mx_cross_lfo1, mx_cross_lfo2, mx_cross_poly, mx_cross_mod, mx_cross_steps, clock_source, host_bpm, clock_monitor, delay_sync, delay_tempo, morph_mode, morph_freeze, morph_octave, morph_delay, morph_start, morph_amount, morph_time, morph_curve, morph_env, morph_phase, morph_split, morph_partials, morph_balance, morph_tilt, morph_monitor, view, pc_channel, pc_monitor, formant_on, formant_x, formant_y, route_1_source, route_1_target, route_1_depth, route_2_source, route_2_target, route_2_depth, route_3_source, route_3_target, route_3_depth, route_4_source, route_4_target, route_4_depth, route_5_source, route_5_target, route_5_depth, route_6_source, route_6_target, route_6_depth, route_7_source, route_7_target, route_7_depth, route_8_source, route_8_target, route_8_depth, osc_1_pan, osc_2_pan, sub_pan, noise_pan, bass_pan, unison_width, arp_pan, stereo_width, ping_pong, bass_level, mono_bass, mono_lfo_3_waveform, mono_lfo_3_amplitude, mono_lfo_3_sync, mono_lfo_3_tempo, mono_lfo_3_frequency, mono_lfo_3_retrigger, wt_1_position, wt_2_position, sf_on, sf_mask_lo, sf_mask_hi, sf_policy, sf_root, sf_scale, count };
 struct Range { float lo, hi, def; };
 constexpr Range ranges[] = {
     {0, 3, 3}, // mode
@@ -10,23 +10,23 @@ constexpr Range ranges[] = {
     {5, 3000, 240}, // length
     {0, 1, 0.5}, // env_amp
     {-72, 72, 0}, // env_cut
-    {1, 8, 1}, // voices
-    {1, 24, 2}, // bend
+    {1, 20, 1}, // voices
+    {0, 24, 2}, // bend
     {-1, 1, 0.65}, // velocity
-    {0, 10, 4}, // wave1
-    {0, 10, 2}, // wave2
+    {0, 14, 4}, // wave1
+    {0, 14, 2}, // wave2
     {0, 1, 0.32}, // osc2
     {-100, 100, 4}, // tune
     {-2, 2, 0}, // octave
     {0, 1, 0.15}, // sub
     {0, 1, 0}, // cross
-    {28, 127, 74}, // cut
+    {0, 127, 74}, // cut
     {0, 1, 0.24}, // res
-    {-72, 72, 24}, // sweep
-    {10, 4000, 230}, // decay
-    {0, 3000, 0}, // attack
-    {0, 4000, 110}, // release
-    {0, 0.7, 0}, // space
+    {-128, 128, 24}, // sweep
+    {0, 16000, 230}, // decay
+    {0, 16000, 0}, // attack
+    {0, 16000, 110}, // release
+    {0, 1, 0}, // space
     {0, 1, 0.42}, // level
     {0, 60, 10}, // fade
     {0, 3, 1}, // direct
@@ -51,23 +51,23 @@ constexpr Range ranges[] = {
     {0, 1, 1}, // filter_on
     {-12, 20, 0}, // filter_drive
     {-1, 1, 0}, // keytrack
-    {0, 4000, 0}, // fil_attack
+    {0, 16000, 0}, // fil_attack
     {0, 1, 0}, // fil_sustain
-    {0, 4000, 2250}, // fil_release
-    {0, 4000, 2250}, // amp_decay
+    {0, 16000, 2250}, // fil_release
+    {0, 16000, 2250}, // amp_decay
     {0, 1, 1}, // amp_sustain
     {0, 1, 0}, // legato
     {0, 2, 0}, // portamento_type
     {1.953125, 500, 7.8125}, // portamento
     {0, 1, 0}, // distortion_on
-    {-30, 30, 0}, // distortion_drive
+    {-30, 72, 0}, // distortion_drive
     {0, 1, 0}, // delay_on
     {31.25, 4000, 250}, // delay_frequency
     {-0.98, 0.98, 0.4}, // delay_feedback
     {0, 1, 0.5}, // delay_dry_wet
     {0.8, 0.999, 0.9}, // reverb_feedback
     {0, 1, 0.5}, // reverb_damping
-    {0, 1, 0}, // filter_lock
+    {0, 2, 0}, // filter_lock
     {0, 10, 0}, // synth_fade
     {0, 2, 0}, // filter_style
     {0, 2, 0}, // filter_shelf
@@ -86,7 +86,7 @@ constexpr Range ranges[] = {
     {0, 1, 0.2}, // stutter_softness
     {0, 3, 1}, // stutter_sync
     {0, 5, 3}, // stutter_tempo
-    {1, 128, 8}, // stutter_frequency
+    {0.0078125, 128, 8}, // stutter_frequency
     {0, 3, 1}, // stutter_resample_sync
     {0, 11, 7}, // stutter_resample_tempo
     {0.0078125, 16, 2}, // stutter_resample_frequency
@@ -99,13 +99,13 @@ constexpr Range ranges[] = {
     {0, 3, 1}, // mono_lfo_1_sync
     {0, 11, 6}, // mono_lfo_1_tempo
     {0.0078125, 64, 2}, // mono_lfo_1_frequency
-    {0, 1, 0}, // mono_lfo_1_retrigger
+    {0, 2, 0}, // mono_lfo_1_retrigger
     {0, 12, 0}, // mono_lfo_2_waveform
     {-1, 1, 1}, // mono_lfo_2_amplitude
     {0, 3, 1}, // mono_lfo_2_sync
     {0, 11, 7}, // mono_lfo_2_tempo
     {0.0078125, 64, 2}, // mono_lfo_2_frequency
-    {0, 1, 0}, // mono_lfo_2_retrigger
+    {0, 2, 0}, // mono_lfo_2_retrigger
     {0, 12, 0}, // poly_lfo_waveform
     {-1, 1, 1}, // poly_lfo_amplitude
     {0, 3, 1}, // poly_lfo_sync
@@ -113,7 +113,7 @@ constexpr Range ranges[] = {
     {0.0078125, 64, 2}, // poly_lfo_frequency
     {1, 32, 8}, // num_steps
     {0, 500, 0}, // step_smoothing
-    {0, 1, 1}, // step_sequencer_retrigger
+    {0, 2, 1}, // step_sequencer_retrigger
     {0, 3, 1}, // step_sequencer_sync
     {0, 11, 9}, // step_sequencer_tempo
     {0.03125, 64, 4}, // step_frequency
@@ -190,6 +190,60 @@ constexpr Range ranges[] = {
     {-3, 3, 0}, // morph_tilt
     {-1, 100, -1}, // morph_monitor
     {0, 0, 0}, // view
+    {0, 17, 0}, // pc_channel
+    {-1, 47, -1}, // pc_monitor
+    {0, 1, 0}, // formant_on
+    {0, 1, 0.5}, // formant_x
+    {0, 1, 0.5}, // formant_y
+    {0, 12, 0}, // route_1_source
+    {0, 61, 0}, // route_1_target
+    {-100, 100, 0}, // route_1_depth
+    {0, 12, 0}, // route_2_source
+    {0, 61, 0}, // route_2_target
+    {-100, 100, 0}, // route_2_depth
+    {0, 12, 0}, // route_3_source
+    {0, 61, 0}, // route_3_target
+    {-100, 100, 0}, // route_3_depth
+    {0, 12, 0}, // route_4_source
+    {0, 61, 0}, // route_4_target
+    {-100, 100, 0}, // route_4_depth
+    {0, 12, 0}, // route_5_source
+    {0, 61, 0}, // route_5_target
+    {-100, 100, 0}, // route_5_depth
+    {0, 12, 0}, // route_6_source
+    {0, 61, 0}, // route_6_target
+    {-100, 100, 0}, // route_6_depth
+    {0, 12, 0}, // route_7_source
+    {0, 61, 0}, // route_7_target
+    {-100, 100, 0}, // route_7_depth
+    {0, 12, 0}, // route_8_source
+    {0, 61, 0}, // route_8_target
+    {-100, 100, 0}, // route_8_depth
+    {-100, 100, 0}, // osc_1_pan
+    {-100, 100, 0}, // osc_2_pan
+    {-100, 100, 0}, // sub_pan
+    {-100, 100, 0}, // noise_pan
+    {-100, 100, 0}, // bass_pan
+    {0, 100, 0}, // unison_width
+    {-100, 100, 0}, // arp_pan
+    {0, 200, 100}, // stereo_width
+    {0, 100, 0}, // ping_pong
+    {0, 1, 1}, // bass_level
+    {0, 300, 0}, // mono_bass
+    {0, 12, 11}, // mono_lfo_3_waveform
+    {-1, 1, 1}, // mono_lfo_3_amplitude
+    {0, 4, 4}, // mono_lfo_3_sync
+    {0, 11, 8}, // mono_lfo_3_tempo
+    {0.0078125, 64, 2}, // mono_lfo_3_frequency
+    {0, 1, 1}, // mono_lfo_3_retrigger
+    {0, 1, 0.5}, // wt_1_position
+    {0, 1, 0.5}, // wt_2_position
+    {0, 1, 0}, // sf_on
+    {0, 65535, 43690}, // sf_mask_lo
+    {0, 65535, 43690}, // sf_mask_hi
+    {0, 2, 0}, // sf_policy
+    {0, 11, 0}, // sf_root
+    {0, 12, 0}, // sf_scale
 };
 }
 
@@ -317,4 +371,83 @@ constexpr MotionPort motion_ports[] = {
     {"step_seq_30",false},
     {"step_seq_31",false},
 };
+}
+namespace hb {
+constexpr const char* routeSources[] = {
+    "mono_lfo_1",
+    "mono_lfo_2",
+    "poly_lfo",
+    "mod_envelope",
+    "fil_envelope",
+    "amp_envelope",
+    "step_sequencer",
+    "velocity",
+    "mod_wheel",
+    "aftertouch",
+    "env",
+};
+constexpr const char* routeTargets[] = {
+    "formant_x",
+    "formant_y",
+    "cutoff",
+    "resonance",
+    "filter_blend",
+    "fil_env_depth",
+    "fil_attack",
+    "fil_decay",
+    "fil_sustain",
+    "cross_modulation",
+    "osc_1_volume",
+    "osc_1_transpose",
+    "osc_1_tune",
+    "osc_1_waveform",
+    "osc_1_unison_detune",
+    "osc_1_unison_voices",
+    "osc_2_volume",
+    "osc_2_transpose",
+    "osc_2_tune",
+    "osc_2_waveform",
+    "osc_2_unison_detune",
+    "osc_2_unison_voices",
+    "sub_volume",
+    "sub_shuffle",
+    "noise_volume",
+    "osc_feedback_amount",
+    "osc_feedback_transpose",
+    "osc_feedback_tune",
+    "portamento",
+    "mono_lfo_1_frequency",
+    "mono_lfo_1_amplitude",
+    "mono_lfo_1_waveform",
+    "mono_lfo_1_tempo",
+    "mono_lfo_2_frequency",
+    "mono_lfo_2_amplitude",
+    "mono_lfo_2_waveform",
+    "mono_lfo_2_tempo",
+    "poly_lfo_frequency",
+    "poly_lfo_amplitude",
+    "poly_lfo_waveform",
+    "poly_lfo_tempo",
+    "arp_octaves",
+    "arp_pattern",
+    "arp_tempo",
+    "stutter_frequency",
+    "delay_frequency",
+    "delay_feedback",
+    "delay_dry_wet",
+    "distortion_drive",
+    "osc_1_pan",
+    "osc_2_pan",
+    "sub_pan",
+    "noise_pan",
+    "bass_pan",
+    "unison_width",
+    "arp_pan",
+    "stereo_width",
+    "ping_pong",
+    "bass_level",
+};
+constexpr int routeOrder[] = {4, 7, 3, 5, 2, 9};
+constexpr float routeSpans[] = {1.0f, 1.0f, 128.0f, 1.0f, 2.0f, 128.0f, 4.0f, 4.0f, 1.0f, 0.5f, 1.0f, 96.0f, 2.0f, 10.0f, 100.0f, 14.0f, 1.0f, 96.0f, 2.0f, 10.0f, 100.0f, 14.0f, 1.0f, 1.0f, 1.0f, 2.0f, 48.0f, 2.0f, 8.0f, 13.0f, 2.0f, 12.0f, 11.0f, 13.0f, 2.0f, 12.0f, 11.0f, 13.0f, 2.0f, 12.0f, 11.0f, 3.0f, 4.0f, 11.0f, 14.0f, 7.0f, 1.0f, 1.0f, 60.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 1.0f};
+constexpr int routeCount = 8;
 }

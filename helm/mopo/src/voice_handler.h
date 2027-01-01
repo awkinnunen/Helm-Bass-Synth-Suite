@@ -47,6 +47,7 @@ namespace mopo {
       };
 
       Voice(Processor* voice);
+      bool extended = false;
       virtual ~Voice();
 
       Processor* processor() { return processor_; }
@@ -210,7 +211,7 @@ namespace mopo {
       std::map<Output*, Output*> accumulated_outputs_;
       const Output* voice_killer_;
       mopo_float last_played_note_;
-      int last_num_voices_;
+      int last_num_voices_ = 0;
 
       Output voice_event_;
       Output note_;
@@ -224,6 +225,7 @@ namespace mopo {
       CircularQueue<Voice*> all_voices_;
 
       CircularQueue<Voice*> free_voices_;
+      CircularQueue<Voice*> extended_voices_;
       CircularQueue<Voice*> active_voices_;
 
       ProcessorRouter voice_router_;

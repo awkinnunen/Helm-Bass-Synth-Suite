@@ -85,7 +85,7 @@ namespace mopo {
       mopo_float velocity_[128]{};
       int channel_[128]{};
       int next_channel_ = 0;
-      int direction_ = 1;
+      int direction_ = 1, panDirection_ = -1;
       unsigned rng_ = 1;
       CircularQueue<mopo_float> pressed_notes_;
       CircularQueue<mopo_float> sustained_notes_;

@@ -39,6 +39,26 @@ namespace mopo {
         memory_[offset_] = sample;
       }
 
+      // Fixed read-before-push delay. Process consecutive samples up to
+      // either wrap point. Source and destination may overlap for short
+      // delays, so each span must read and write one sample at a time.
+      template<class ProcessSpan>
+      inline void processFixedDelay(int period, int frames, ProcessSpan process) {
+        const unsigned int size = size_;
+        const unsigned int mask = bitmask_;
+        unsigned int read = (offset_ - period) & mask;
+        unsigned int write = (offset_ + 1u) & mask;
+        for (int first = 0; first < frames; ) {
+          const int available = static_cast<int>(size - std::max(read, write));
+          const int count = std::min(frames - first, available);
+          process(first, count, memory_ + read, memory_ + write);
+          read = (read + count) & mask;
+          write = (write + count) & mask;
+          first += count;
+        }
+        offset_ = (write - 1u) & mask;
+      }
+
       void pushBlock(const mopo_float* samples, int num) {
         int next_offset = (offset_ + num) & bitmask_;
         if (next_offset < offset_) {

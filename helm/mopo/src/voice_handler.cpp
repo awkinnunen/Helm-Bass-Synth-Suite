@@ -41,6 +41,7 @@ namespace mopo {
     pressed_notes_.reserve(MIDI_SIZE);
     all_voices_.reserve(MAX_POLYPHONY);
     free_voices_.reserve(MAX_POLYPHONY);
+    extended_voices_.reserve(MAX_POLYPHONY);
     active_voices_.reserve(MAX_POLYPHONY);
 
     setPolyphony(polyphony);
@@ -105,6 +106,7 @@ namespace mopo {
 
   void VoiceHandler::accumulateOutputs() {
     for (auto& output : accumulated_outputs_) {
+      if (!output.first->owner->enabled()) continue;
       int buffer_size = output.first->owner->getBufferSize();
       mopo_float* dest = output.second->buffer;
       const mopo_float* source = output.first->buffer;
@@ -160,7 +162,7 @@ namespace mopo {
       // Remove voice if the right processor has a full silent buffer.
       if (voice_killer_ && voice->state().event != kVoiceOn &&
           utils::isSilent(voice_killer_->buffer, buffer_size_)) {
-        free_voices_.push_back(voice);
+        (voice->extended ? extended_voices_ : free_voices_).push_back(voice);
         iter = active_voices_.erase(iter);
       }
       else
@@ -230,6 +232,12 @@ namespace mopo {
       free_voices_.pop_front();
       return voice;
     }
+
+    // Leave the original 8 + 1 release voices in their original rotation.
+    // Read the new polyphony here too, before a frame-zero chord arrives.
+    if (!free_voices_.size() && extended_voices_.size() &&
+        input(kPolyphony)->at(0) > 8)
+      return extended_voices_.pop_front();
 
     // Next check released voices.
     for (auto iter = active_voices_.begin(); iter != active_voices_.end(); ++iter) {
@@ -358,7 +366,10 @@ namespace mopo {
     while (all_voices_.size() < polyphony) {
       Voice* new_voice = createVoice();
       all_voices_.push_back(new_voice);
-      active_voices_.push_back(new_voice);
+      // Preallocate extended MIDI polyphony without processing silent
+      // voices on startup or advancing the legacy oscillators' random state.
+      new_voice->extended = all_voices_.size() > 9;
+      (new_voice->extended ? extended_voices_ : active_voices_).push_back(new_voice);
     }
 
     int num_voices_to_kill = active_voices_.size() - polyphony;

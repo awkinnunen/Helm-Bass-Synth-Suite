@@ -20,5 +20,5 @@ for i,s in enumerate(snapshots):
         ports=sorted(g.objects(uri,lv.port),key=lambda p:int(g.value(p,lv['index'])))
         settings=s['data'][key]['ports']
         data.extend(settings.get(str(g.value(p,lv.symbol)),0) for p in ports[int(key=='helm_bass'):])
-    assert len(data)==224
+    assert len(data)==285
     (directory/f'{i}.txt').write_text(' '.join(map(str,data)))

@@ -23,12 +23,14 @@
 #include "helm_module.h"
 #include "bass_morph.h"
 #include "bass_display.h"
+#include "stereo_mix.h"
 
 #include <vector>
 
 namespace mopo {
   // Owned per engine. The LV2 wrapper renders blocks of at most 64 frames in Live mode.
   struct BassFrame {
+    StereoMix stereo;
     BassMorph morph;
     BassDisplay monitor;
     bool routed = false;
@@ -62,6 +64,7 @@ namespace mopo {
   class HelmVoiceHandler : public virtual VoiceHandler, public virtual HelmModule {
     public:
       BassFrame live;
+      Output* sideChannel = nullptr;
       HelmVoiceHandler(Output* beats_per_second);
       virtual ~HelmVoiceHandler() { } // Should probably delete things.
 
@@ -105,6 +108,11 @@ namespace mopo {
       Envelope* amplitude_envelope_;
       Processor* amplitude_;
       SimpleDelay* osc_feedback_;
+      SimpleDelay* side_feedback_ = nullptr;
+      Processor* side_input_ = nullptr;
+      Processor* side_out_ = nullptr;
+      Processor* stereo_processors_[5]{};
+      bool running_side_=true;
 
       TriggerCombiner* env_trigger_;
       Envelope* extra_envelope_;
@@ -118,6 +126,7 @@ namespace mopo {
       HelmLfo* poly_lfo_;
 
       Multiply* output_;
+      Multiply* diff_;
 
       output_map poly_readouts_;
   };

@@ -13,7 +13,8 @@ gui.mkdir(exist_ok=True)
 here = Path(__file__).parent
 uri = "urn:helm-bass:mod-dwarf:live-fast"
 graph = Graph()
-for path in ("manifest.ttl", "helm.ttl", "presets.ttl", "default.ttl"):
+for path in ("manifest.ttl", "helm.ttl", "presets.ttl", "default.ttl",
+             *sorted(p.name for p in bundle.glob("original-*.ttl"))):
     graph.parse((bundle / path).as_posix(), format="turtle")
 lv2 = Namespace("http://lv2plug.in/ns/lv2core#")
 ps = Namespace("http://lv2plug.in/ns/ext/presets#")
@@ -29,13 +30,15 @@ for obj in graph.objects(URIRef(uri), lv2.port):
                          ranges={k:float(graph.value(obj, lv2[k])) for k in ("minimum","maximum","default")},
                          properties=[str(p).split("#")[-1] for p in graph.objects(obj,lv2.portProperty)],
                          units={}, designation=str(graph.value(obj,lv2.designation) or ""), comment="")
-outputs = [ports.pop("clock_monitor"), ports.pop("morph_monitor")]
+outputs = [ports.pop(k) for k in ("clock_monitor","morph_monitor","pc_monitor")]
 host_input = ports.pop("host_bpm")
 groups = {}
 presets = []
 for obj in graph.subjects(lv2.appliesTo, URIRef(uri)):
     group = graph.value(graph.value(obj, ps.bank), RDFS.label)
     assert group
+    if str(group)=="Original":
+        group="Original / "+str(graph.value(obj,RDFS.comment)).split(" / ")[0]
     groups[str(obj)] = str(group)
     presets.append(dict(uri=str(obj), label=str(graph.value(obj,RDFS.label)),
                         values={str(graph.value(p,lv2.symbol)):float(graph.value(p,ps.value))
@@ -45,11 +48,33 @@ Path("panel-data.json").write_text(json.dumps(dict(ports=list(ports.values())+[h
 used = set()
 
 
+# Bind the visible controls to the same ordered destinations as the DSP.
+# Internal engine names sometimes differ from their LV2 counterparts.
+sys.path.insert(0,str(here.parent/'dwarf'))
+from original import TARGETS, SOURCES
+# The optional controls are routed outside the original Helm engine.
+SOURCES = SOURCES + [('mono_lfo_3', 'LFO 3')]
+TARGETS = TARGETS + [(f'wt_{n}_position', f'WT {n} position', 1) for n in (1, 2)]
+alias = dict(cutoff='cut', resonance='res', fil_env_depth='sweep', fil_decay='decay',
+             cross_modulation='cross', osc_1_waveform='wave1', osc_2_waveform='wave2',
+             osc_2_volume='osc2', osc_2_transpose='osc_2_offset', osc_2_tune='tune',
+             sub_volume='sub')
+targets = {alias.get(key,key):i for i,(key,_,_) in enumerate(TARGETS,1)}
+assert len(targets)==len(TARGETS) and targets.keys()<=ports.keys()
+for suffix,items in [('source', SOURCES), ('target', TARGETS)]:
+    points=ports['route_1_'+suffix]['scalePoints']
+    assert [(p['value'],p['label']) for p in points[1:]]==[(i,s[1]) for i,s in enumerate(items,1)]
+lfo_sources = (1, 2, 12, 3)
+graph_sources = {'amp':6, 'fil':5, 'mod':4, 'pattern':7, 'env':11, 'mono_lfo_3':12,
+                 **{key:n for n,(key,_) in enumerate(SOURCES[:3],1)}}
+
+
 def control(key):
     assert key not in used, key
     used.add(key)
     title = escape(ports[key]["name"])
-    return f'mod-role="input-control-port" mod-port-symbol="{key}" aria-label="{title}" title="{title}"'
+    route=f' data-destination="{targets[key]}"' if key in targets else ''
+    return f'mod-role="input-control-port"{route} mod-port-symbol="{key}" aria-label="{title}" title="{title}"'
 
 
 def select(key):
@@ -75,8 +100,29 @@ def row(*items):
     return '<div class="hb-row">' + "".join(knob(*i) for i in items) + '</div>'
 
 
-def plot(name, label):
-    return f'<canvas class="hb-graph" data-plot="{name}" width="720" height="122" aria-label="{label}"></canvas>'
+def plot(name, label, small=False):
+    role=''
+    if name in graph_sources and not small:
+        src=graph_sources[name]
+        role=f' data-source="{src}" role="button" tabindex="0" aria-pressed="false"'
+        label='Route '+SOURCES[src-1][1]
+    return f'<canvas class="hb-graph"{role} data-plot="{name}" width="720" height="122" aria-label="{label}"></canvas>'
+
+
+def source_button(index):
+    key, label = SOURCES[index-1]
+    short = {'Envelope CV':'Env CV','Mod wheel':'Wheel'}.get(label,label)
+    inside = f'<span>{short}</span>'
+    if index in lfo_sources:
+        inside+=f'<small></small>'+plot(key,label+' waveform',True)
+    return (f'<button type="button" data-source="{index}" aria-pressed="false" '
+            f'aria-label="Route {label}" title="Drag {label} onto a control, or select it and then choose a destination.">{inside}</button>')
+
+
+rack = ('<div class="hb-sources" role="group" aria-label="Modulation sources">'
+        + ''.join(source_button(i) for i in lfo_sources)
+        + '<div class="hb-triggers">'+''.join(source_button(i) for i in (6,5,4,7,11,8,9,10))
+        + '</div></div>')
 
 
 def section(label, content, category="", side="", group=""):
@@ -105,9 +151,12 @@ def grid(columns, *items):
     return f'<div class="hb-grid" style="grid-template-columns:{columns}">' + "".join(items) + '</div>'
 
 
+preview = (here / 'wt-preview.json').read_text().strip()
+assert [len(bank) for bank in json.loads(preview)] == [8] * 4
 synth = grid("5fr 4fr",
-    section("Oscillators", '<div class="hb-waves">'+osc("1")+osc("2")+'</div>' +
-            row(("osc_1_volume","Level 1"),("osc2","Level 2"),("tune","Tune 2 ct"),("sub","Sub"),("cross","Cross mod"))),
+    section("Oscillators", f'<div class="hb-waves" data-curves="{escape(preview)}">'+osc("1")+osc("2")+'</div>' +
+            row(("osc_1_volume","Level 1"),("wt_1_position","WT Pos 1"),
+                ("osc2","Level 2"),("wt_2_position","WT Pos 2"),("tune","Tune 2 ct"),("sub","Sub"),("cross","Cross"))),
     section("Filter", plot("filter","Filter shape") + row(("cut","Cutoff"),("res","Res"),
             ("filter_drive","Drive"),("sweep","Sweep"),("filter_blend","LP·BP·HP")), "hb-amber hb-filter",
             select("filter_style")+select("filter_shelf")+select("filter_on")))
@@ -130,21 +179,38 @@ voices += grid("3fr 3fr 3fr",
     section("Articulation",choices(("Legato","legato"),("Glide","portamento_type")) +
         row(("keytrack","Key track"),("portamento","Glide ms"))))
 
-live = grid("4fr 3fr 3fr",
+live = grid("1fr 1fr",
     section("JT Live",plot("fade","Bass to synth transition") +
         row(("direct","Attack level"),("fade","Fade ms"),("blend","Keep bass")),side=pair("Filter lock","filter_lock"),group="live"),
+    section("Envelope CV",plot("env","CV level response")+
+        row(("env_amp","To level"),("env_cut","To cut st"))))
+live += grid("1fr 1fr",
     section("CV input",plot("cv","Trigger length")+
         row(("shift","Pitch st"),("length","Pulse ms")), "hb-amber",group="cv"),
     section("MIDI",plot("midi","Bend range")+
         row(("voices","Voices"),("bend","Bend st"),("velocity","Velocity")),group="midi"))
-live += grid("3fr 4fr 3fr",
-    section("Envelope CV",plot("env","CV level response")+
-        row(("env_amp","To level"),("env_cut","To cut st"))),
+
+def channel(label, gain, pan):
+    # Reuse the host's bound level controls when the mixer is visible.
+    level = knob(gain,"Level") if gain=="bass_level" else f'<i hidden data-level="{gain}"></i>'
+    meter = (f'<div class="hb-stagepan" data-pan="{pan}" title="Base position before modulation. '
+             'Turn Pan left or right to move the source."><span>L</span><i></i><span>R</span></div>')
+    return section(label,meter+'<div class="hb-row">'+level+knob(pan,"Pan")+'</div>',
+                   "hb-channel", group=("live" if gain=="bass_level" else ""))
+
+mix = grid("repeat(5,minmax(0,1fr))",
+    channel("OSC 1","osc_1_volume","osc_1_pan"),channel("OSC 2","osc2","osc_2_pan"),
+    channel("Sub","sub","sub_pan"),channel("Noise","noise_volume","noise_pan"),
+    channel("JT Bass","bass_level","bass_pan"))
+mix += grid("4fr 2.2fr 4fr",
     section("Delay",choices(("Sync","delay_sync"),("Division","delay_tempo"))+
-        row(("delay_frequency","Time ms"),("delay_feedback","Feedback"),("delay_dry_wet","Mix")),
+        row(("delay_frequency","Time ms"),("delay_feedback","Feedback"),("delay_dry_wet","Mix"),("ping_pong","Ping pong")),
         "hb-amber",select("delay_on")),
     section("Reverb",plot("verb","Reverb envelope")+
-        row(("reverb_feedback","Feedback"),("reverb_damping","Damping"))))
+        row(("reverb_feedback","Feedback"),("reverb_damping","Damping"))),
+    section("Stereo",'<div class="hb-image" title="Stereo width after the shared effects. At zero both outputs carry the same signal.">'+
+        '<span>L</span><i></i><span>R</span></div>'+
+        row(("unison_width","Unison %"),("arp_pan","Arp pan"),("stereo_width","Width %"),("mono_bass","Mono Hz"))))
 
 def timing(key):
     return choices(("Sync",key+"_sync"),("Division",key+"_tempo"))
@@ -156,8 +222,8 @@ def lfo(key,label):
                    plot(key,"Waveform"),"hb-lfo",select(key+"_waveform")+reset)
 
 
-motion = grid("1fr 1fr",lfo("mono_lfo_1","LFO 1"),lfo("mono_lfo_2","LFO 2"))
-motion += grid("1fr 1fr",lfo("poly_lfo","Poly LFO"),
+motion = grid("1fr 1fr 174px",
+    *(lfo(*SOURCES[i-1]) for i in lfo_sources),
     section("Mod envelope",plot("mod","Mod ADSR")+
             row(("mod_attack","Attack ms"),("mod_decay","Decay ms"),
                 ("mod_sustain","Sustain"),("mod_release","Release ms")),"hb-amber"))
@@ -176,8 +242,14 @@ steps = '<div class="hb-step-grid"><div class="hb-step-clock">' + \
                         ("Reset","step_sequencer_retrigger"))+'</div>'+ \
         row(("step_frequency","Rate Hz"),("num_steps","Length"),("step_smoothing","Smooth ms"))+ \
         plot("pattern","Sequence")+'</div>'
+steps += ('<div class="hb-static">' + pair("Static / Follow", "sf_on") + pair("Mode", "sf_policy") +
+          pair("Root", "sf_root") + pair("Scale", "sf_scale") +
+          '<button type="button" class="hb-setup" title="Set Input to JT Live, pitch shift to +24, oscillator 1 pitch to +11 and the Steps pitch depth to +24.">Set JT pitch</button>' +
+          '<div hidden>' + knob("sf_mask_lo","") + knob("sf_mask_hi","") + '</div></div>')
 for start in range(0,32,8):
-    steps += row(*[(f"step_seq_{i:02d}",str(i+1).zfill(2)) for i in range(start,start+8)])
+    steps += row(*[(f"step_seq_{i:02d}",
+                    f'<button type="button" data-follow="{i}">{i+1:02d} <b></b></button>')
+                   for i in range(start,start+8)])
 steps += '</div>'
 
 rhythm = grid("2fr 5fr",
@@ -216,21 +288,48 @@ morph += grid("6fr 4fr",
         '<div class="hb-phase-note">Align the bass cycle<br>with Osc 1. Turn to<br>shift the phase.</div></div>',
         "hb-amber hb-phase",'<small class="hb-form"></small>',"waveform"))
 
+# Separate assignable X and Y ports. The vowel diagram indicates the base
+# position, independently of any per-voice motion added by the routes.
+routes = '<div class="hb-part hb-cables"><div class="hb-cable hb-titles"><b>#</b><b>Source</b><b>Destination</b><b>Depth %</b></div>'
+for slot in range(1,9):
+    prefix=f"route_{slot}_"
+    routes += (f'<div class="hb-cable" data-slot="{slot}"><b>{slot:02d}</b>'+
+               select(prefix+"source")+select(prefix+"target")+knob(prefix+"depth","")+'</div>')
+routes += '</div>'
+routes += section("Formant", """
+    <div class="hb-vowels" title="Base position before modulation. X moves left to right. Y moves from top to bottom.">
+      <b>A</b><b>O</b><b>I</b><b>E</b><i></i>
+    </div>""" + row(("formant_x","X"),("formant_y","Y")) +
+    '<p>Drag the dot, assign X and Y to MIDI, or route a source to either axis.</p>',
+    "hb-amber hb-vocal",select("formant_on"))
+
 preferred = ["Synth Bass", "Rhythmic", "Lead Synth", "Pad", "Keys"]
 order = [g for g in preferred if g in groups.values()] + sorted(set(groups.values()) - set(preferred))
+order = [g for g in order if not g.startswith("Original / ")]
+original_order = ["Original / "+g for g in ("Bass","Arp","Chip","Harsh","Keys","Lead","Pad","Percussion","SFX")]
+assert set(original_order) <= set(groups.values())
+cpu = json.loads((here / "preset-cpu.json").read_text())
+assert cpu.keys() == groups.keys() and set(cpu.values()) == {"Light", "Medium", "Heavy"}
 catalog = f"""<div class="hb-part hb-folders">
-  <div class="hb-head"><span>Sound banks</span></div>
+  <div class="hb-head"><span>Sound banks</span>
+    <select class="hb-cpu" aria-label="Relative preset CPU load" title="Relative load in the ARM emulator. Actual load depends on playing and settings.">
+      <option value="">All CPU</option><option value="Light">Light</option>
+      <option value="Medium">Medium</option><option value="Heavy">Heavy</option>
+    </select>
+  </div>
   <button type="button" class="hb-branch" aria-expanded="true">Factory <small></small></button>
   <div class="hb-categories"></div>
+  <button type="button" class="hb-original" aria-expanded="false" title="Open the 274 original Helm factory patches in nine folders.">Original <small></small></button>
+  <div class="hb-categories hb-original-list" data-order="{escape(json.dumps(original_order))}" hidden></div>
   <button type="button" data-folder="My presets">My presets <small></small></button>
 </div>
 <div class="hb-part hb-results" data-order="{escape(json.dumps(order))}" data-groups="{escape(json.dumps(groups, separators=(',',':')))}">
-  <div class="hb-head"><span></span><small></small></div>
-  <div class="hb-items"></div>
+  <div class="hb-head"><span></span><small></small><input type="search" class="hb-search" autocomplete="off" placeholder="Find sound" aria-label="Find sound" title="Search the open bank by preset name. Clear to return to the selected folder."><label class="hb-pc">PC channel {select("pc_channel")}</label></div>
+  <div class="hb-items" data-ratings="{escape(json.dumps(cpu, separators=(',',':')))}"></div>
 </div>"""
 
-views = (("synth","Synth",synth),("voices","Voices",voices),("live","Live + FX",live),("morph","Morph",morph),
-         ("motion","Motion",motion),("matrix","Matrix",matrix),("steps","Steps",steps),
+views = (("synth","Synth",synth),("voices","Voices",voices),("live","Live",live),("mix","Mix + FX",mix),("morph","Morph",morph),
+         ("motion","Motion",motion),("matrix","Matrix",matrix),("routes","Routes",routes),("steps","Steps",steps),
          ("rhythm","Rhythm",rhythm),("presets","Presets",catalog))
 
 jacks = [('audio','audio_in'),('midi','midi'),('cv','pitch'),('cv','env'),('cv','trig'),('cv','synth_fade')]
@@ -267,6 +366,7 @@ template = f"""<div class="hb-fast" data-view="synth">
     <div class="hb-nav">{tabs}<div mod-role="drag-handle"></div>
       {pair("Distortion","distortion_on")}</div>
     {pages}
+    {rack}
     <div class="hb-strip">
       <div class="hb-guide" mod-role="drag-handle"><strong>HELM SYNTH FOR BASS</strong><span></span></div>
       <div class="hb-clip">{pair("Type","distortion_type")}</div>
@@ -298,7 +398,7 @@ port_list = ",\n      ".join(
     modgui:javascript <modgui/panel.js> ;
     modgui:screenshot <modgui/screenshot.png> ;
     modgui:thumbnail <modgui/thumbnail.png> ;
-    modgui:monitoredOutputs [ lv2:symbol "clock_monitor" ], [ lv2:symbol "morph_monitor" ] ;
+    modgui:monitoredOutputs [ lv2:symbol "clock_monitor" ], [ lv2:symbol "morph_monitor" ], [ lv2:symbol "pc_monitor" ] ;
     modgui:port {port_list}
 ] .
 """)

@@ -1,0 +1,41 @@
+<div id="hfLibrary">
+  <div role="region" class="lib-box lib-filters" aria-label="Preset filters">
+    <div class="lib-line"><h3><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h4m4 0h8M2 14h9m4 0h3"/><circle cx="8" cy="5" r="2"/><circle cx="13" cy="14" r="2"/></svg>Filters</h3><button type="button" class="lib-clear" id="libReset">Reset</button></div>
+    <div id="libBanks" role="group" aria-label="Sound banks"></div>
+    <div class="lib-options">
+      <select aria-label="Category" id="libCategory"></select>
+      <select aria-label="Author" id="libAuthor"></select>
+      <select aria-label="Tag" id="libTag"></select>
+      <select aria-label="Input" id="libInput"></select>
+    </div>
+    <div class="lib-group">
+      <h3 id="libCpuTitle">CPU class</h3>
+      <div id="libCpu" role="group" aria-labelledby="libCpuTitle"></div>
+    </div>
+    <div class="lib-group">
+      <div class="lib-line"><h3 id="libFeatTitle">Features</h3><span class="lib-hint">Match all</span></div>
+      <div id="libFeatures" role="group" aria-labelledby="libFeatTitle"></div>
+    </div>
+  </div>
+  <div role="region" class="lib-box lib-browser" aria-label="Preset results">
+    <div class="lib-find">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M12.4 12.4 18 18"/></svg>
+      <input id="libSearch" type="search" placeholder="Search presets, authors, tags…" autocomplete="off" aria-label="Search preset metadata">
+      <span id="libCount" role="status"></span>
+    </div>
+    <div class="lib-grid lib-columns">
+      <button type="button" data-sort="name">Name</button>
+      <button type="button" data-sort="category">Category</button>
+      <button type="button" data-sort="cpu">CPU</button>
+      <span></span>
+    </div>
+    <div id="libList" aria-label="Presets" role="list"></div>
+    <div id="libEmpty" hidden><strong>No matching presets</strong><span>Try a different search or fewer filters.</span><button type="button" class="lib-clear">Clear all filters</button></div>
+  </div>
+  <div role="region" class="lib-box lib-inspector" aria-label="Preset details">
+    <div class="lib-line"><h3 id="libStatus">Loaded preset</h3><button type="button" class="lib-clear" id="libBack" hidden>Back</button></div>
+    <div id="libDetail" tabindex="0"></div>
+    <button type="button" id="libAction"></button>
+    <div id="libChannel"></div>
+  </div>
+</div>

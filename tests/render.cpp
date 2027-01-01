@@ -13,7 +13,8 @@
 using namespace hb;
 int main(int argc, char **argv) {
     const bool sustain = argc==3 && std::string(argv[2])=="--sustain";
-    if (argc!=2 && !sustain) return 1;
+    const bool original=argc==3 && (std::string(argv[2])=="--original" || std::string(argv[2])=="--original-midi");
+    if (argc!=2 && !sustain && !original) return 1;
     void* so = dlopen(argv[1], RTLD_NOW|RTLD_LOCAL);
     if (!so) { std::cerr << dlerror(); return 1; }
     auto get = reinterpret_cast<LV2_Descriptor_Function>(dlsym(so,"lv2_descriptor"));
@@ -34,16 +35,21 @@ int main(int argc, char **argv) {
         if (!h) return 2;
         for (int id=1; id<hb::count; ++id) {
             if (id!=view) d->connect_port(h,id,p[id]);
-            if (id>=mode && id!=view && id!=synth_fade && id!=morph_monitor && (id<clock_source || id>=delay_sync)
+            if (id>=formant_on) {
+                p[id][0]=ranges[id-mode].def;
+                if (original && !(std::cin >> p[id][0])) return 3;
+            }
+            if (id>=mode && id<view && id!=synth_fade && id!=morph_monitor && (id<clock_source || id>=delay_sync)
                          && !(std::cin >> p[id][0])) return 3;
         }
         d->connect_port(h,midi,&msg.seq);
+        if (original && std::string(argv[2])=="--original-midi") p[mode][0]=0;
         d->activate(h);
         float peak=0;
         double energy=0;
         int clipping=0;
-        const int length = sustain ? 192000 : 48000;
-        const int gate = sustain ? 168960 : 33024;
+        const int length = sustain ? 192000 : (original ? 96000 : 48000);
+        const int gate = sustain ? 168960 : (original ? 75264 : 33024);
         if (sustain) {
             p[clock_source][0]=1;
             p[host_bpm][0]=97.5f;
@@ -79,9 +85,10 @@ int main(int argc, char **argv) {
                     noteEnergy+=sample*sample;
                 }
             }
-            if (notePeak < .0001f || noteEnergy < .000001) { std::cerr<<name<<" silent at "<<key<<"\n";return 5; }
+            if (!original && (notePeak < .0001f || noteEnergy < .000001)) { std::cerr<<name<<" silent at "<<key<<"\n";return 5; }
             peak=std::max(peak,notePeak);
         }
+        if (original && peak < (p[filter_lock][0]==2 ? .01f : 1.e-6f)) { std::cerr<<name<<" silent\n";return 6; }
         printf("%s peak=%.4f rms=%.4f clips=%d\n",name.c_str(),peak,
                std::sqrt(energy/(length*8)),clipping);
         d->deactivate(h);
@@ -90,5 +97,5 @@ int main(int argc, char **argv) {
     }
     dlclose(so);
     printf("PASS %d\n",total);
-    return total==48?0:6;
+    return total==(original ? 274 : 48)?0:6;
 }

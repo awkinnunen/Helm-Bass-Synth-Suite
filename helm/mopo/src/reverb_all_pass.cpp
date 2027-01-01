@@ -40,7 +40,16 @@ namespace mopo {
     const mopo_float* feedback_buffer = input(kFeedback)->source->buffer;
     int period = input(kSampleDelay)->at(0);
 
-    for (int i = 0; i < buffer_size_; ++i)
-      tick(i, dest, period, audio_buffer, feedback_buffer);
+    memory_->processFixedDelay(period, buffer_size_,
+        [&](int first, int count, const mopo_float* input, mopo_float* output) {
+          for (int j = 0; j < count; ++j) {
+            const int i = first + j;
+            const mopo_float audio = audio_buffer[i];
+            const mopo_float feedback = feedback_buffer[i];
+            const mopo_float read = input[j];
+            output[j] = audio + read * feedback;
+            dest[i] = read - audio;
+          }
+        });
   }
 } // namespace mopo

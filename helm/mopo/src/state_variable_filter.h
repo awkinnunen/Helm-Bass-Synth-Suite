@@ -73,8 +73,8 @@ namespace mopo {
                                     mopo_float cutoff,
                                     mopo_float gain);
 
-      inline void tick(int i, mopo_float* dest, const mopo_float* audio_buffer);
-      inline void tick24db(int i, mopo_float* dest, const mopo_float* audio_buffer);
+      template<bool lowpass=false> inline void tick(int i, mopo_float* dest, const mopo_float* audio_buffer);
+      template<bool lowpass=false> inline void tick24db(int i, mopo_float* dest, const mopo_float* audio_buffer);
 
     private:
       void reset();

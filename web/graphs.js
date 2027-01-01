@@ -4,7 +4,9 @@
 function createGraphs(root,button,native){
  'use strict';
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- const envelopes={amp:0,fil:2,mod:4}, lfos={mono_lfo_1:6,mono_lfo_2:8,poly_lfo:10};
+ // LFO 3 is schematic. The live telemetry packet keeps its original size.
+ const envelopes={amp:0,fil:2,mod:4}, lfos={mono_lfo_1:6,mono_lfo_2:8,poly_lfo:10,mono_lfo_3:null};
+ const tables=JSON.parse(root.querySelector('.hb-waves')?.dataset.curves||'[]');
  const kinds=new Set(['wave1','wave2','filter','morphPath','pattern','fade','env',
                       ...Object.keys(envelopes),...Object.keys(lfos)]);
  const pages=new Map(), plots=new Map();
@@ -91,7 +93,15 @@ function createGraphs(root,button,native){
      const n=id==='wave1'?0:1, live=voice && frame[18+n], offset=20+128*n;
      line(0,.5,1,.5,.21);
      const type=Math.round(v[id]);
-     path(t=>level(.86*wave(type,t)),192,live,.5);
+     const bank=tables[type-11];
+     if(bank){
+       const position=7*unit(v['wt_'+(n+1)+'_position']??.5);
+       const k=Math.min(6,Math.floor(position)), a=bank[k], b=bank[k+1];
+       path((t,i)=>{
+         const j=i&127;
+         return level(.86*(a[j]+(position-k)*(b[j]-a[j]))/128);
+       },128,live,.5);
+     }else path(t=>level(.86*wave(type,t)),192,live,.5);
      if(live){
        // The two unison mixes can pass unity. Leave headroom for strong peaks.
        let peak=1.16;
@@ -166,10 +176,21 @@ function createGraphs(root,button,native){
    }
    function lfo(voice){
      const i=lfos[id], kind=v[id+'_waveform'], depth=v[id+'_amplitude'];
-     const live=frame && (i!==10||voice);
+     const live=i!==null && frame && (i!==10||voice);
      line(0,.5,1,.5);
      if(kind>=11){
-       if(!live){history.length=0;return}
+       if(!live){
+         history.length=0;
+         if(i===null || canvas.closest('.hb-sources')){
+           // A schematic preview until the first random signal arrives.
+           const levels=[-.5,.6,-.25,.25,-.8,.7];
+           path(t=>{
+             const z=t*5,i=Math.min(4,Math.floor(z));
+             return level(depth*(kind===11?levels[i]:levels[i]+(levels[i+1]-levels[i])*(z-i)));
+           },100,true);
+         }
+         return;
+       }
        history.push(level(frame[i+1]));
        if(history.length>90)history.shift();
        ctx.beginPath();
@@ -234,8 +255,9 @@ function createGraphs(root,button,native){
    if(!chart || chart.w!==canvas.clientWidth || chart.h!==canvas.clientHeight){
      if(!canvas.clientWidth||!canvas.clientHeight)return false;
      chart=plot(canvas);plots.set(canvas,chart);
-     if(!pages.has(root.dataset.view))pages.set(root.dataset.view,new Set());
-     pages.get(root.dataset.view).add(canvas);
+     const page=canvas.closest('.hb-sources')?'sources':root.dataset.view;
+     if(!pages.has(page))pages.set(page,new Set());
+     pages.get(page).add(canvas);
    }
    chart.redraw();
    return true;
@@ -280,6 +302,7 @@ function createGraphs(root,button,native){
    if(!frame||page!==lastPage)for(const plot of plots.values())plot.history.length=0;
    indicators(page);
    for(const canvas of pages.get(page)||[])plots.get(canvas).redraw();
+   if(page!=='presets')for(const canvas of pages.get('sources')||[])plots.get(canvas).redraw();
  }
  // Live monitor after the A/B switch and master gain. Trigger the trace at
  // the strongest rising crossing within the preceding 40 ms of bass audio.

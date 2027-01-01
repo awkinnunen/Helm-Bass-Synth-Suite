@@ -43,7 +43,20 @@ namespace mopo {
     const mopo_float* feedback_buffer = input(kFeedback)->source->buffer;
     const mopo_float* damping_buffer = input(kDamping)->source->buffer;
 
-    for (int i = 0; i < buffer_size_; ++i)
-      tick(i, dest, period, audio_buffer, feedback_buffer, damping_buffer);
+    mopo_float filtered = filtered_sample_;
+    memory_->processFixedDelay(period, buffer_size_,
+        [&](int first, int count, const mopo_float* input, mopo_float* output) {
+          for (int j = 0; j < count; ++j) {
+            const int i = first + j;
+            const mopo_float audio = audio_buffer[i];
+            const mopo_float feedback = feedback_buffer[i];
+            const mopo_float damping = damping_buffer[i];
+            const mopo_float read = input[j];
+            filtered = utils::interpolate(read, filtered, damping);
+            output[j] = audio + filtered * feedback;
+            dest[i] = read;
+          }
+        });
+    filtered_sample_ = filtered;
   }
 } // namespace mopo

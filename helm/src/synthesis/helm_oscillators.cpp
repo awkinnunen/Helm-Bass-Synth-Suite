@@ -15,6 +15,7 @@
  */
 
 #include "helm_oscillators.h"
+#include "wt_data.h"
 
 #include "detune_lookup.h"
 
@@ -32,7 +33,7 @@ namespace mopo {
       sqrt(1.0 / 8.0), sqrt(1.0 / 8.0),
   };
 
-  HelmOscillators::HelmOscillators() : Processor(kNumInputs, 1) {
+  HelmOscillators::HelmOscillators() : Processor(kNumInputs, 2) {
     utils::zeroBuffer(oscillator1_cross_mods_, MAX_BUFFER_SIZE + 1);
     utils::zeroBuffer(oscillator2_cross_mods_, MAX_BUFFER_SIZE + 1);
 
@@ -113,10 +114,22 @@ namespace mopo {
   void HelmOscillators::prepareBuffers(mopo_float** wave_buffers,
                                        const int* detune_diffs,
                                        const int* oscillator_phase_diffs,
-                                       int waveform) {
-    for (int v = 0; v < MAX_UNISON; ++v) {
+                                       int waveform, int voices) {
+    for (int v = 0; v < voices; ++v) {
       int phase_diff = detune_diffs[v] + oscillator_phase_diffs[0];
       wave_buffers[v] = FixedPointWave::getBuffer(waveform, phase_diff);
+    }
+  }
+
+  void HelmOscillators::prepareTable(int osc,int voices,int diff,const int* detune) {
+    const int bank=mixer ? mixer->wtBank[osc] : -1;
+    if (bank<0) { wtBand_[osc][0]=nullptr; return; }
+    for (int v=0;v<voices;++v) {
+      // 2^32 phase units per turn. Leave 8% margin below Nyquist.
+      const int64_t inc=std::abs(int64_t(diff)+detune[v]);
+      int tier=0;
+      while(tier<5 && inc*wt::limits[tier]>1975684956LL) ++tier;
+      wtBand_[osc][v]=&wt::band(bank,tier);
     }
   }
 
@@ -140,8 +153,14 @@ namespace mopo {
     wave1 = utils::iclamp(wave1, 0, FixedPointWaveLookup::kWhiteNoise - 1);
     wave2 = utils::iclamp(wave2, 0, FixedPointWaveLookup::kWhiteNoise - 1);
 
-    prepareBuffers(wave_buffers1_, detune_diffs1_, oscillator1_phase_diffs_, wave1);
-    prepareBuffers(wave_buffers2_, detune_diffs2_, oscillator2_phase_diffs_, wave2);
+    // Select the active reader only. A WT oscillator needs none of the
+    // fifteen classic table lookups that normally prepare this block.
+    prepareTable(0,voices1,oscillator1_phase_diffs_[0],detune_diffs1_);
+    prepareTable(1,voices2,oscillator2_phase_diffs_[0],detune_diffs2_);
+    if (!wtBand_[0][0])
+      prepareBuffers(wave_buffers1_, detune_diffs1_, oscillator1_phase_diffs_, wave1, voices1);
+    if (!wtBand_[1][0])
+      prepareBuffers(wave_buffers2_, detune_diffs2_, oscillator2_phase_diffs_, wave2, voices2);
   }
 
   void HelmOscillators::processCrossMod() {
@@ -181,7 +200,7 @@ namespace mopo {
     }
   }
 
-  void HelmOscillators::processVoices() {
+  template<bool Wide> void HelmOscillators::processVoices() {
     int voices1 = utils::iclamp(input(kUnisonVoices1)->source->buffer[0], 1, MAX_UNISON);
     int voices2 = utils::iclamp(input(kUnisonVoices2)->source->buffer[0], 1, MAX_UNISON);
 
@@ -209,6 +228,11 @@ namespace mopo {
     for (; j < buffer_size_; ++j)
       tickInitialVoices(j);
 
+    // Pair negative and positive detunes. An unpaired centre stays centred.
+    if(Wide) for(int i=0;i<buffer_size_;++i) {
+      spread_[0][i]=(voices1&1) ? 0. : oscillator1_totals_[i];
+      spread_[1][i]=(voices2&1) ? 0. : oscillator2_totals_[i];
+    }
     for (int v = 1; v < voices1; ++v) {
       const mopo_float* wave_buffer = wave_buffers1_[v];
       unsigned int start_phase = oscillator1_phases_[v];
@@ -218,13 +242,13 @@ namespace mopo {
       if (input(kReset)->source->triggered) {
         int trigger_offset = input(kReset)->source->trigger_offset;
         for (; i < trigger_offset; ++i)
-          tickVoice1(i, v, wave_buffer, start_phase, detune);
+          tickVoice1<Wide>(i, v, wave_buffer, start_phase, detune);
 
         oscillator1_phases_[v] = (UINT_MAX / RAND_MAX) * rand();
       }
 
       for (; i < buffer_size_; ++i)
-        tickVoice1(i, v, wave_buffer, start_phase, detune);
+        tickVoice1<Wide>(i, v, wave_buffer, start_phase, detune);
     }
 
     for (int v = 1; v < voices2; ++v) {
@@ -236,12 +260,12 @@ namespace mopo {
       if (input(kReset)->source->triggered) {
         int trigger_offset = input(kReset)->source->trigger_offset;
         for (; i < trigger_offset; ++i)
-          tickVoice2(i, v, wave_buffer, start_phase, detune);
+          tickVoice2<Wide>(i, v, wave_buffer, start_phase, detune);
 
         oscillator2_phases_[v] = (UINT_MAX / RAND_MAX) * rand();
       }
       for (; i < buffer_size_; ++i)
-        tickVoice2(i, v, wave_buffer, start_phase, detune);
+        tickVoice2<Wide>(i, v, wave_buffer, start_phase, detune);
     }
 
     finishVoices(voices1, voices2);
@@ -257,9 +281,23 @@ namespace mopo {
     const mopo_float* oscillator1_totals = oscillator1_totals_;
     const mopo_float* oscillator2_totals = oscillator2_totals_;
 
-    VECTORIZE_LOOP
-    for (int j = 0; j < buffer_size_; ++j)
-      tickOut(j, dest, amp1, amp2, oscillator1_totals, oscillator2_totals, scale1, scale2);
+    if (!mixer || !mixer->voices) {
+      VECTORIZE_LOOP
+      for (int j = 0; j < buffer_size_; ++j)
+        tickOut(j, dest, amp1, amp2, oscillator1_totals, oscillator2_totals, scale1, scale2);
+    } else {
+      auto* side=output(1)->buffer;
+      for(int j=0;j<buffer_size_;++j){
+        double p=mixer->r[StereoMix::Osc1].get(j), q=mixer->r[StereoMix::Osc2].get(j);
+        double a=amp1[j]*scale1, b=amp2[j]*scale2;
+        double x=a*oscillator1_totals[j], y=b*oscillator2_totals[j];
+        dest[j]=(1.-.5*std::abs(p))*x+(1.-.5*std::abs(q))*y;
+        double s=p*x+q*y;
+        if(mixer->spread) s+=mixer->r[StereoMix::Spread].get(j)*
+          ((1.-std::abs(p))*a*spread_[0][j]+(1.-std::abs(q))*b*spread_[1][j]);
+        side[j]=.5*s;
+      }
+    }
 
     if (monitor_ && monitor_->enabled) {
       int first=0;
@@ -294,6 +332,7 @@ namespace mopo {
   void HelmOscillators::process() {
     processInitial();
     processCrossMod();
-    processVoices();
+    if(mixer && mixer->spread)processVoices<true>();
+    else processVoices<false>();
   }
 } // namespace mopo

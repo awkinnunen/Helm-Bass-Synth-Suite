@@ -6,27 +6,45 @@ Start with the [five connections](../README.md#connect-the-plug-ins) and [MT Fil
 
 ![JT Live with Crossfade on and Sync off](images/jt-live.png)
 
-Play one string at a time and mute the others. **Trigger** counts plucks. **Pitch Lock** lights when JT has a usable pitch. **Note** and **MIDI** show the outgoing MIDI note, which may arrive a little later if **MIDI Confirm** is on. **Env** shows the envelope signal sent to Helm.
+Play one string at a time and mute the others. **Trigger** counts attacks sent to the synth. **Pitch Lock** lights when JT has a usable pitch. **Note** and **MIDI** show the outgoing MIDI note, which may arrive a little later if **MIDI Confirm** is on. **Env** shows the envelope signal sent to Helm.
 
 | What you hear | What to try |
 | --- | --- |
 | Quiet notes fail to trigger | Lower **Gate** a little. If string noise starts triggering notes, raise it again. |
-| A repeated note fails to trigger | Raise **Repluck**. Lower it if one pluck produces two attacks. Zero disables the extra detection. |
+| A repeated note fails to trigger | Switch **Legato** and **Tie** off and raise **Repluck**. Lower it if one pluck produces two attacks. Zero disables the extra detection. |
 | Small pitch changes sound abrupt | Increase **Pitch Glide**. It smooths pitch changes after lock over 0–20 ms. |
 | Loud notes all sound equally loud | Check **Env**. If it often reaches 10 V, reduce **Env Gain** to leave room for harder plucks. |
-| The string attack is too loud | Reduce JT **Gain** or Helm **Live + FX → Attack level**. JT Gain affects the audio output only. |
+| The string attack is too loud | Reduce JT **Gain** or Helm **Live → Attack level**. JT Gain affects the audio output only. |
 | The string rings over the synth for too long | Shorten **Bass Out**. A setting of 0 ms cuts the audio immediately and can click. |
 | The synth comes in too abruptly | Lengthen **Synth In**. Helm’s amplitude envelope also shapes the attack. |
 
 **Thru** sets the bass audio level. **Thru FX** selects Clean, Fuzz or Fuzz + Env. **Fuzz Mix** blends the effect with the clean bass. Pitch, envelope and trigger detection always use the clean input. **Gain** trims the resulting audio by −24 to +18 dB.
 
+### Tie repeated notes
+
+In JT Bass MIDI CV 4.0 or later, select **JT Live** in Helm and turn on **Live → Tie** in JT. Re-pluck an open A while it rings or within 40 ms of JT detecting a mute. The trigger count stays put. The synth keeps its envelopes, Morph capture and crossfade. Envelope CV still follows playing strength. If the patch dies away too quickly, raise the amp **Sustain** in Helm.
+
+JT compares pitches rounded to the nearest semitone. The same note on two strings can therefore stay tied. When a different note arrives in this window, the previous pitch continues until JT identifies the new note, even with **Sync** off. After a longer mute the next attack uses normal timing. **Tie** defaults to off. **Hold** still controls MIDI sustain.
+
+### Legato
+
+![Legato at 100 BPM with an eighth-note gap and a 150 ms fade](images/jt-legato.png)
+
+1. Select **CM Kleer Arp** in Helm and check that **Input** is set to **JT Live**. On MOD, connect JT’s **FAD** output to **Synth Fade CV**. The browser has this connection built in.
+2. Open JT’s **Legato** tab and turn **Legato** on. The first pluck starts a phrase. Repeating the note or moving to a new pitch keeps the CV trigger quiet, so the arpeggiator stays in time. Legato takes priority over Tie. MIDI keeps sending note changes.
+3. Try **Gap sync → 1/8** and **Fade → 150 ms**. At 120 BPM the last pitch stays up for 250 ms after mute detection, then the synth fades for 150 ms. A pluck during the fade brings it back. The next pluck after the fade starts a new phrase.
+
+**Gap** ranges from 20 to 1000 ms, initially 200 ms. Select **ms** to restore the manual value. The other choices are 1/16, 1/8, 1/4 and 1/2 of a whole note. The Dwarf uses pedalboard tempo, with 120 BPM as a fallback. Set Helm’s **Rhythm → Clock** to **Host** to keep both pedals in time. The browser follows the selected Rhythm clock. A tempo change applies to the next gap.
+
+**Fade** ranges from 0 to 2000 ms. A positive value uses JT’s **Synth In** and **FAD** for synth level even when **Crossfade** is off. Turn **Crossfade** on to fade out the dry string too. Set Fade to zero and turn Crossfade off to use Helm’s internal blend. If the arpeggio gets too quiet during the gap, turn down **Live → Envelope CV → To level**. Envelope CV still follows the actual string. Reverb and delay tails may ring on.
+
 ### Control the transition
 
 Connect **FAD** to **Synth Fade CV**, turn **Crossfade** on and pluck a note. Leave JT’s **Sync** off to trigger Helm at the pluck. With Sync on, JT waits until pitch lock to send the trigger.
 
-Both fade times start at pitch lock. **Synth In** sets the rise time of the synth gain signal (0–120 ms). **Bass Out** sets the fade time of the string audio (0–300 ms). With 10 ms in and 120 ms out, the synth gain signal reaches its maximum after 10 ms. The bass amplitude falls to half after 60 ms and reaches zero after 120 ms.
+Both fade times start at pitch lock. **Synth In** sets the rise time of the synth gain signal (2–120 ms). Older snapshots with shorter times use a 2 ms fade to avoid clicks. **Bass Out** sets the fade time of the string audio (0–300 ms). With 10 ms in and 120 ms out, the synth gain signal reaches its maximum after 10 ms. The bass amplitude falls to half after 60 ms and reaches zero after 120 ms.
 
-For a blend controlled from Helm, turn **Crossfade** off. You may leave the FAD cable connected. Under **Live + FX**, set **Fade ms** for the transition time and **Keep bass** for the amount of string sound that remains. Pluck again after changing Crossfade.
+For a blend controlled from Helm, turn **Crossfade** off and leave Legato off or set its Fade to zero. You may leave the FAD cable connected. Under **Live**, set **Fade ms** for the transition time and **Keep bass** for the amount of string sound that remains. Pluck again after changing Crossfade.
 
 ## JT MIDI and CV
 
@@ -57,16 +75,28 @@ On Helm, choose **Input → JT Live** for bass. To play a factory sound from a k
 | --- | --- |
 | [Synth](images/synth.jpg) | Blend the oscillators and sub, then adjust the filter cutoff and resonance. Shorten the amplitude release for clearly separated notes. The filter envelope controls how the tone changes over each note. |
 | [Voices](images/voices.jpg) | Set oscillator 2 one octave above oscillator 1. Add unison and detune with Spread. Glide affects MIDI notes. In JT Live, pitch follows JT’s continuous Pitch CV. |
-| [Live + FX](images/live.jpg) | Turn on Filter lock to restart the filter envelope when the pitch locks. Use Envelope CV to vary level and cutoff with playing strength. Add delay and reverb here. |
+| [Live](images/live.jpg) | Turn on Filter lock to restart the filter envelope when the pitch locks. Use Envelope CV to vary level and cutoff with playing strength. |
+| [Mix + FX](images/mix.jpg) | Set five source levels and pan positions. Adjust the common delay, reverb, stereo width and bass centring. |
 | [Morph](#morph) | Capture a bass cycle and blend it into Osc 1. Try a slow sweep, then freeze the tone and play a different pitch. |
 | [Motion](images/motion.jpg) | Choose one of the two shared LFOs, the per-voice Poly LFO or the third envelope. Choose Note reset to restart modulation on each note. |
+| [Routes (8.0)](ORIGINAL.md) | Set Formant to On. Drag Wheel from the source strip onto X, then drag the colored ring up or down for depth. Click the ring to edit or remove a route. |
 | [Matrix](images/matrix.jpg) | Find a source column and a destination row. Turn their control right for positive modulation or left for negative modulation. Zero silences that route. |
 | [Steps](images/steps.jpg) | Set a nonzero depth in the Steps column of Matrix, then edit 1–32 values and adjust Smooth. Use the arpeggiator to retrigger notes. |
 | [Presets](images/presets.jpg) | Expand a Factory group and choose a sound. The header arrows step through the full list. Sounds you save in the MOD settings appear under My presets. |
 
+## Mix + FX
+
+Connect both Helm outputs. Try **OSC 1 Pan −40**, **OSC 2 Pan +40** and leave **Sub** centred. The coloured dots show the pan settings before modulation. The first four Level knobs are the same controls as on Synth and Voices. **JT Bass Level** trims the audible string after the Live blend. At 1 it keeps the original gain. At 0 the tracker and Morph still receive the input.
+
+Drag a source from the strip to a pan knob. A positive value moves right. The mixer uses the most recent voice for per-voice modulation. **Stereo → Unison %** separates stacked voices. Set **Voices → Unison** to at least 2 and use Spread ct for pitch detuning. **Arp pan** alternates sides on actual arpeggiator notes, starting left at positive amounts and right at negative amounts.
+
+All channels feed the same effects. The distortion switch is above the mixer. Type, Drive, Dist mix and Reverb amount stay in the bottom strip. For **Ping pong**, turn Delay on, raise Mix and Feedback and set Ping pong to 100. The first repeat is on the left. The stereo reverb receives the combined mono send.
+
+**Width %** affects the whole return. Use 100 for normal stereo, 0 to check the mono sum or up to 200 to widen it. Monitor the output level if you widen the image. **Mono Hz** rolls off the difference between the channels below the selected frequency. Start at 100 Hz for bass. Zero disables it.
+
 ## Morph
 
-Select **Input → JT Live** and play one note at a time. Morph processes **Osc 1** before the filter. Osc 2 and the sub keep their own waveforms. The capture uses the audio at **Bass In**, including any JT Thru FX. The pitch detector still uses the clean string. Keep JT Thru up even if you mute the direct sound with **Live + FX → Attack level**.
+Select **Input → JT Live** and play one note at a time. Morph processes **Osc 1** before the filter. Osc 2 and the sub keep their own waveforms. The capture uses the audio at **Bass In**, including any JT Thru FX. The pitch detector still uses the clean string. Keep JT Thru up even if you mute the direct sound with **Live → Attack level**.
 
 JT Crossfade controls the level of the string and synth. Morph changes the sound of the oscillator. For a clear comparison, turn **Crossfade** and **Sync** off on JT, then set **Keep bass** and **Fade ms** to zero on Helm. Zero switches at pitch lock and may click. Try 5–10 ms for a softer handover. Pluck again after changing Crossfade. If you use JT Crossfade, set **Delay ms** short enough to capture before JT fades the audio away.
 

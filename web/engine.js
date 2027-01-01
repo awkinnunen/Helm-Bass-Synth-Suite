@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // No filesystem, microphone, network or audio devices are exposed to the reactor.
 function makeEngine(module) {
-  const frameSize=278; // BassDisplay::values
+  const meterSize=278, frameSize=meterSize+2; // BassDisplay::values plus LFO 3 phase and level
   let core, views, raw, display;
   const wasi = {
     environ_get: () => 0,
@@ -21,7 +21,20 @@ function makeEngine(module) {
     raw=core.memory.buffer;
     views=Array.from({length:13},(_,ch)=>new Float32Array(raw,core.buffer(ch),ch===6||ch>7?1:256));
   }
-  function update(params){for(const [id,v] of Object.entries(params))core.setValue(Number(id),v);}
+  function update(params){
+    // No FFT, file parsing, or bank allocation in the render loop.
+    for(const [id,v] of Object.entries(params)){
+      if(id==='wt1'||id==='wt2'){
+        const count=6*8*257;
+        if(!(v instanceof Int16Array)||v.length!==count)throw Error('Invalid oscillator data.');
+        const address=core.userTable(id==='wt1'?0:1);
+        new Int16Array(core.memory.buffer,address,count).set(v);
+        continue;
+      }
+      if (id==='1001') core.ryConfig(+(v>=0),v>>>0);
+      else core.setValue(Number(id),v);
+    }
+  }
   function start(params,monitor=false){
     if (!core.start()) throw new Error('Audio engine initialization failed.');
     update(params);core.activate();map();
@@ -30,7 +43,7 @@ function makeEngine(module) {
   }
   function setMonitor(enabled) {
     const address=core.display(+enabled);
-    display=enabled ? new Float32Array(raw,address,frameSize) : null;
+    display=enabled ? new Float32Array(raw,address,meterSize) : null;
   }
   function run(src,offset,n,trackOnly=false){
     if (raw!==core.memory.buffer) map();
@@ -42,9 +55,11 @@ function makeEngine(module) {
   }
   function observe(target,offset){
     const address=core.display(1);
-    if(!display||display.buffer!==raw)display=new Float32Array(raw,address,frameSize);
+    if(!display||display.buffer!==raw)display=new Float32Array(raw,address,meterSize);
     target.set(display,offset);
+    target[offset+meterSize]=core.lfo3Phase();
+    target[offset+meterSize+1]=core.lfo3Value();
   }
-  return {start,update,run,observe,setMonitor,frameSize};
+  return {start,update,run,observe,setMonitor,frameSize,ryIndex:()=>core.ryIndex(),lfo3Value:()=>core.lfo3Value(),lfo3Phase:()=>core.lfo3Phase()};
 }
 if (typeof module!=='undefined') module.exports=makeEngine;

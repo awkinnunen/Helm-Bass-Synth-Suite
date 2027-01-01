@@ -4,7 +4,8 @@ const puppeteer=require('puppeteer-core');
 const root='bundles/JTBassMIDICVFast.lv2/modgui/';
 const src=s=>fs.readFileSync(root+s,'utf8');
 const specs={
- out_gain:[0,-24,18],synth_in:[10,0,120],bass_out:[120,0,300],crossfade:[0,0,1,'toggled'],
+ legato:[0,0,1,'toggled'],legato_gap:[200,20,1000,'integer'],legato_sync:[0,0,4],legato_fade:[150,0,2000,'integer'],
+ out_gain:[0,-24,18],synth_in:[10,2,120],bass_out:[120,0,300],crossfade:[0,0,1,'toggled'],tie:[0,0,1,'toggled'],
  octave:[0,-1,2],repluck:[55,0,100],sensitivity:[-48,-80,-10],env_gain:[2.5,.1,10],slew:[2,0,20],thru:[1,0,1],thru_fx:[0,0,2],fuzz_mix:[60,0,100],
  dynamics:[.7,0,1],pulse_ms:[5,1,25],bend_range:[2,0,24,'integer'],channel:[1,1,16,'integer'],hold_mode:[0,0,2],
  predict:[1,0,1,'toggled'],release:[0,0,1,'toggled','trigger'],hold:[0,0,1,'toggled'],sync:[0,0,1,'toggled']
@@ -37,7 +38,7 @@ const widget=s=>'[mod-role=input-control-port][mod-port-symbol="'+s+'"]';
         c.controlWidget({port,dummy:false,change:(e,v)=>{writes.push([symbol,v]);emit(symbol,v);}});
         ports.push({symbol,value});
       });
-      if(Object.keys(controls).length!==21)throw Error('Wrong control count');
+      if(Object.keys(controls).length!==26)throw Error('Wrong control count');
       for(const [symbol,value] of Object.entries({note:28,strikes:4,env_meter:6.7,pitch_lock:1}))ports.push({symbol,value});
       window.jtPanel({type:'start',icon,data,ports});
    },specs);
@@ -75,11 +76,20 @@ const widget=s=>'[mod-role=input-control-port][mod-port-symbol="'+s+'"]';
    assert.ok(await page.$('.j9-lock.j9-valid'));
    assert.ok(await page.$('.j9-unit[data-dial=fuzz_mix].j9-muted'));
    assert.ok(await page.$('[data-dial=bass_out].j9-muted'));
+   assert.ok(!(await page.$(widget('tie')+'.on')));
+   await page.click(widget('tie'));
+   assert.deepEqual((await read()).slice(-1),[['tie',1]]);
+   assert.ok(await page.$(widget('tie')+'.on'));
+   await set('tie',0);
+   assert.ok(!(await page.$(widget('tie')+'.on')));
    await page.click(widget('crossfade'));
    assert.deepEqual((await read()).slice(-1),[['crossfade',1]]);
    assert.ok(!(await page.$('[data-dial=bass_out].j9-muted')));
    assert.equal(await str('[data-dial=bass_out] .j9-value'),'120 ms');
    assert.equal(await str('[data-dial=synth_in] .j9-value'),'10 ms');
+   await set('synth_in',0);
+   assert.equal(await str('[data-dial=synth_in] .j9-value'),'2 ms');
+   await set('synth_in',10);
    assert.equal(await str('[data-dial=out_gain] .j9-value'),'0 dB');
    await capture('Live');
    fs.copyFileSync('Live.png',root+'screenshot.png');
@@ -87,6 +97,21 @@ const widget=s=>'[mod-role=input-control-port][mod-port-symbol="'+s+'"]';
    await panel.screenshot({path:root+'thumbnail.png',omitBackground:true});
    await page.setViewport({width:540,height:740,deviceScaleFactor:1});
    await tab('midi');await capture('MIDI');
+   await tab('legato');
+   await page.click(widget('legato'));
+   assert.deepEqual((await read()).slice(-1),[['legato',1]]);
+   assert.ok(await page.$('.jtf9.j9-joined'));
+   assert.equal(await str('.j9-time-head b'),'200 ms');
+   await page.select(widget('legato_sync'),'2');
+   assert.deepEqual((await read()).slice(-1),[['legato_sync',2]]);
+   assert.equal(await str('.j9-time-head b'),'250 ms');
+   await set('legato_clock',100);
+   assert.equal(await str('.j9-time-head b'),'300 ms');
+   assert.equal(await str('.j9-time-head small'),'100 BPM');
+   assert.ok(await page.$eval(widget('legato_gap'),e=>!e.getClientRects().length));
+   await capture('Legato');
+   await set('legato_sync',0);await set('legato',0);
+   await tab('midi');
    assert.ok(await page.$(widget('predict')+'.on'));
    await page.select(widget('channel'),'16');await page.select(widget('hold_mode'),'2');
    await page.click(widget('predict'));await page.click(widget('release'));
@@ -104,7 +129,7 @@ const widget=s=>'[mod-role=input-control-port][mod-port-symbol="'+s+'"]';
    assert.ok(!(await page.$('.j9-unit[data-dial=fuzz_mix].j9-muted')));
    await page.select(widget('octave'),'-1');
    const before=await count();
-   for(const pageId of ['live','midi']){
+   for(const pageId of ['live','legato','midi']){
      await tab(pageId);
      const ids=await page.$$eval('.j9-'+pageId+' .j9-pot',els=>els.map(e=>e.getAttribute('mod-port-symbol')));
      for(const id of ids){
@@ -125,6 +150,6 @@ const widget=s=>'[mod-role=input-control-port][mod-port-symbol="'+s+'"]';
    assert.equal(await str('.j9-hits span'),'05');
    await tab('live');assert.equal(await val('thru_fx'),'2');
    assert.deepEqual(errors,[]);
-   console.log('PASS MOD widgets in Chromium: all 21 controls, page changes without writes, hidden controls, MIDI Release, independent meters and hit count.');
+   console.log('PASS MOD widgets in Chromium: all 26 controls, page changes without writes, hidden controls, MIDI Release, independent meters and hit count.');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exit(1)});

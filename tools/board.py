@@ -26,15 +26,15 @@ for number,(instance,folder,x,y) in enumerate([
     symbols={p:str(g.value(p,LV.symbol)) for p in ports}
     defaults={symbols[p]:float(g.value(p,LV.default)) for p in ports
               if (p,RDF.type,LV.ControlPort) in g and (p,RDF.type,LV.InputPort) in g}
-    assert len(defaults)==(22 if number==1 else 181)
+    assert len(defaults)==(28 if number==1 else 234)
     for snap in snapshots:
         values=defaults.copy()
         if number==1:
-            values.update(crossfade=1,sync=0,synth_in=10,bass_out=120)
+            values.update(crossfade=1,sync=0,synth_in=10,bass_out=120,host_bpm=120)
         else:
             preset,=[p for p in g.subjects(LV.appliesTo,uri) if str(g.value(p,RDFS.label))==snap['name']]
             sound={str(g.value(p,LV.symbol)):float(g.value(p,PS.value)) for p in g.objects(preset,LV.port)}
-            assert len(sound)==179 and sound.keys()<=values.keys() and sound['mode']==3
+            assert len(sound)==231 and sound.keys()<=values.keys() and sound['mode']==3
             values.update(sound,clock_source=1,host_bpm=120)
             # Keep the named factory sounds intact. Only trim the board copies.
             values.update(space=0,osc_1_unison_voices=1,osc_2_unison_voices=1)

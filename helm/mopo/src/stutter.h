@@ -19,6 +19,7 @@
 #define STUTTER_H
 
 #include "memory.h"
+#include <vector>
 #include "processor.h"
 #include "utils.h"
 
@@ -34,10 +35,11 @@ namespace mopo {
         kResampleFrequency,
         kWindowSoftness,
         kReset,
+        kSide,
         kNumInputs
       };
 
-      Stutter(int size, const unsigned* epoch);
+      Stutter(int size, const unsigned* epoch, const bool* stereo);
       Stutter(const Stutter& other);
       virtual ~Stutter();
 
@@ -50,11 +52,17 @@ namespace mopo {
         resample_countdown_ = sample_period;
         offset_ = 0.0;
         memory_offset_ = 0.0;
+        side_begin_ = side_.size();
       }
 
       const unsigned* epoch_;
       unsigned last_epoch_ = 0;
       Memory* memory_;
+      // Each repeat reads from the beginning of the captured segment.
+      // Keep its side samples in a linear buffer at output precision.
+      std::vector<float> side_;
+      const bool* stereo_;
+      int side_begin_;
       int size_;
       mopo_float offset_;
       mopo_float memory_offset_;

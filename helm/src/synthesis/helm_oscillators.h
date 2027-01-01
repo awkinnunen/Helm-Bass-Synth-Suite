@@ -22,11 +22,14 @@
 #include "fixed_point_wave.h"
 #include "bass_morph.h"
 #include "bass_display.h"
+#include "stereo_mix.h"
+#include "wt_tables.h"
 
 namespace mopo {
 
   class HelmOscillators : public Processor {
     public:
+      const StereoMix* mixer = nullptr;
       static const int MAX_UNISON = 15;
       static const mopo_float scales[];
 
@@ -70,11 +73,11 @@ namespace mopo {
       void prepareBuffers(mopo_float** wave_buffers,
                           const int* detune_diffs,
                           const int* oscillator_phase_diffs,
-                          int waveform);
+                          int waveform, int voices);
 
       void processInitial();
       void processCrossMod();
-      void processVoices();
+      template<bool Wide> void processVoices();
       void finishVoices(int voices1, int voices2);
 
       inline void tickCrossMod(int i, const mopo_float cross_mod,
@@ -93,8 +96,27 @@ namespace mopo {
       const BassMorph* morph_ = nullptr;
       float morph_band_[MAX_UNISON] = {};
       bool morph_active_ = false;
+      const wt::Band* wtBand_[2][MAX_UNISON]{};
+      void prepareTable(int osc,int voices,int diff,const int* detune);
+      template<int Osc>
+      inline double readWave(int i,int voice,const mopo_float* table,unsigned phase) const {
+        if (wtBand_[Osc][0]) {
+          // A guard sample makes the wrap identical to every other read.
+          const float p=float(mixer->wtPos[Osc].get(i));
+          const int k=std::min(6,int(p));
+          const auto& band=*wtBand_[Osc][voice];
+          const auto& a=band[k];
+          const auto& b=band[k+1];
+          const unsigned j=phase>>24;
+          const float f=float(phase&0xffffffu)*(1.f/16777216.f);
+          const float x=a[j]+f*(a[j+1]-a[j]);
+          const float y=b[j]+f*(b[j+1]-b[j]);
+          return (x+(p-k)*(y-x))*(1.f/32768.f);
+        }
+        return FixedPointWave::interpretWave(table,phase);
+      }
       inline double firstWave(int i, int voice, const mopo_float* table, unsigned phase) const {
-        double basic = FixedPointWave::interpretWave(table, phase);
+        double basic = readWave<0>(i,voice,table,phase);
         return morph_active_ ? morph_->sample(phase, i, basic, morph_band_[voice]) : basic;
       }
 
@@ -103,21 +125,25 @@ namespace mopo {
         int phase2 = oscillator1_cross_mods_[i] + oscillator2_phases_[0] + oscillator2_phase_diffs_[i];
 
         oscillator1_totals_[i] += firstWave(i, 0, wave_buffers1_[0], phase1);
-        oscillator2_totals_[i] += FixedPointWave::interpretWave(wave_buffers2_[0], phase2);
+        oscillator2_totals_[i] += readWave<1>(i,0,wave_buffers2_[0],phase2);
       }
 
-      inline void tickVoice1(int i, int voice, const mopo_float* wave_buffer,
+      template<bool Wide> inline void tickVoice1(int i, int voice, const mopo_float* wave_buffer,
                              unsigned int start_phase, int detune) {
         int phase = oscillator1_cross_mods_[i] + start_phase +
                     i * detune + oscillator1_phase_diffs_[i];
-        oscillator1_totals_[i] += firstWave(i, voice, wave_buffer, phase);
+        auto sample=firstWave(i, voice, wave_buffer, phase);
+        oscillator1_totals_[i] += sample;
+        if(Wide) spread_[0][i] += (voice&1) ? -sample : sample;
       }
 
-      inline void tickVoice2(int i, int voice, const mopo_float* wave_buffer,
+      template<bool Wide> inline void tickVoice2(int i, int voice, const mopo_float* wave_buffer,
                              unsigned int start_phase, int detune) {
         int phase = oscillator2_cross_mods_[i] + start_phase +
                     i * detune + oscillator2_phase_diffs_[i];
-        oscillator2_totals_[i] += FixedPointWave::interpretWave(wave_buffer, phase);
+        auto sample=readWave<1>(i,voice,wave_buffer,phase);
+        oscillator2_totals_[i] += sample;
+        if(Wide) spread_[1][i] += (voice&1) ? -sample : sample;
       }
 
       inline void tickOut(int i, mopo_float* dest,
@@ -134,6 +160,7 @@ namespace mopo {
       int oscillator1_cross_mods_[MAX_BUFFER_SIZE + 1];
       int oscillator2_cross_mods_[MAX_BUFFER_SIZE + 1];
 
+      mopo_float spread_[2][MAX_BUFFER_SIZE]{};
       mopo_float oscillator1_totals_[MAX_BUFFER_SIZE];
       mopo_float oscillator2_totals_[MAX_BUFFER_SIZE];
 
@@ -142,8 +169,8 @@ namespace mopo {
       unsigned int oscillator1_phases_[MAX_UNISON];
       unsigned int oscillator2_phases_[MAX_UNISON];
 
-      mopo_float* wave_buffers1_[MAX_UNISON];
-      mopo_float* wave_buffers2_[MAX_UNISON];
+      mopo_float* wave_buffers1_[MAX_UNISON]{};
+      mopo_float* wave_buffers2_[MAX_UNISON]{};
       int detune_diffs1_[MAX_UNISON];
       int detune_diffs2_[MAX_UNISON];
       int oscillator1_phase_diffs_[MAX_BUFFER_SIZE];

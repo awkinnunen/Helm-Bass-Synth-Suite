@@ -11,7 +11,7 @@ const extra={
  'j9-foot':jtHints.enabled,
  'hb-fullscreen':'Enlarge the synth panel. Press Esc to return to the pedalboard.'
 };
-for(const [file,ports,count] of [['jt/JTBassMIDICVFast.lv2/modgui/icon.html',jtHints,21],['helm/ui/generated/icon.html',helmHints,180]]){
+for(const [file,ports,count] of [['jt/JTBassMIDICVFast.lv2/modgui/icon.html',jtHints,26],['helm/ui/generated/icon.html',helmHints,233]]){
  const jt=ports===jtHints;
  const p=path.join(__dirname,'..',file),old=fs.readFileSync(p,'utf8');
  const seen=new Set(),tabs=new Set(),plots=new Set();
@@ -32,11 +32,12 @@ for(const [file,ports,count] of [['jt/JTBassMIDICVFast.lv2/modgui/icon.html',jtH
      body=extra[c]||interfaceHints['.'+c]?.[1];
      if(body)break;
    }
+   if(attr('data-source') && plot && body)body+=' Drag this graph to a highlighted destination, or select the graph and then the destination.';
    if(!body)return tag;
    const title=' title="'+escape(body)+'"';
    return tag.includes(' title="')?tag.replace(/ title="[^"]*"/,title):tag.replace(/>$/,title+'>');
  });
- assert.equal(seen.size,count);assert.equal(tabs.size,jt?2:9);assert.equal(plots.size,jt?0:20);
+ assert.equal(seen.size,count);assert.equal(tabs.size,jt?3:11);assert.equal(plots.size,jt?0:21);
  if(process.argv.includes('--check'))assert(old===updated,'Run node tools/hints.cjs to refresh '+file);
  else fs.writeFileSync(p,updated);
  console.log(file,seen.size,'controls,',tabs.size,'tabs,',plots.size,'plots');

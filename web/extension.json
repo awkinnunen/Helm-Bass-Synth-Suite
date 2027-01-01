@@ -1,0 +1,16 @@
+{
+  "mono_lfo_3_amplitude": 1.0,
+  "mono_lfo_3_frequency": 2.0,
+  "mono_lfo_3_retrigger": 1.0,
+  "mono_lfo_3_sync": 4.0,
+  "mono_lfo_3_tempo": 8.0,
+  "mono_lfo_3_waveform": 11.0,
+  "sf_mask_hi": 43690.0,
+  "sf_mask_lo": 43690.0,
+  "sf_on": 0.0,
+  "sf_policy": 0.0,
+  "sf_root": 0.0,
+  "sf_scale": 0.0,
+  "wt_1_position": 0.5,
+  "wt_2_position": 0.5
+}

@@ -18,12 +18,30 @@
 #include "utils.h"
 
 #include <cmath>
+#if defined(__aarch64__)
+#include <arm_neon.h>
+#endif
 
 #define MIN_RESONANCE 0.1
 #define MAX_RESONANCE 16.0
 #define MIN_CUTTOFF 1.0
 
 namespace mopo {
+
+#if defined(__aarch64__)
+  // Same double precision expression and evaluation order as utils::quickTanh.
+  // Only the input nonlinearity is independent across time. The SVF still
+  // advances its two feedback states in exact sample order.
+  static inline float64x2_t saturatePair(float64x2_t x) {
+    const float64x2_t a = vabsq_f64(x);
+    const float64x2_t square = x * x;
+    const float64x2_t num = x * (2.45550750702956 + 2.45550750702956 * a +
+                                   square * (0.893229853513558 + 0.821226666969744 * a));
+    const float64x2_t den = 2.44506634652299 + (2.44506634652299 + square) *
+                            vabsq_f64(x + 0.814642734961073 * x * a);
+    return num / den;
+  }
+#endif
 
   StateVariableFilter::StateVariableFilter() : Processor(StateVariableFilter::kNumInputs, 1) {
     a1_ = a2_ = a3_ = 0.0;
@@ -71,7 +89,36 @@ namespace mopo {
       last_style_ = style;
     }
 
-    if (db24)
+    // With an exact, settled low-pass mix, each stage returns v2.
+    // Cutoff and resonance can still change every block. Keep ramps and
+    // sample-accurate voice resets on their original path.
+    if (style != kShelf && m0_ == 0 && m1_ == 0 && m2_ == 1 &&
+        target_m0_ == 0 && target_m1_ == 0 && target_m2_ == 1 &&
+        drive_ == target_drive_ && !input(kReset)->source->triggered) {
+      if (db24) {
+        for (int i = 0; i < buffer_size_; ++i)
+          tick24db<true>(i, dest, audio_buffer);
+      }
+      else {
+        int i = 0;
+#if defined(__aarch64__)
+        for (; i + 1 < buffer_size_; i += 2) {
+          const float64x2_t pair = saturatePair(vmulq_n_f64(vld1q_f64(audio_buffer+i), drive_));
+          for (int j = 0; j < 2; ++j) {
+            const mopo_float v3 = pair[j] - ic2eq_a_;
+            const mopo_float v1 = a1_ * ic1eq_a_ + a2_ * v3;
+            const mopo_float v2 = ic2eq_a_ + a2_ * ic1eq_a_ + a3_ * v3;
+            ic1eq_a_ = 2.0 * v1 - ic1eq_a_;
+            ic2eq_a_ = 2.0 * v2 - ic2eq_a_;
+            dest[i+j] = v2;
+          }
+        }
+#endif
+        for (; i < buffer_size_; ++i)
+          tick<true>(i, dest, audio_buffer);
+      }
+    }
+    else if (db24)
       process24db(audio_buffer, dest);
     else
       process12db(audio_buffer, dest);
@@ -233,7 +280,7 @@ namespace mopo {
     }
   }
 
-  inline void StateVariableFilter::tick(int i, mopo_float* dest, const mopo_float* audio_buffer) {
+  template<bool lowpass> inline void StateVariableFilter::tick(int i, mopo_float* dest, const mopo_float* audio_buffer) {
     mopo_float audio = utils::quickTanh(drive_ * audio_buffer[i]);
 
     mopo_float v3_a = audio - ic2eq_a_;
@@ -242,10 +289,10 @@ namespace mopo {
     ic1eq_a_ = 2.0 * v1_a - ic1eq_a_;
     ic2eq_a_ = 2.0 * v2_a - ic2eq_a_;
 
-    dest[i] = m0_ * audio + m1_ * v1_a + m2_ * v2_a;
+    dest[i] = lowpass ? v2_a : m0_ * audio + m1_ * v1_a + m2_ * v2_a;
   }
 
-  inline void StateVariableFilter::tick24db(int i, mopo_float* dest,
+  template<bool lowpass> inline void StateVariableFilter::tick24db(int i, mopo_float* dest,
                                             const mopo_float* audio_buffer) {
     mopo_float audio = drive_ * audio_buffer[i];
 
@@ -254,7 +301,7 @@ namespace mopo {
     mopo_float v2_a = ic2eq_a_ + a2_ * ic1eq_a_ + a3_ * v3_a;
     ic1eq_a_ = 2.0 * v1_a - ic1eq_a_;
     ic2eq_a_ = 2.0 * v2_a - ic2eq_a_;
-    mopo_float out_a = m0_ * audio + m1_ * v1_a + m2_ * v2_a;
+    mopo_float out_a = lowpass ? v2_a : m0_ * audio + m1_ * v1_a + m2_ * v2_a;
 
     mopo_float distort = utils::quickTanh(out_a);
 
@@ -264,7 +311,7 @@ namespace mopo {
     ic1eq_b_ = 2.0 * v1_b - ic1eq_b_;
     ic2eq_b_ = 2.0 * v2_b - ic2eq_b_;
 
-    dest[i] = m0_ * distort + m1_ * v1_b + m2_ * v2_b;
+    dest[i] = lowpass ? v2_b : m0_ * distort + m1_ * v1_b + m2_ * v2_b;
   }
 
   void StateVariableFilter::reset() {

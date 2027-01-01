@@ -4,14 +4,14 @@ BUNDLE = $(BUILD)/HelmBassLive.lv2
 ENGINE = $(wildcard ../mopo/src/*.cpp ../src/synthesis/*.cpp) ../src/common/helm_common.cpp
 OBJECTS = $(patsubst ../%.cpp,$(BUILD)/%.o,$(ENGINE))
 CXXFLAGS ?= -O3
-FLAGS = $(CPPFLAGS) $(CXXFLAGS) -std=c++14 -fno-fast-math -fPIC -fvisibility=hidden -fwrapv -DNDEBUG -DHELM_POOL_SIZE=9 -include cstdint -include limits -I../mopo/src -I../src/common -I../src/synthesis
+FLAGS = $(CPPFLAGS) $(CXXFLAGS) -std=c++14 -fno-fast-math -fPIC -fvisibility=hidden -fwrapv -DNDEBUG -DHELM_POOL_SIZE=21 -include cstdint -include limits -I../mopo/src -I../src/common -I../src/synthesis
 .PHONY: all engine test clean
 all: $(BUNDLE)/helm_bass.so $(BUNDLE)/manifest.ttl
 engine: $(OBJECTS)
 $(BUILD)/%.o: ../%.cpp Makefile
 	@mkdir -p $(@D)
 	$(CXX) $(FLAGS) -MMD -MP -c $< -o $@
-$(BUILD)/plugin.o: plugin.cpp ports.hpp Makefile
+$(BUILD)/plugin.o: plugin.cpp ports.hpp programs.hpp program_change.hpp control-input-port-change-request.h Makefile
 	@mkdir -p $(@D)
 	$(CXX) $(FLAGS) $(LV2FLAGS) -MMD -MP -c $< -o $@
 $(BUNDLE)/helm_bass.so: $(OBJECTS) $(BUILD)/plugin.o

@@ -12,6 +12,9 @@ class BassMorph {
   enum Mode { Off, Waveform, Harmonic };
   struct Settings {
     int mode, wave, octave;
+    int table=-1;
+    unsigned generation=0;
+    float position=0;
     bool freeze;
     float delay, start, end, duration, curve, envelope, phase;
     int split, partials;
@@ -66,6 +69,7 @@ class BassMorph {
   void finishTable();
   void setBandwidth();
 
+  float wtCycle_[N]{}, wtRms_=0;
   Settings settings_{}, building_{};
   Table tables_[2]{};
   float ring_[Ring]{}, cycle_[N]{};

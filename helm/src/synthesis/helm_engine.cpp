@@ -17,6 +17,7 @@
 #include "helm_engine.h"
 
 #include "dc_filter.h"
+#include "stereo_effects.h"
 #include "helm_lfo.h"
 #include "helm_voice_handler.h"
 #include "peak_meter.h"
@@ -195,6 +196,20 @@ namespace mopo {
     addProcessor(distortion);
     addProcessor(distortion_gain);
 
+    auto* sideDrive=new Distortion();
+    sideDrive->plug(voice_handler_->sideChannel,Distortion::kAudio);
+    sideDrive->plug(distortion_on,Distortion::kOn);
+    sideDrive->plug(distortion_type,Distortion::kType);
+    sideDrive->plug(distortion_gain,Distortion::kDrive);
+    sideDrive->plug(distortion_mix,Distortion::kMix);
+    addProcessor(sideDrive);
+    side_drive_=sideDrive;
+    auto* position=new ArpPosition(&liveInput().stereo);
+    position->plug(distortion,0);
+    position->plug(sideDrive,1);
+    position->plug(arpeggiator_,2);
+    addProcessor(position);
+
     // Delay effect.
     Output* delay_free_frequency = createMonoModControl("delay_frequency", true);
     Output* delay_frequency = createTempoSyncSwitch("delay", delay_free_frequency->owner,
@@ -212,20 +227,22 @@ namespace mopo {
     cr::FrequencyToSamples* delay_samples = new cr::FrequencyToSamples();
     delay_samples->plug(delay_frequency_smoothed);
 
-    Delay* delay = new Delay(MAX_DELAY_SAMPLES);
-    delay->plug(distortion, Delay::kAudio);
+    auto* delay = new StereoDelay(MAX_DELAY_SAMPLES,&liveInput().stereo);
+    delay->plug(position, Delay::kAudio);
+    delay->plug(position->output(1), Delay::kNumInputs);
     delay->plug(delay_samples, Delay::kSampleDelay);
     delay->plug(delay_feedback_clamped, Delay::kFeedback);
     delay->plug(delay_wet, Delay::kWet);
 
     BypassRouter* delay_container = new BypassRouter();
     delay_container->plug(delay_on, BypassRouter::kOn);
-    delay_container->plug(distortion, BypassRouter::kAudio);
+    delay_container->plug(position, BypassRouter::kAudio);
     delay_container->addProcessor(delay_feedback_clamped);
     delay_container->addProcessor(delay_frequency_smoothed);
     delay_container->addProcessor(delay_samples);
     delay_container->addProcessor(delay);
     delay_container->registerOutput(delay->output());
+    delay_container->registerOutput(delay->output(1));
 
     addProcessor(delay_container);
 
@@ -265,30 +282,30 @@ namespace mopo {
     LinearSmoothBuffer* smooth_volume = new LinearSmoothBuffer();
     smooth_volume->plug(volume);
 
-    Multiply* scaled_audio_left = new Multiply();
-    scaled_audio_left->plug(reverb_container->output(0), 0);
-    scaled_audio_left->plug(smooth_volume, 1);
-
-    Multiply* scaled_audio_right = new Multiply();
-    scaled_audio_right->plug(reverb_container->output(1), 0);
-    scaled_audio_right->plug(smooth_volume, 1);
-
+    auto* master = new StereoMaster(&liveInput().stereo,delay);
+    master->plug(reverb_container->output(0), StereoMaster::Left);
+    master->plug(reverb_container->output(1), StereoMaster::Right);
+    master->plug(position->output(1),StereoMaster::VoiceSide);
+    master->plug(delay_container->output(1),StereoMaster::EchoSide);
+    master->plug(delay_on,StereoMaster::DelayOn);
+    master->plug(reverb_on,StereoMaster::ReverbOn);
+    master->plug(reverb_wet,StereoMaster::Wet);
+    master->plug(smooth_volume,StereoMaster::Volume);
     peak_meter_ = new PeakMeter();
-    peak_meter_->plug(scaled_audio_left, 0);
-    peak_meter_->plug(scaled_audio_right, 1);
+    peak_meter_->plug(master->output(0), 0);
+    peak_meter_->plug(master->output(1), 1);
     mod_sources_["peak_meter"] = peak_meter_->output();
 
     // Hard Clip.
     Clamp* clamp_left = new Clamp(-2.1, 2.1);
-    clamp_left->plug(scaled_audio_left);
+    clamp_left->plug(master->output(0));
 
     Clamp* clamp_right = new Clamp(-2.1, 2.1);
-    clamp_right->plug(scaled_audio_right);
+    clamp_right->plug(master->output(1));
     
     addProcessor(peak_meter_);
     addProcessor(smooth_volume);
-    addProcessor(scaled_audio_left);
-    addProcessor(scaled_audio_right);
+    addProcessor(master);
 
     addProcessor(clamp_left);
     addProcessor(clamp_right);
@@ -366,6 +383,7 @@ namespace mopo {
   }
 
   void HelmEngine::process() {
+    side_drive_->enable(liveInput().stereo.voices);
     ProcessorRouter::process();
 
     if (getNumActiveVoices() == 0) {
@@ -415,6 +433,11 @@ namespace mopo {
     voice_handler_->setChannelAftertouch(channel, value, sample);
   }
 
+  int HelmEngine::lfoNoteOffset() const {
+    const auto* t=voice_handler_->note_retrigger();
+    return t->triggered ? int(t->trigger_offset) : -1;
+  }
+
   void HelmEngine::setBpm(mopo_float bpm) {
     mopo_float bps = bpm / 60.0;
     if (bps_->value() != bps)
@@ -427,7 +450,8 @@ namespace mopo {
       lfo_1_->correctToTime(samples);
     if (lfo_2_retrigger_->value() == 2.0)
       lfo_2_->correctToTime(samples);
-    step_sequencer_->correctToTime(samples);
+    if (step_sequencer_retrigger_->value() == 2.0)
+      step_sequencer_->correctToTime(samples);
   }
 
   void HelmEngine::sustainOn() {

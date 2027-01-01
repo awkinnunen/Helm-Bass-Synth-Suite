@@ -2,7 +2,7 @@
 CXX := $(SDK)/bin/clang++
 CC := $(SDK)/bin/clang
 OPT := -O3 -ffp-contract=off -fno-fast-math -fwrapv -DNDEBUG -MMD -MP -I$(LV2)
-CXXOPT := $(OPT) -DHELM_BASS_WEB -I$(ROOT)/web -std=c++17 -fno-exceptions -DHELM_POOL_SIZE=9 -include cstdint -include limits -Ihelm/mopo/src -Ihelm/src/common -Ihelm/src/synthesis -Ihelm/dwarf
+CXXOPT := $(OPT) -DHELM_BASS_WEB -I$(ROOT)/web -std=c++17 -fno-exceptions -DHELM_POOL_SIZE=21 -include cstdint -include limits -Ihelm/mopo/src -Ihelm/src/common -Ihelm/src/synthesis -Ihelm/dwarf
 SRC := $(wildcard helm/mopo/src/*.cpp helm/src/synthesis/*.cpp) helm/src/common/helm_common.cpp helm/dwarf/plugin.cpp
 OBJ := $(patsubst %.cpp,$(OUT)/objects/%.o,$(SRC)) $(OUT)/objects/tracker.o
 .PHONY: all engine

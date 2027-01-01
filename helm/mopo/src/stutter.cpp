@@ -30,8 +30,10 @@ namespace mopo {
     }
   } // namespace
 
-  Stutter::Stutter(int size, const unsigned* epoch) : Processor(Stutter::kNumInputs, 1),
-      epoch_(epoch), memory_(new Memory(size)), size_(size), offset_(0.0), memory_offset_(0.0), resample_countdown_(0.0),
+  Stutter::Stutter(int size, const unsigned* epoch, const bool* stereo) : Processor(Stutter::kNumInputs, 2),
+      epoch_(epoch), memory_(new Memory(size)),
+      side_(memory_->getSize()), stereo_(stereo), side_begin_(side_.size()),
+      size_(size), offset_(0.0), memory_offset_(0.0), resample_countdown_(0.0),
       last_stutter_period_(0.0), last_amplitude_(0.0), resampling_(true) {
   }
 
@@ -42,6 +44,9 @@ namespace mopo {
   Stutter::Stutter(const Stutter& other) : Processor(other) {
     epoch_ = other.epoch_;
     memory_ = new Memory(other.size_);
+    stereo_ = other.stereo_;
+    side_.resize(memory_->getSize());
+    side_begin_ = side_.size();
     this->size_ = other.size_;
     this->offset_ = other.offset_;
     this->memory_offset_ = 0.0;
@@ -57,6 +62,10 @@ namespace mopo {
     mopo_float max_memory_write = memory_->getSize();
     const mopo_float* audio = input(kAudio)->source->buffer;
     mopo_float* dest = output()->buffer;
+    const bool stereo=*stereo_;
+    const auto* sideIn=input(kSide)->source->buffer;
+    auto* sideOut=output(1)->buffer;
+    if(!stereo) side_begin_=side_.size();
 
     mopo_float sample_period = sample_rate_ / input(kResampleFrequency)->at(0);
     mopo_float end_stutter_period = sample_rate_ / input(kStutterFrequency)->at(0);
@@ -111,6 +120,11 @@ namespace mopo {
         int mem_samples = std::min<int>(max_memory_write - memory_offset_, num_samples);
         MOPO_ASSERT(buffer_size_ - i >= mem_samples);
         memory_->pushBlock(audio + i, std::max<int>(0, mem_samples));
+        if(stereo && mem_samples>0) {
+          const int begin=int(memory_offset_);
+          side_begin_=std::min(side_begin_,begin);
+          std::copy_n(sideIn+i,mem_samples,side_.data()+begin);
+        }
         memory_offset_ += mem_samples;
       }
 
@@ -129,6 +143,7 @@ namespace mopo {
         for (; i < samples; ++i) {
           amplitude += amplitude_diff;
           dest[i] = amplitude * audio[i];
+          if(stereo) sideOut[i] = amplitude * sideIn[i];
         }
       }
       else {
@@ -136,6 +151,10 @@ namespace mopo {
         for (int s = 0; s < num_samples; ++s) {
           amplitude += amplitude_diff;
           playback_dest[s] = amplitude * memory_->get(memory_offset_ - offset_ - s);
+          if(stereo) {
+            const int pos=int(offset_)+s;
+            sideOut[i+s]=pos>=side_begin_ && pos<int(memory_offset_) ? amplitude*side_[pos] : 0.;
+          }
         }
       }
 

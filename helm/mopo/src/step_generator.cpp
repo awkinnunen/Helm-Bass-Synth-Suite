@@ -19,6 +19,10 @@
 
 #include <cmath>
 
+#ifdef HELM_BASS_WEB
+extern "C" float ryStep(int,float,int);
+extern "C" void webLfo3Step(double,bool);
+#endif
 namespace mopo {
 
   StepGenerator::StepGenerator(int max_steps) :
@@ -43,6 +47,20 @@ namespace mopo {
     current_step_ = (current_step_ + num_steps) % num_steps;
 
     output(kValue)->buffer[0] = input(kSteps + current_step_)->source->buffer[0];
+    step_edge_ = integral != 0 || input(kReset)->source->triggered;
+#ifdef HELM_BASS_WEB
+    webLfo3Step(offset_, step_edge_);
+    output(kValue)->buffer[0] = ryStep(current_step_, output(kValue)->buffer[0], step_edge_);
+#else
+    if (follow_mask_ && current_step_ < 32) {
+      if (step_edge_ || latched_step_ != int(current_step_)) {
+        latched_ = follow_sample_;
+        latched_step_ = int(current_step_);
+      }
+      if (follow_mask_ & (uint32_t(1) << current_step_))
+        output(kValue)->buffer[0] = latched_;
+    }
+#endif
     output(kStep)->buffer[0] = current_step_;
   }
 

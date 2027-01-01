@@ -18,7 +18,8 @@
     </div>
     <div class="j9-tabs" role="group" aria-label="View">
       <button type="button" data-tab="live" aria-pressed="true" title="Match tracking to your bass. Try Repluck if repeats go missing. Thru FX shapes the attack and Crossfade controls when the synth takes over.">Live</button>
-      <button type="button" data-tab="midi" aria-pressed="false" title="Set MIDI dynamics, pitch bend and hold, plus the length of the CV pulse. Select MIDI as the Helm input to hear the MIDI settings.">MIDI / Advanced</button>
+      <button type="button" data-tab="legato" aria-pressed="false" title="Bridge short rests and change the bass note without restarting the rhythm. Set Gap in milliseconds or in time with the arpeggiator, then set the fade time.">Legato</button>
+      <button type="button" data-tab="midi" aria-pressed="false" title="Set MIDI dynamics, pitch bend and hold, plus the length of the CV pulse. Select MIDI as the Helm input to hear the MIDI settings.">MIDI</button>
     </div>
     <div class="j9-page j9-live">
       <div class="j9-grid">
@@ -57,7 +58,7 @@
         <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="out_gain" mod-widget="film" mod-widget-rotation="270" title="Sets the bass level after Thru and its effects. Turn it down if the pluck masks the synth. Tracking sensitivity stays the same." aria-label="Gain"></div></div>
         <span class="j9-value">0 dB</span>
       </div>
-      <div class="j9-unit j9-mint" data-dial="synth_in" data-low="0" data-high="120">
+      <div class="j9-unit j9-mint" data-dial="synth_in" data-low="2" data-high="120">
         <div class="j9-label">Synth in</div>
         <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="synth_in" mod-widget="film" mod-widget-rotation="270" title="Sets how quickly the synth fades in once JT finds the pitch. Increase the time if the synth comes in too abruptly." aria-label="Synth in"></div></div>
         <span class="j9-value">10 ms</span>
@@ -69,8 +70,36 @@
       </div>
       </div>
       <div class="j9-fx"><label class="j9-field">Thru FX<select mod-role="input-control-port" mod-port-symbol="thru_fx" mod-widget="select" title="Clean passes the bass through. Fuzz adds grit and Fuzz + Env responds to playing strength. JT always tracks the clean input." aria-label="Thru FX"><option value="0">Clean</option><option value="1">Fuzz</option><option value="2">Fuzz + Env</option></select></label>
-        <div class="j9-switch" mod-role="input-control-port" mod-port-symbol="crossfade" mod-widget="switch" title="Lets JT time the handover from bass to synth on the next pluck. Use Synth in and Bass out here, or switch this off to use Fade and Keep bass in Helm." aria-label="Crossfade"><i></i>Crossfade</div>
+        <div class="j9-switch" mod-role="input-control-port" mod-port-symbol="crossfade" mod-widget="switch" title="Lets JT time the handover from bass to synth on the next pluck. Bass out sets the bass fade. With Legato Fade above zero, JT controls synth level even if Crossfade is off." aria-label="Crossfade"><i></i>Crossfade</div>
+        <div class="j9-switch" mod-role="input-control-port" mod-port-symbol="tie" mod-widget="switch" title="Keep one voice for repeated plucks of the same pitch, including short mutes. A new note waits for pitch detection. Legato overrides Tie while enabled." aria-label="Tie repeated notes"><i></i>Tie</div>
       </div>
+    </div>
+    <div class="j9-page j9-legato">
+      <div class="j9-join">
+        <div class="j9-switch" mod-role="input-control-port" mod-port-symbol="legato" mod-widget="switch" aria-label="Legato" title="Let Helm follow pitch changes without restarting envelopes or the arpeggiator. The first pluck starts the phrase. Legato takes priority over Tie and leaves MIDI note changes intact."><i></i>Legato</div>
+        <label class="j9-field">Gap sync<select mod-role="input-control-port" mod-port-symbol="legato_sync" mod-widget="select" aria-label="Gap sync" title="Choose milliseconds or a fraction of a whole note. The browser uses the Rhythm clock. MOD uses the pedalboard tempo. At 120 BPM a quarter note lasts 500 ms."><option value="0">ms</option><option value="1">1/16</option><option value="2">1/8</option><option value="3">1/4</option><option value="4">1/2</option></select></label>
+      </div>
+      <div class="j9-time" role="img" aria-label="Legato timing" title="The horizontal line shows how long JT holds the last pitch after muting. The slope shows the level sent to Synth Fade CV. Gap sync follows the selected tempo.">
+        <div class="j9-time-head"><span>Gap <b>200 ms</b></span><small>Manual</small><span>Fade <b>150 ms</b></span></div>
+        <svg viewBox="0 0 292 54" aria-hidden="true" focusable="false">
+          <path class="j9-gridline" d="M1 6H291M1 28H291M1 50H291M73 1V53M146 1V53M219 1V53"/>
+          <path class="j9-plateau-fill"/><path class="j9-slope-fill"/><path class="j9-plateau"/><path class="j9-slope"/><path class="j9-break"/>
+        </svg>
+      </div>
+      <div class="j9-grid">
+        <div class="j9-unit j9-mint" data-dial="legato_gap" data-low="20" data-high="1000">
+          <div class="j9-label">Gap</div>
+          <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="legato_gap" mod-widget="film" mod-widget-rotation="270" title="Sets how long the last pitch stays at full synth level after a mute. A pluck in this gap continues the phrase. Choose ms in Gap sync to use this knob."></div></div>
+          <span class="j9-value">200 ms</span>
+        </div>
+        <div class="j9-beat-length"><div class="j9-label">Gap sync</div><b></b><small></small></div>
+        <div class="j9-unit j9-orange" data-dial="legato_fade" data-low="0" data-high="2000">
+          <div class="j9-label">Fade</div>
+          <div class="j9-ring"><div class="j9-pot" mod-role="input-control-port" mod-port-symbol="legato_fade" mod-widget="film" mod-widget-rotation="270" title="Sets how long the synth takes to fade after Gap. A pluck during the fade brings it back. Connect FAD to Synth Fade CV on MOD. A positive Fade uses JT Synth in even with Crossfade off."></div></div>
+          <span class="j9-value">150 ms</span>
+        </div>
+      </div>
+      <div class="j9-join-help">Keep the arpeggiator running across short gaps and pitch changes.</div>
     </div>
     <div class="j9-page j9-midi">
       <div class="j9-grid">

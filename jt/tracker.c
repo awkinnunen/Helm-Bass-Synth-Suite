@@ -29,6 +29,9 @@
  */
 
 #include <math.h>
+#if defined(__aarch64__)
+#include <arm_neon.h>
+#endif
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -67,7 +70,8 @@ typedef enum {
 	P_PITCH_CV, P_ENV_CV, P_TRIG_CV, P_ENV_GAIN, P_PULSE, P_SYNC, P_PREDICT, P_SLEW, P_REPLUCK, P_STRIKES,
     P_THRU_FX, P_FUZZ_MIX,
     P_ENV_METER, P_PITCH_LOCK,
-    P_OUT_GAIN, P_CROSSFADE, P_SYNTH_IN, P_BASS_OUT, P_SYNTH_FADE,
+    P_OUT_GAIN, P_CROSSFADE, P_SYNTH_IN, P_BASS_OUT, P_SYNTH_FADE, P_TIE,
+    P_LEGATO, P_GAP_MS, P_GAP_SYNC, P_LEGATO_FADE, P_HOST_BPM, P_LEGATO_CLOCK,
 	P_COUNT
 } PortIndex;
 
@@ -180,8 +184,27 @@ static inline bool struck(Repluck* r, float raw, float x, float hpK, int step,
     response*=1.f-.56f*slow;
     if(response>.55f)response=.55f+(response-.55f)/3.f;
     float edgePeak=0,rawPeak=0,band=0,body=0,peakErr=0,peakRise=0;
-    for(int k=7;k<48;++k){
+#if defined(__aarch64__)
+    // Reduce four contiguous 1 ms buckets at a time. At the ring wrap
+    // and end of the window, use the same scalar comparisons as before.
+    float32x4_t pr={0},pe={0},pb={0},pt={0},pw={0},pl={0};
+#endif
+    for(int k=7;k<48;){
         int pos=w-k; if(pos<0)pos+=48;
+#if defined(__aarch64__)
+        if(k<=44 && pos>=3) {
+            int j=pos-3;
+            pr=vmaxnmq_f32(pr,vld1q_f32(r->rise+j));
+            pe=vmaxnmq_f32(pe,vld1q_f32(r->diff+j));
+            pb=vmaxnmq_f32(pb,vld1q_f32(r->band+j));
+            pt=vmaxnmq_f32(pt,vld1q_f32(r->edge+j));
+            pw=vmaxnmq_f32(pw,vld1q_f32(r->raw+j));
+            pl=vmaxnmq_f32(pl,vld1q_f32(r->level+j));
+            k+=4;
+            continue;
+        }
+#endif
+        ++k;
         if(r->rise[pos]>peakRise)peakRise=r->rise[pos];
         if(r->diff[pos]>peakErr)peakErr=r->diff[pos];
         if(r->band[pos]>band)band=r->band[pos];
@@ -189,6 +212,14 @@ static inline bool struck(Repluck* r, float raw, float x, float hpK, int step,
         if(r->raw[pos]>rawPeak)rawPeak=r->raw[pos];
         if(r->level[pos]>body)body=r->level[pos];
     }
+#if defined(__aarch64__)
+    peakRise=fmaxf(peakRise,vmaxvq_f32(pr));
+    peakErr=fmaxf(peakErr,vmaxvq_f32(pe));
+    band=fmaxf(band,vmaxvq_f32(pb));
+    edgePeak=fmaxf(edgePeak,vmaxvq_f32(pt));
+    rawPeak=fmaxf(rawPeak,vmaxvq_f32(pw));
+    body=fmaxf(body,vmaxvq_f32(pl));
+#endif
     const int z=(w+47)%48,y=(w+46)%48;
     float recent=(r->band[w]+r->band[z]+r->band[y])*(1.f/3);
     float level=fmaxf(r->level[w],fmaxf(r->level[z],r->level[y]));
@@ -332,6 +363,13 @@ typedef struct {
     float out_db, out_scale, out_target, out_delta;
     int out_remaining;
     bool out_ready;
+    // Retain the last sounding pitch independently of the detector. A
+    // physical attack resets LiveCV, but it need not restart the voice.
+    float tie_key;
+    int tie_left, tie_quiet;
+    bool comparing, legato, fade_live;
+    int tail_fade;
+    double tail_step;
     bool new_attack, xf_live, bass_releasing;
     double bass_pos, synth_pos;
     ThruFx fx;
@@ -445,6 +483,11 @@ static void connect_port(LV2_Handle h, uint32_t port, void* data)
 static void reset_tracking(JTBassMIDI* self)
 {
     self->last_trigger=false;
+    self->tie_key=0;
+    self->tie_left=self->tie_quiet=0;
+    self->comparing=self->fade_live=false;
+    self->tail_fade=0;
+    self->tail_step=0.;
     self->xf_live=self->new_attack=self->bass_releasing=false;
     self->bass_pos=self->synth_pos=0.;
     memset(&self->pluck,0,sizeof(self->pluck));
@@ -805,7 +848,6 @@ static void on_estimate(JTBassMIDI* self, double semi, float dip, uint32_t t)
  * changes. x is the 1024-element scratch space. At 48 kHz we use <= 314
  * entries incl. 7 padding floats. Padded result lanes are never selected. */
 #if defined(__aarch64__)
-#include <arm_neon.h>
 typedef float32x4_t Quad;
 #define muladd(sum,v) vaddq_f32(sum,vmulq_f32(v,v))
 #define absolute(v) vabsq_f32(v)
@@ -817,7 +859,11 @@ typedef __m128 Quad;
 #endif
 #if defined(__aarch64__) || defined(__SSE2__)
 static inline Quad read4(const float* x){
+#if defined(__aarch64__)
+    return vld1q_f32(x);
+#else
     Quad v; memcpy(&v,x,sizeof v); return v;
+#endif
 }
 static inline void yin8(float* result,const float* x,int t,int w) {
     Quad a={0},b={0};
@@ -861,15 +907,24 @@ static inline void yin16(float* r,const float* x,int t,int w,int cut,float* pref
     for(int part=0;part<2;part++){
         const int stop=part?w:cut;
         for(int j=part?cut:0;j<stop;j++){
+#if defined(__aarch64__)
+            Quad v=vld1q_dup_f32(x+j);
+#else
             Quad v={x[j],x[j],x[j],x[j]};
+#endif
             const float* p=x+j+t;
             Quad u=v-read4(p),y=v-read4(p+4),z=v-read4(p+8),q=v-read4(p+12);
             a=muladd(a,u); b=muladd(b,y); c=muladd(c,z); d=muladd(d,q);
         }
         if(!part && !cut)continue;
         float* dest=part?r:prefix;
+#if defined(__aarch64__)
+        vst1q_f32(dest,a); vst1q_f32(dest+4,b);
+        vst1q_f32(dest+8,c); vst1q_f32(dest+12,d);
+#else
         memcpy(dest,&a,sizeof a); memcpy(dest+4,&b,sizeof b);
         memcpy(dest+8,&c,sizeof c); memcpy(dest+12,&d,sizeof d);
+#endif
     }
 }
 #else
@@ -961,6 +1016,8 @@ static float middle(float* a,int n){
     }
     return .5f*(a[(n-1)/2]+a[n/2]);
 }
+// Largest possible correction for a premature ADF lock.
+#define PREDICT_LIMIT 1.70f
 static float forecast(const JTBassMIDI* s) {
     const LiveCV* c=&s->live;
     float past[96],now[96];int np=0,nn=0;
@@ -975,7 +1032,7 @@ static float forecast(const JTBassMIDI* s) {
     // initial ADF can be a whole semitone sharp. Prefer fresh YIN evidence.
     if(c->premature && c->hist_n>=3){
         float fallback=(float)median3(c->history[0],c->history[1],c->history[2]);
-        if(fabsf(fallback-c->first)>.38f && fabsf(fallback-c->first)<1.70f)return fallback;
+        if(fabsf(fallback-c->first)>.38f && fabsf(fallback-c->first)<PREDICT_LIMIT)return fallback;
     }
     if(nn<2)return c->first;
     float head=middle(now,nn),old=np>=2?middle(past,np):c->first;
@@ -987,6 +1044,24 @@ static void send_first(JTBassMIDI* s,uint32_t frame,float p) {
     s->awaiting=false;s->cand_active=false;
     s->have_prev=true;s->prev=p;
     s->dip_ref=.06f;
+    if(s->comparing){
+        // Decide once for both CV and MIDI, including Predict if enabled.
+        // Keep the sounding key and its bend on a matching re-pluck.
+        s->comparing=false;
+        const int key=(int)lrintf(p);
+        if(key!=lrintf(s->tie_key)){
+            // Legato changes the CV pitch without resetting the arp. MIDI
+            // still needs the replacement key in start_note below.
+            if(!s->legato){
+                c->pulse=s->pulse_len;
+                s->new_attack=true;
+            }
+        }else if(s->cur_ch==s->ch && s->cur_note==key){
+            s->hcount=s->bq_n=0;
+            s->settle=BEND_SETTLE;
+            return;
+        }
+    }
     if(s->hold && s->hold_mode==HM_LATCH && s->cur_note>=0)return;
     start_note(s,frame,p,velocity(s,s->peak));
 }
@@ -1110,7 +1185,17 @@ static void lock_cv(JTBassMIDI* s,uint32_t frame,float p){
         }
     }
     c->locked=true;c->goal=c->current=c->first=p;c->stale=0;
-    if(s->sync)c->pulse=s->pulse_len;
+    // Predict can correct an early pitch by up to 1.70 semitones.
+    // Outside that range plus half a semitone, a tie is impossible.
+    // Give Helm the new pitch and attack now, without delaying it for
+    // MIDI confirmation. Keep comparing close notes until send_first.
+    if(s->comparing && fabsf(p-roundf(s->tie_key))>PREDICT_LIMIT+.5f){
+        s->comparing=false;
+        if(!s->legato){
+            s->new_attack=true;
+            c->pulse=s->pulse_len;
+        }
+    }else if(s->sync&&!s->comparing)c->pulse=s->pulse_len;
     c->premature=c->have_adf && (c->age/s->fs < .016 + exp2((69.-p)/12.)/440.);
     if(s->predict && (c->premature || fabsf(p-roundf(p))>=.30f))c->waiting=(int)lrint(.026*s->fs);
     else send_first(s,frame,p);
@@ -1265,10 +1350,39 @@ static void trigger(JTBassMIDI* self)
 	self->off_pending = false; /* a pluck within the grace period keeps the note */
 }
 
+// Only plucks are candidates for Tie. Channel changes and loss-of-lock
+// retries have their own semantics. Trigger timing for a first note is
+// unchanged, including Sync. A new pitch on a repeat must wait for lock.
+static inline void pluck_attack(JTBassMIDI* self)
+{
+    trigger(self);
+    self->tie_quiet=0;
+    self->comparing=self->tie_key>0;
+    self->new_attack=!self->comparing;
+    if(self->comparing){
+        self->live.pulse=0;
+        // Bound the wait for weak or unpitched attacks. A pending
+        // Predict confirmation may finish after this search window.
+        self->tie_left=(int)(.130*self->fs);
+    }
+}
+
 #ifdef HELM_BASS_WEB
 /* One tracker per web worker. The bridge limits each block to 256 samples. */
 float web_jt_thru[256];
 #endif
+
+// MOD sends time:beatsPerMinute. The browser supplies Helm's effective
+// Rhythm clock here. Division values are whole-note fractions, not beats.
+static int gap_samples(const JTBassMIDI* self, float host_bpm) {
+    const int division=(int)lrintf(option(self,P_GAP_SYNC,0,0,4));
+    double ms=option(self,P_GAP_MS,200,20,1000);
+    if(division){
+        const double bpm=host_bpm>0 ? host_bpm : 120.;
+        ms=15000.*(1 << (division-1))/bpm;
+    }
+    return (int)lrint(.001*self->fs*ms);
+}
 
 static void run(LV2_Handle h, uint32_t n)
 {
@@ -1300,6 +1414,20 @@ static void run(LV2_Handle h, uint32_t n)
     self->pulse_len=(int)lrint(.001*fs*option(self,P_PULSE,5,1,25));
     self->sync=option(self,P_SYNC,0,0,1)>.5f;
     self->predict=option(self,P_PREDICT,1,0,1)>.5f;
+    const float* host=self->port[P_HOST_BPM];
+    const float host_bpm=host && *host>=20 && *host<=300 ? *host : 0.f;
+    if(self->port[P_LEGATO_CLOCK])*(float*)self->port[P_LEGATO_CLOCK]=host_bpm;
+    const bool legato=option(self,P_LEGATO,0,0,1)>.5f;
+    const bool tie=legato || option(self,P_TIE,0,0,1)>.5f;
+    if(self->legato && !legato){
+        // A switch back to Tie cannot leave a long hold running.
+        self->tail_fade=0;
+        if(!self->comparing && self->tie_left>(int)(.040*fs))
+            self->tie_left=(int)(.040*fs);
+    }
+    self->legato=legato;
+    // Finish an in-flight comparison even if automation changes the mode.
+    if(!tie&&!self->comparing)self->tie_key=0;
     const bool  enabled = *(float*)self->port[P_ENABLED] > 0.5f;
 	const float thru    = clampf(*(float*)self->port[P_THRU], 0.0f, 1.0f);
 	const bool  hold    = *(float*)self->port[P_HOLD] > 0.5f;
@@ -1345,6 +1473,8 @@ static void run(LV2_Handle h, uint32_t n)
 	/* Channel changed under a held note: release it, and
 	 * replay at the new mapping once the pitch is re-confirmed. */
 	if (self->cur_note >= 0 && self->ch != self->cur_ch) {
+        self->comparing=false;
+        self->tie_key=0;
 		note_off(self, 0);
 		if (self->gate) {
 			trigger(self); self->live.pulse=0;
@@ -1363,7 +1493,7 @@ static void run(LV2_Handle h, uint32_t n)
 	self->release_prev = release;
 
 	/* Hold switched off while a note was being held after the gate closed. */
-	if (!hold && !self->gate) note_off(self, 0);
+	if (!hold && !self->gate && !self->tie_key) note_off(self, 0);
     set_octave(self, octave);
 	if ((self->bend_range == 0 || stacking(self)) &&
 	    self->last_bend >= 0 && self->last_bend != BEND_CENTER)
@@ -1393,7 +1523,8 @@ static void run(LV2_Handle h, uint32_t n)
         }
     }
     const bool xf=option(self,P_CROSSFADE,0,0,1)>.5f;
-    const double up=1./fmax(1.,round(.001*fs*option(self,P_SYNTH_IN,10,0,120)));
+    // Older snapshots can request 0 ms. Avoid a one-sample gain step at pitch lock.
+    const double up=1./fmax(1.,round(.001*fs*option(self,P_SYNTH_IN,10,2,120)));
     const double down=1./fmax(1.,round(.001*fs*option(self,P_BASS_OUT,120,0,300)));
     const double reset=1./fmax(1.,round(.001*fs));
     const int fx_mode=(int)lrintf(option(self,P_THRU_FX,0,0,2));
@@ -1407,6 +1538,11 @@ static void run(LV2_Handle h, uint32_t n)
 	const float ref_a  = self->ref_attack, ref_r = self->ref_release;
 	const double damp_min_age = 0.1 * fs;
 	const int   damp_grace_n = (int)(0.04 * fs);
+    const int gap_n=legato ? gap_samples(self,host_bpm) : damp_grace_n;
+    const int fade_n=legato && synth_cv ?
+        (int)lrint(.001*fs*option(self,P_LEGATO_FADE,150,0,2000)) : 0;
+    const double tail_step=fade_n ? 1./fade_n : 0.;
+    const int mute_n=(int)(.005*fs);
 
 	for (uint32_t i = 0; i < n; ++i) {
 		const float x = isfinite(in[i]) ? in[i] : 0;
@@ -1452,28 +1588,41 @@ static void run(LV2_Handle h, uint32_t n)
              self->gate && self->since_trig>holdoff && !self->awaiting &&
              (self->live.locked||self->damped),self->live.locked?self->live.current:0,
              self->ybuf,self->ywr,self->fs_d);
+        // The slow peak hold can miss a short finger mute or let a low
+        // string drift sharp as it stops. Require five quiet ms to reject
+        // ordinary zero crossings, then re-analyse on the next rise.
+        const bool quiet=tie && self->tie_quiet>=mute_n;
+        if(!tie || !self->gate)self->tie_quiet=0;
+        else if(quiet){
+            // Inside the grace period even a soft return can preserve
+            // the voice. Once it ends, require a distinct new attack.
+            const float rise=self->tie_key>0 ? .025f : .2f;
+            if(fabsf(x)>fmaxf(1.5f*thr_on,rise*self->env_amp))fresh=true;
+        }else if(self->tie_key>0 && self->since_trig>holdoff &&
+                 !self->awaiting && !self->damped &&
+                 fabsf(x)<fmaxf(thr_on*.5f,.018f*self->env_amp)){
+            ++self->tie_quiet;
+        }else self->tie_quiet=0;
 		if (!self->gate && self->env_amp > thr_on) {
 			self->gate = true;
 			self->live.first=0;
-			self->new_attack=true; trigger(self);
+			pluck_attack(self);
 		} else if (self->gate && self->env_amp < thr_off) {
 			self->gate = false;
 			self->awaiting = false;
-			if (!hold) note_off(self, i);
-		} else if (self->pluck.remaining>0 && self->pluck.remaining<=62 &&
+			if (!hold && !self->tie_key) note_off(self, i);
+		} else if (fresh || (self->pluck.remaining>0 && self->pluck.remaining<=62 &&
                    self->gate && self->since_trig>0.0700*fs && !self->awaiting && self->live.locked &&
                    self->env_fast > 1.400f*self->env_slow && self->env_fast > 2.f*thr_on &&
-                   self->env_damp>0.860f*self->env_ref && ax>self->env_fast*.9f) {
-            self->new_attack=true; trigger(self);
-        } else if (fresh) {
-            self->new_attack=true; trigger(self);
+                   self->env_damp>0.860f*self->env_ref && ax>self->env_fast*.9f)) {
+            pluck_attack(self);
         } else if (self->gate && self->damped && self->since_trig>holdoff &&
 		           self->env_damp > 4.0f * self->trough && self->env_fast > 2.0f * thr_on) {
 			/* Next pluck after a damp: a 12 dB rise from the bottom of the
 			 * dip. Fingerstyle players damp each note with the next finger
 			 * for 15-25 ms just before plucking, too briefly for env_slow
 			 * to fall, so the rule below would miss it. */
-			self->new_attack=true; trigger(self);
+			pluck_attack(self);
 		} else if (self->gate && self->attack_done && self->since_trig > holdoff &&
                    // A low note can cross 2x slow on another cycle of the
                    // same pluck. For the amplitude-only fallback, require an edge,
@@ -1485,10 +1634,11 @@ static void run(LV2_Handle h, uint32_t n)
 			/* New pluck while still ringing. Requiring the note to have
 			 * started decaying stops a soft attack that is still building
 			 * from counting as a second pluck. */
-			self->new_attack=true; trigger(self);
-		} else if (self->gate && !self->damped && self->attack_done &&
+			pluck_attack(self);
+		} else if (self->gate && !self->damped &&
+                   (self->tie_quiet>=mute_n || (self->attack_done &&
 		           self->since_trig > damp_min_age &&
-		           self->env_damp < 0.2f * self->env_ref) {
+		           self->env_damp < 0.2f * self->env_ref))) {
 			/* String damped (finger lifted, or the next finger landing):
 			 * stop tracking its noisy tail, and end the note after a 40 ms
 			 * grace period unless another pluck comes first. Then the old
@@ -1503,7 +1653,12 @@ static void run(LV2_Handle h, uint32_t n)
 		}
 		if (self->off_pending && ++self->damp_age > damp_grace_n) {
 			self->off_pending = false;
-			if (!hold) note_off(self, i);
+            // The held CV pitch owns the note end in Legato, even if the
+            // physical gate closes in the middle of a long tempo division.
+            if(!legato || !self->tie_key){
+                self->tie_key=0;
+                if(!hold)note_off(self,i);
+            }
 		}
 
         LiveCV* cv=&self->live;
@@ -1564,15 +1719,48 @@ static void run(LV2_Handle h, uint32_t n)
         if(cv->locked){
             cv->current+=slew*(cv->goal-cv->current);
             if(++cv->stale>.085*fs){
+                if(!legato)self->tie_key=0;
+                self->comparing=self->tie_key>0;
                 cv->locked=false;cv->waiting=0;
-                if(!hold)note_off(self,i);
+                if(!hold && !self->comparing)note_off(self,i);
                 if(self->gate&&!self->damped){
                     trigger(self);
                     cv->pulse=0;
                 }
             }
         }
-        if(pitch_cv)pitch_cv[i]=cv->locked?clampf(cv->current/12.f+(float)octave,0,10):0;
+        // Retain pitch, not the input envelope. Capture the durations on
+        // the last locked sample so tempo changes cannot jump a running fade.
+        float sounding=cv->locked?cv->current:0;
+        bool fading=false;
+        if(tie||self->tie_key>0){
+            if(self->comparing&&(!self->gate||self->damped)){
+                self->comparing=false;
+                self->tie_left=gap_n+self->tail_fade;
+            }
+            if(cv->locked&&!self->comparing){
+                // Keep the pitch just before the dip. Ignore ordinary
+                // zero crossings on the output. After one quiet ms, hold
+                // that estimate so a low string cannot drift sharp before
+                // the full five ms needed to confirm a mute.
+                if(!self->tie_quiet || self->tie_key<=0)self->tie_key=tie?cv->current:0;
+                else if(self->tie_quiet>=bucket)sounding=self->tie_key;
+                self->tail_fade=self->fade_live ? fade_n : 0;
+                self->tail_step=tail_step;
+                self->tie_left=gap_n+self->tail_fade;
+            }else if(self->tie_key>0){
+                if(self->tie_left>0 || (self->comparing && cv->waiting)){
+                    if(self->tie_left>0)--self->tie_left;
+                    fading=!self->comparing && self->tie_left<self->tail_fade;
+                    sounding=self->tie_key;
+                }else{
+                    self->tie_key=0;
+                    self->comparing=false;
+                    if(!hold)note_off(self,i);
+                }
+            }
+        }
+        if(pitch_cv)pitch_cv[i]=sounding>0?clampf(sounding/12.f+(float)octave,0,10):0;
         if(env_cv)env_cv[i]=clampf(10*gain*self->env_amp,0,10);
         // Event count survives UI polling even for pulses shorter than one block.
         const bool high=cv->pulse>0;
@@ -1595,12 +1783,15 @@ static void run(LV2_Handle h, uint32_t n)
         if (self->new_attack) {
             self->new_attack=false;
             self->xf_live=xf;
+            // Legato can drive FAD without also fading out the dry bass.
+            // Latch the mix path at attack, just like ordinary Crossfade.
+            self->fade_live=xf || fade_n>0;
             self->bass_releasing=false;
         }
         float dry=1.f, wet=0.f;
-        if (self->xf_live) {
-            const bool locked=cv->locked && cv->current/12.f+(float)octave>.1f;
-            if (locked) self->bass_releasing=true;
+        if (self->fade_live) {
+            const bool locked=sounding>0 && sounding/12.f+(float)octave>.1f;
+            if (locked && self->xf_live) self->bass_releasing=true;
             if (self->bass_releasing) {
                 if (self->bass_pos<1.) self->bass_pos+=down;
                 if (self->bass_pos>1.-1.e-10) self->bass_pos=1.;
@@ -1608,7 +1799,12 @@ static void run(LV2_Handle h, uint32_t n)
                 self->bass_pos-=reset;
                 if(self->bass_pos<1.e-10) self->bass_pos=0.;
             }
-            if (locked) {
+            if(fading){
+                // Stop at the last positive FAD value, then release pitch
+                // and FAD together. Helm treats exactly zero as internal mix.
+                const double limit=(self->tie_left+1)*self->tail_step;
+                if(self->synth_pos>limit)self->synth_pos=limit;
+            }else if(locked){
                 if(self->synth_pos<1.) self->synth_pos+=up;
                 if(self->synth_pos>1.-1.e-10) self->synth_pos=1.;
             } else if(self->synth_pos>0.) {
@@ -1617,7 +1813,8 @@ static void run(LV2_Handle h, uint32_t n)
             }
             const float a=(float)(1.-self->bass_pos), z=(float)self->synth_pos;
             dry=a*a*(3.f-2.f*a);
-            wet=z*z*(3.f-2.f*z);
+            wet=fading ? (float)(self->synth_pos*self->synth_pos*(3.-2.*self->synth_pos))
+                       : z*z*(3.f-2.f*z);
         } else {
             self->bass_pos=self->synth_pos=0.;
         }

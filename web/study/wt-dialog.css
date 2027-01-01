@@ -1,0 +1,64 @@
+/* A local WAV library. Its modal belongs to the player, outside the scaled rack. */
+#wtManager{width:min(552px,96vw);padding:21px 23px 18px;max-height:min(92vh,780px);overflow-y:auto;scrollbar-color:#445563 #1c232b}
+#wtManager .dialogtitle{margin-bottom:15px}
+#wtTitle{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:.1px}
+#wtTitle svg{width:24px;height:24px;color:var(--mint)}
+#wtManager button{min-height:32px;font-size:12px;padding:0 10px}
+#wtManager .close{width:32px}
+#wtManager #wtBrowse{height:39px;font-size:13px;padding:0 15px}
+#wtDrop{display:flex;align-items:center;gap:18px;border:1px dashed #47656a;background:#132329;padding:14px;border-radius:8px}
+#wtManager.wtdrag #wtDrop{border-color:var(--mint);background:#19393a}
+#wtDrop b{display:block;color:#dbf4ee;font-size:13px;margin:0 0 2px}
+#wtDrop span,.wtinfo,#wtReport,#wtLocal,.wtitem small,#wtSource{font:12px/1.45 Arial,sans-serif;color:#9eb2c1}
+#wtReport:empty{display:none}
+#wtReport{margin-top:11px;color:#94e6ce}
+#wtReport[data-error=true]{color:#ffb899}
+#wtLocal.wttemp{color:#ffbc83}
+#wtImport{margin-top:16px}
+.wtform{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}
+.wtform label{font:600 12px/1.3 Arial;color:#c0ccda;min-width:0}
+.wtform input,.wtform select{margin-top:5px;width:100%;height:34px;background:#10171e;border-radius:5px;border:1px solid #394553;padding:0 9px;font:500 13px/1.3 Arial;color:#edf6fb}
+.wtform select{appearance:auto}
+.wtmonitor{margin:12px 0;background-color:#10171e;border:1px solid #2a3845;border-radius:6px;overflow:hidden}
+#wtPreview{width:100%;height:76px;display:block;background-image:linear-gradient(#acb9cc0e 1px,transparent 1px),linear-gradient(90deg,#acb9cc0e 1px,transparent 1px);background-size:12.5% 25%}
+.wtmonitor>div,.wtadd,.wtcaption,.wtitem,.wtitem .wtact,#wtAsk>div{display:flex;align-items:center;gap:8px}
+.wtmonitor>div{padding:7px 10px;font:600 11px/1.3 Arial;color:#d7e3ed;border-top:1px solid #32404b}
+#wtSource{margin-right:auto;line-height:1.2}
+#wtPosition{width:26%;min-width:48px;accent-color:var(--mint);height:15px;cursor:pointer}
+#wtRead{font:12px var(--mono);color:#85f3dd}
+.wtadd{justify-content:flex-end;flex-wrap:wrap}
+#wtManager #wtClear{margin-right:auto;background:transparent;border-color:transparent;color:#becad5}
+.wtcaption{justify-content:space-between;margin:19px 0 9px}
+.wtcaption h3{color:#7be8d5;font-size:11px}
+#wtCount{font:12px var(--mono);color:#b4c3ce;padding-left:4px}
+#wtList{overflow:auto;max-height:218px;background:#121a22;border-radius:7px;border:1px solid #303d48;scrollbar-color:#445563 #131b23}
+#wtList:empty::after{content:"Load your first WAV to use it on either oscillator.";display:block;padding:18px 12px;font:13px/1.4 Arial;text-align:center;color:#95a9b9}
+.wtitem{padding:10px;gap:10px;min-height:61px}
+.wtitem+.wtitem{border-top:1px solid #303c47}
+.wtitem canvas{display:block;width:60px;height:36px;border-radius:4px;background:#0c131a}
+.wtitem .wtdata{min-width:0;flex:1}
+.wtitem b,.wtitem small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtitem b{font-size:13px;letter-spacing:.2px}
+.wtitem small{margin-top:2px}
+.wtitem .wtact{gap:5px}
+#wtManager .wtact button{background:#202d38;color:#cbdae7;padding:0 9px;min-height:29px;font-size:11px}
+#wtManager .wtact button:hover{border-color:var(--mint)}
+#wtManager .wtact button[aria-pressed=true]{color:#80ead9;border-color:#446c6a;background:#203a3e}
+#wtManager .wtact .wtremove{background:none;color:#c0c9d4;padding:0 6px;border-color:transparent}
+#wtManager .wtact .wtremove:hover,#wtManager #wtDelete{background:#482a2e;color:#ffc0bd;border-color:#8f4948}
+#wtManager .wtact svg{height:16px;width:16px}
+#wtAsk{margin-top:10px;padding:13px;border:1px solid #84504c;background:#322529;border-radius:7px;overflow-wrap:anywhere}
+#wtAsk p{margin:6px 0 10px;color:#e3cbcc;font-size:13px}
+#wtAsk>div{justify-content:flex-end}
+.wtinfo{margin-top:13px;line-height:1.5;color:#a6b6c4}
+@media(max-width:520px){
+ #wtManager{padding:14px}
+ .wtitem canvas{display:none}
+ .wtitem{gap:5px;padding:8px}
+ #wtDrop{gap:12px;padding:10px}
+ #wtManager #wtBrowse{padding:0 9px}
+ .wtform{grid-template-columns:1.1fr 1fr;gap:6px}
+ .wtadd{display:grid;grid-template-columns:1fr 1fr}
+ #wtManager #wtClear{margin:0}
+ #wtManager .wtact button{padding:0 6px}
+}

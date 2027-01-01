@@ -11,7 +11,12 @@ const jtHints={
  thru_fx:'Clean passes the bass through. Fuzz adds grit and Fuzz + Env responds to playing strength. JT always tracks the clean input.',
  fuzz_mix:'Blends fuzz into the clean bass. A little brings out the attack. Morph captures this blend too.',
  out_gain:'Sets the bass level after Thru and its effects. Turn it down if the pluck masks the synth. Tracking sensitivity stays the same.',
- crossfade:'Lets JT time the handover from bass to synth on the next pluck. Use Synth in and Bass out here, or switch this off to use Fade and Keep bass in Helm.',
+ legato:'Let Helm follow pitch changes without restarting envelopes or the arpeggiator. The first pluck starts the phrase. Legato takes priority over Tie and leaves MIDI note changes intact.',
+ legato_gap:'Sets how long the last pitch stays at full synth level after a mute. A pluck in this gap continues the phrase. Choose ms in Gap sync to use this knob.',
+ legato_sync:'Choose milliseconds or a fraction of a whole note. The browser uses the Rhythm clock. MOD uses the pedalboard tempo. At 120 BPM a quarter note lasts 500 ms.',
+ legato_fade:'Sets how long the synth takes to fade after Gap. A pluck during the fade brings it back. Connect FAD to Synth Fade CV on MOD. A positive Fade uses JT Synth in even with Crossfade off.',
+ tie:'Keep one voice for repeated plucks of the same pitch, including short mutes. A new note waits for pitch detection. Legato overrides Tie while enabled.',
+ crossfade:'Lets JT time the handover from bass to synth on the next pluck. Bass out sets the bass fade. With Legato Fade above zero, JT controls synth level even if Crossfade is off.',
  synth_in:'Sets how quickly the synth fades in once JT finds the pitch. Increase the time if the synth comes in too abruptly.',
  bass_out:'Sets how long the string rings under the synth after pitch lock. Shorten it for less overlap. An instant cut can click.',
  octave:'Transposes both MIDI and pitch CV. Match JT Oct on the Morph tab so Helm captures one full cycle of the string.',
@@ -26,6 +31,7 @@ const jtHints={
  sync:'Waits for pitch lock before sending a trigger. Switch off for an immediate attack. Try switching it on for short CV notes.'
 };
 const helmHints={
+ pc_channel:'Receive factory programs 0–47 from all channels (Omni) or one MIDI channel. Off ignores program changes. The selected input stays active.',
  mode:'JT Live blends the string attack into the synth. MIDI plays incoming notes. CV Gate follows the trigger pulse and CV Trigger uses Pulse on Live + FX.',
  wave1:'Choose the basic tone of oscillator 1. Sine is mellow and saw is bright. This wave is also the synth end of the Morph blend.',
  wave2:'Choose a second tone. Try a square wave against a saw, then raise Level 2 until you can hear them together.',
@@ -65,7 +71,18 @@ const helmHints={
  legato:'Joins overlapping notes without restarting the attack each time. Try this with one MIDI voice.',
  portamento_type:'Off changes pitch instantly. Auto glides between overlapping notes and On also glides between separate notes.',
  portamento:'Sets glide time in milliseconds per octave. To smooth continuous tracking in JT Live, use Pitch glide on JT.',
- filter_lock:'Restarts the filter envelope when JT finds the pitch after the pluck. Raise Sweep to bring out the arrival of the synth.',
+ filter_lock:'Off starts at the pluck. On restarts the filter envelope when JT finds the pitch. Hit waits for pitch before starting the whole note so a short drum attack comes through.',
+ osc_1_pan:'Places oscillator 1 in the stereo mix. Try a negative value here and a positive value on OSC 2 to separate the two sounds.',
+ osc_2_pan:'Moves oscillator 2 left or right. Bring up its level first. Drop an LFO here to make it travel between speakers.',
+ sub_pan:'Positions the sub oscillator. Keep it at zero for solid, centred lows or use Mono Hz to centre just the deepest notes.',
+ noise_pan:'Positions the noise layer. Try it off centre for an attack that stands apart from the bass.',
+ bass_pan:'Positions the bass audio from JT Live while the string is audible. This leaves pitch and envelope tracking unchanged.',
+ bass_level:'Trims the JT Live string signal after Attack level and Keep bass. At 1 its gain is unchanged. At zero the string still drives tracking and Morph.',
+ unison_width:'Spreads the stacked voices of both oscillators across the stereo field. Set Unison to 2 or more on Voices. This leaves their tuning unchanged.',
+ arp_pan:'Alternates the stereo position on each arpeggiator note. Positive starts left, negative starts right. Enable Arpeggiator on Rhythm first.',
+ stereo_width:'Controls the whole stereo image, including reverb. Zero folds to mono, 100% keeps the original width and higher values exaggerate stereo differences.',
+ ping_pong:'Sends the first echo to the left and alternates later echoes between speakers. Switch Delay on and turn up Mix and Feedback to hear the repeats.',
+ mono_bass:'Gradually centres frequencies below this cutoff in Hz. Try 100 Hz to keep the bass steady while the harmonics move. Zero switches it off.',
  direct:'Sets the level of the string attack. At zero you can still use the bass from JT Thru as a source for Morph.',
  fade:'Sets how long the bass takes to give way to the synth after pitch lock. Try 5–10 ms to soften clicks, or more to keep the attack longer.',
  blend:'Sets how much bass remains after the fade. At zero you hear only the synth. At maximum you hear only the bass.',
@@ -115,7 +132,7 @@ Object.assign(helmHints,{
  stutter_softness:'Rounds the edges of each repeated slice. Raise this to soften clicks, or lower it for a sharper rhythmic edge.',
  num_steps:'Sets how many steps play before the sequence starts again. Later steps keep their values. Try an odd length against a steady beat.',
  step_smoothing:'Smooths the jumps between steps. Zero switches instantly. Higher values turn the steps into glides.',
- step_sequencer_retrigger:'Note restarts the pattern on each new note. Free lets it keep running across plucks.',
+ step_sequencer_retrigger:'Note restarts the pattern on each new note. Free lets it run across plucks. Transport follows position messages when the host sends them.',
  mod_attack:'Sets how long modulation takes to peak. Route Mod env to Cutoff in the Matrix and turn this up for a slow sweep.',
  mod_decay:'Sets the time for modulation to fall from its peak to Sustain. Keep it short for a quick change at the start of the note.',
  mod_sustain:'Sets the modulation level held during the note. At zero the movement fades away before the note ends.',
@@ -129,7 +146,7 @@ for(const n of [1,2]){
 }
 const clocks={
  delay:'delay repeats',arp:'arpeggio steps',stutter:'slice repeats',stutter_resample:'fresh slice captures',
- step_sequencer:'sequence steps',mono_lfo_1:'LFO 1 cycles',mono_lfo_2:'LFO 2 cycles',poly_lfo:'per-voice LFO cycles'
+ step_sequencer:'sequence steps',mono_lfo_1:'LFO 1 cycles',mono_lfo_2:'LFO 2 cycles',mono_lfo_3:'LFO 3 cycles',poly_lfo:'per-voice LFO cycles'
 };
 for(const [key,what] of Object.entries(clocks)){
  const unit=key==='delay'?'ms':'Hz';
@@ -137,27 +154,53 @@ for(const [key,what] of Object.entries(clocks)){
  helmHints[key+'_tempo']='Sets the interval between '+what+' relative to the tempo on the Rhythm tab. A 1/16 note is twice as fast as a 1/8 note.';
  if(key!=='delay')helmHints[(key==='step_sequencer'?'step':key)+'_frequency']='Sets the rate of '+what+' independently of the tempo. At 2 Hz you hear two per second.';
 }
-for(const [key,who] of Object.entries({mono_lfo_1:'LFO 1',mono_lfo_2:'LFO 2',poly_lfo:'Poly LFO'})){
- helmHints[key+'_waveform']=who+' moves the destinations selected in the Matrix. Sine glides, square jumps and S&H picks a new random value each cycle.';
- helmHints[key+'_amplitude']='Sets the depth of '+who+' for all its Matrix destinations together. Negative values invert the wave.';
- if(key!=='poly_lfo')helmHints[key+'_retrigger']='Note restarts '+who+' with each note. Free lets the cycle continue so successive attacks can sound different.';
+for(const [key,who] of Object.entries({mono_lfo_1:'LFO 1',mono_lfo_2:'LFO 2',mono_lfo_3:'LFO 3',poly_lfo:'Poly LFO'})){
+ helmHints[key+'_waveform']=who+' moves the destinations set in Routes or Matrix. Sine glides, square jumps and S&H picks a new random value each cycle.';
+ helmHints[key+'_amplitude']='Sets the depth of '+who+' for all its destinations together. Negative values invert the wave.';
+ if(key!=='poly_lfo')helmHints[key+'_retrigger']='Note restarts '+who+' with each note. Free keeps running. Transport follows position messages when the host sends them.';
 }
+helmHints.mono_lfo_3_waveform='Route LFO 3 to a control. S&H holds a random value for each cycle. Glide moves smoothly between values.';
+helmHints.mono_lfo_3_sync+=' Steps follows the sequencer clock and reset.';
+helmHints.mono_lfo_3_retrigger='Note restarts each cycle on a new note. Free runs continuously. In Steps mode the sequencer controls reset.';
+for(const n of [1,2])
+ helmHints['wt_'+n+'_position']='Choose a WT waveform for oscillator '+n+'. Sweep across eight shapes, or drag LFO 3 here to automate the position.';
+Object.assign(helmHints,{
+ sf_on:'Enable Static and Follow steps in JT Live. Use Set JT pitch to configure the pitch controls.',
+ sf_mask_lo:'Steps 1–16. Each set bit selects Follow for that step.',
+ sf_mask_hi:'Steps 17–32. Each set bit selects Follow for that step.',
+ sf_policy:'Steps plays each S or F setting. All S and All F override every step while preserving the pattern.',
+ sf_root:'Root of the scale used to tune Static steps. Follow uses the note from JT.',
+ sf_scale:'Snap Static notes to the selected scale with JT pitch set. Chromatic leaves the original values unchanged.'
+});
 const destinations={cut:'filter cutoff',res:'filter resonance',pitch:'pitch',cross:'cross modulation between the oscillators'};
 const sources={lfo1:'LFO 1',lfo2:'LFO 2',poly:'the per-voice LFO',mod:'the modulation envelope',steps:'the step sequence'};
 for(const [dst,what] of Object.entries(destinations))for(const [src,who] of Object.entries(sources)){
  helmHints['mx_'+dst+'_'+src]='Controls how much '+who+' changes '+what+'. Negative values reverse the movement. Zero disconnects this route.';
 }
 for(let n=0;n<32;n++)helmHints['step_seq_'+String(n).padStart(2,'0')]='Step '+(n+1)+' sends this value to the Steps column of the Matrix. Raise it for a positive change or lower it below zero to reverse the movement.';
+Object.assign(helmHints,{
+ formant_on:'Passes the signal through a bank of resonant filters that imitate vowel sounds. Switch this on to hear changes to X and Y.',
+ formant_x:'Moves from A towards O on the top row, or I towards E on the bottom row. Assign this axis to MIDI or modulate Formant X with a route.',
+ formant_y:'Moves from A and O down towards I and E. Try Envelope CV as a source to move the vowel with the strength of a pluck.'
+});
+for(let i=1;i<=8;i++){
+ helmHints['route_'+i+'_source']='Choose the signal that moves the destination in route '+i+'. Try Steps for a pattern, Envelope CV for bass dynamics or Mod wheel for MIDI CC 1. Off disconnects it.';
+ helmHints['route_'+i+'_target']='Choose which Helm parameter follows this source. Formant X and Y move the vowels. Osc 1 pitch and Osc 2 pitch move the oscillators independently.';
+ helmHints['route_'+i+'_depth']='Sets how far the destination moves as a percentage of the modulation span. Turn left of zero to reverse it. Zero disconnects this route.';
+}
 const tabHints={
+ routes:'Edit eight modulation routes. Switch Formant on and drag an LFO or envelope to X or Y to move the vowel.',
  'jt.live':'Match tracking to your bass. Try Repluck if repeats go missing. Thru FX shapes the attack and Crossfade controls when the synth takes over.',
+ 'jt.legato':'Bridge short rests and change the bass note without restarting the rhythm. Set Gap in milliseconds or in time with the arpeggiator, then set the fade time.',
  'jt.midi':'Set MIDI dynamics, pitch bend and hold, plus the length of the CV pulse. Select MIDI as the Helm input to hear the MIDI settings.',
  synth:'Choose the two main waves, blend in the sub oscillator and shape the tone with the filter. Use the amp envelope for the attack and tail.',
  voices:'Tune the oscillators, stack voices in unison and shape the sub, noise and feedback. Try Unison at 2 with a little Spread.',
- live:'Blend the string attack into the synth and use plucking strength to shape the sound. Set up MIDI, CV and effects here.',
+ live:'Blend the string attack into the synth and use plucking strength to shape the sound. Set up MIDI and CV input here.',
+ mix:'Adjust five source levels and pan positions. Set the shared delay, reverb and stereo width. Distortion and reverb amount stay in the bottom strip.',
  morph:'Capture one cycle of the bass to shape oscillator 1. Choose JT Live and try Waveform with Start at 0 and Morph at 100.',
- motion:'Create movement with two shared LFOs, one LFO per voice and an envelope. Choose what they control in the Matrix.',
+ motion:'Create movement with two shared LFOs, one LFO per voice and an envelope. Drag any graph to a highlighted control.',
  matrix:'Columns are modulation sources and rows are destinations. Try turning up the knob where LFO 1 meets Cutoff. Zero disconnects a route.',
- steps:'Draw a repeating pattern of 1–32 values. Route Steps to Cutoff in the Matrix and set a tempo division to sync the movement.',
+ steps:'Draw a repeating pattern of 1–32 values. Drag Steps to Cutoff and set a tempo division to sync the movement.',
  rhythm:'Set the tempo and turn a single bass note into a pattern. Arpeggiator plays notes and Stutter repeats slices of sound.',
  presets:'Browse factory sounds and saved patches. Opening a folder keeps the current sound. Choose a preset to hear it.'
 };
@@ -179,7 +222,8 @@ const graphHints={
  pattern:'The highlighted step is playing now. Length limits the pattern and Smooth softens the transitions.',
  repeat:'A slice repeats until Resample captures a new one. Use a shorter interval for Repeat than for Resample.',
  clock:'Quarter notes follow the current tempo. This clock drives the Beat, Dotted and Triplet settings.',
- mono_lfo_1:helmHints.mono_lfo_1_waveform,mono_lfo_2:helmHints.mono_lfo_2_waveform,poly_lfo:helmHints.poly_lfo_waveform
+ mono_lfo_1:helmHints.mono_lfo_1_waveform,mono_lfo_2:helmHints.mono_lfo_2_waveform,
+ mono_lfo_3:'LFO 3 shape and depth. Random curves are illustrative.',poly_lfo:helmHints.poly_lfo_waveform
 };
 function contextHint(key){
  const [device,k]=key.split('.'),v=s=>params['helm.'+s],jt=s=>params['jt.'+s];
@@ -209,6 +253,7 @@ function contextHint(key){
  if(k==='filter_shelf'&&v('filter_style')!==2)return 'Set the filter style to Shelf.';
  if(k==='filter_blend'&&v('filter_style')===2)return 'Set the filter style to 12 dB or 24 dB.';
  if(/^(cut|res|sweep|decay|fil_.*|filter_(?!on).*|keytrack|env_cut|mx_(cut|res)_.*)$/.test(k)&&!v('filter_on'))return 'Turn on the filter on the Synth tab.';
+ if(k==='filter_lock'&&v('filter_lock')===2)return 'Hit waits for a valid pitch. Connect JT Pitch CV to hear the note.';
  if(k==='filter_lock'&&jt('sync'))return 'With JT Sync on, the trigger already arrives at pitch lock. Turn Sync off to hear a separate filter restart.';
  if((k.startsWith('fil_')||k==='decay'||k==='filter_lock')&&!v('sweep'))return 'Move Sweep away from zero.';
  for(const prefix of ['arp','stutter','delay','distortion']){
@@ -264,6 +309,7 @@ const interfaceHints={
  '.j9-note':['Note','The MIDI note and octave sent by JT. A1 and A2 are the same note one octave apart.'],
  '.j9-num':['MIDI number','The last MIDI note number from JT. One step is a semitone and twelve steps make an octave.'],
  '.j9-hits':['Trigger count','The light flashes for each new trigger. Compare the count with the plucks you hear. The display shows the last two digits.'],
+ '.j9-time':['Gap and fade','The horizontal line shows how long JT holds the last pitch after muting. The slope shows the level sent to Synth Fade CV. Gap sync follows the selected tempo.'],
  '.j9-lock':['Pitch lock','Lights when JT has a usable pitch. You may hear the string attack before this lights up.'],
  '.j9-meter':['String envelope','Shows the control signal sent to Helm. If it stays at 10 V, reduce Env gain to recover more dynamics.'],
  '.hb-path-time':['Transition time',helmHints.morph_time],
@@ -273,6 +319,9 @@ const interfaceHints={
  '.j9-help':['MIDI hold',jtHints.hold_mode],
  '.j9-brand':['JT Bass MIDI CV','Detects the pitch, strength and timing of your plucks and sends them to Helm. Adjust tracking on Live.'],
  '.hb-brand':['Helm Bass','Synthesizes a new sound under the control of JT. Use Input to choose how Helm follows the bass.'],
+ '.hb-original':['Original','Browse all 274 original Helm patches. Category names follow the original factory folders.'],
+ '.hb-search':['Find sound','Search the open bank by preset name. Clear the search to return to the current folder.'],
+ '.hb-vowels':['Vowel position','Drag the dot to set X and Y together. Routes can move individual voices away from this base position.'],
  '.hb-branch':['Factory presets','Expand or collapse the folders without changing sounds. The number is the total count of factory sounds.'],
  '.hb-capture':['Captured tone','Waiting means Helm needs a stable note and a cycle of bass audio. The bar shows the blend between the bass and oscillator 1.'],
  '.hb-guide':['Helm tips','Shows a suggestion for this tab. With Helm bypassed, the processed channel carries JT alone.'],
@@ -327,13 +376,20 @@ function installHints(){
    const k=el.dataset.plot;
    describe(el,el.getAttribute('aria-label'),graphHints[k]+(liveHints[k]?' '+liveHints[k]:''));
  }
+ for(const el of document.querySelectorAll('#helm [data-source]')){
+   const graph=info.get(el);
+   const detail='Drag to a highlighted control, or select the source and then a destination. Pause over a tab to switch pages. Hover to see links. Drag the outer ring for depth or click it to remove a route.';
+   describe(el,el.getAttribute('aria-label'),(graph?graph.body+' ':'')+detail);
+   for(const c of el.querySelectorAll('canvas'))describe(c,el.getAttribute('aria-label'),detail);
+ }
+ for(const el of document.querySelectorAll('#helm .hb-amount'))describe(el,'Modulation depth','Drag up or down to adjust the amount. Click to show the assigned sources or remove a route. The inner knob sets the base value.');
  for(const el of document.querySelectorAll('[data-folder]')){
    const name=el.dataset.folder;
    const detail={'Synth Bass':'From mellow low end to gritty bass sounds.',Rhythmic:'Patterns built from arpeggios and chopped audio. Try holding a single note.',
      'Lead Synth':'Distinct solo tones for melodic playing.',Pad:'Slow, sustained textures. Let the note ring.',Keys:'Keyboard and bell-like attacks.',
      'Live + MIDI / CV':'Bass blends and examples for the different input modes.',
      'My presets':'Live Blend · Morph, your saved sounds and the most recent imported JSON preset.'};
-   describe(el,name,detail[name]+' Open the folder without changing the sound.');
+   describe(el,name,(detail[name]||'Original Helm factory patches in this category.')+' Open the folder without changing the sound.');
  }
  const portHints=['The bass passes through JT to Helm. Thru, Thru FX and Gain shape this signal.',
    'JT sends notes and bends to Helm when Input is set to MIDI.',
